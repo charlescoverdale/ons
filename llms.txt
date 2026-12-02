@@ -310,13 +310,13 @@ clear_cache()
 | [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data (rates, monetary policy, financial markets) |
 | [`hmrc`](https://github.com/charlescoverdale/hmrc) | HM Revenue & Customs tax data |
 | [`obr`](https://github.com/charlescoverdale/obr) | Office for Budget Responsibility fiscal forecasts |
-| [`ukhousing`](https://github.com/charlescoverdale/ukhousing) | UK Land Registry, EPC, and planning data |
+| [`ukhousing`](https://github.com/charlescoverdale/ukhousing) | UK Land Registry and planning data |
 | [`fred`](https://github.com/charlescoverdale/fred) | US Federal Reserve (FRED) data |
 | [`readecb`](https://github.com/charlescoverdale/readecb) | European Central Bank data |
 | [`readoecd`](https://github.com/charlescoverdale/readoecd) | OECD international data |
 | [`inflateR`](https://github.com/charlescoverdale/inflateR) | Inflation adjustment for UK price series |
 | [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation analysis (decomposition, persistence, Phillips curve) |
-| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge, MIDAS, DFM) |
+| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge equations) |
 | [`debtkit`](https://github.com/charlescoverdale/debtkit) | Debt sustainability analysis |
 | [`inequality`](https://github.com/charlescoverdale/inequality) | Inequality and poverty measurement |
 

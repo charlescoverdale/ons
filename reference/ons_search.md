@@ -58,27 +58,27 @@ Other data access:
 op <- options(ons.cache_dir = tempdir())
 try(ons_search("GDP growth"))
 #>    cdid dataset_id                                         title
-#> 1  KB82        QNA                 Revisions to GDP CVM growth %
-#> 2  KB82        PN2                 Revisions to GDP CVM growth %
-#> 3  MNF3        QNA       GDP Deflator: Year on Year growth: SA %
-#> 4  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %
-#> 5  IHYS        QNA       GDP Deflator: Year on Year growth: SA %
-#> 6  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %
-#> 7  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %
-#> 8  IHYS        PN2       GDP Deflator: Year on Year growth: SA %
-#> 9  MNF3        PN2       GDP Deflator: Year on Year growth: SA %
-#> 10 IHYT       UKEA GDP Deflator: Quarter on quarter growth: SA %
+#> 1  KB82        PN2                 Revisions to GDP CVM growth %
+#> 2  KB82        QNA                 Revisions to GDP CVM growth %
+#> 3  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %
+#> 4  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %
+#> 5  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %
+#> 6  IHYS        QNA       GDP Deflator: Year on Year growth: SA %
+#> 7  MNF3        QNA       GDP Deflator: Year on Year growth: SA %
+#> 8  IHYT        PN2 GDP Deflator: Quarter on quarter growth: SA %
+#> 9  MNF4        QNA GDP Deflator: Quarter on quarter growth: SA %
+#> 10 IHYS        PN2       GDP Deflator: Year on Year growth: SA %
 #>                release_date
-#> 1  2026-09-29T23:00:00.000Z
-#> 2  2026-02-12T00:00:00.000Z
+#> 1  2026-02-12T00:00:00.000Z
+#> 2  2026-09-29T23:00:00.000Z
 #> 3  2026-09-29T23:00:00.000Z
-#> 4  2026-11-12T00:00:00.000Z
-#> 5  2026-09-29T23:00:00.000Z
+#> 4  2026-09-29T23:00:00.000Z
+#> 5  2026-11-12T00:00:00.000Z
 #> 6  2026-09-29T23:00:00.000Z
 #> 7  2026-09-29T23:00:00.000Z
 #> 8  2026-11-12T00:00:00.000Z
-#> 9  2026-11-12T00:00:00.000Z
-#> 10 2026-09-29T23:00:00.000Z
+#> 9  2026-09-29T23:00:00.000Z
+#> 10 2026-11-12T00:00:00.000Z
 options(op)
 # }
 ```

@@ -63,7 +63,7 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_employment(from = "2020-01-01"))
 #> ℹ Fetching employment rate (total)
-#> ✔ Fetching employment rate (total) [316ms]
+#> ✔ Fetching employment rate (total) [277ms]
 #> 
 #>          date value
 #> 1  2020-01-01  76.5
