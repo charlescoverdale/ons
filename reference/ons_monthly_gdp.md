@@ -55,9 +55,9 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_monthly_gdp(from = "2020-01-01"))
 #> ℹ Fetching monthly GDP
-#> Waiting 10s for retry backoff ■■■■■■                          
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■         
+#> Waiting 10s for retry backoff ■■■■■                           
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■                  
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■          
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #> ℹ Fetching monthly GDP
 
@@ -145,6 +145,7 @@ try(ons_monthly_gdp(from = "2020-01-01"))
 #> 79 2026-07-01 103.0
 #> 80 2026-08-01 103.0
 #> 81 2026-09-01 103.3
+#> 82 2026-10-01 103.3
 options(op)
 # }
 ```
