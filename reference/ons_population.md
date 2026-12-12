@@ -55,7 +55,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_population(from = "2000-01-01"))
 #> ℹ Fetching population estimates
-#> ✔ Fetching population estimates [282ms]
+#> ✔ Fetching population estimates [460ms]
 #> 
 #>          date    value
 #> 1  2000-01-01 58886100
