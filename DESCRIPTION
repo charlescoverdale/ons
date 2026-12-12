@@ -3,7 +3,8 @@ Title: Download Data from the 'Office for National Statistics'
 Version: 0.1.5.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com",
-           role = c("aut", "cre"))
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Provides functions to download and tidy statistical data
     published by the 'Office for National Statistics'
     <https://www.ons.gov.uk>. Covers GDP, inflation (CPI, CPIH, RPI),
