@@ -2,7 +2,7 @@
 
 > Provides functions to download and tidy statistical data published by the 'Office for National Statistics'.
 
-- Version: 0.1.5
+- Version: 0.1.5.9000
 - Install: `install.packages("ons")`
 - CRAN: https://CRAN.R-project.org/package=ons
 - GitHub: https://github.com/charlescoverdale/ons
@@ -71,7 +71,10 @@ ons_cpi(
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. valueNumeric. Inflation rate (percent) or index level.
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `value`: Numeric. Inflation rate (percent) or index level.
 
 **Example**
 
@@ -109,7 +112,10 @@ ons_employment(
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the period. valueNumeric. Employment rate (percent).
+A data frame with columns:
+
+- `date`: Date. First day of the period.
+- `value`: Numeric. Employment rate (percent).
 
 **Example**
 
@@ -140,14 +146,17 @@ ons_gdp(
 
 **Arguments**
 
-- `measure`: Character. One of `"growth"` (default, quarter-on-quarter percentage change), `"yoy"` (percentage change on the same quarter a year earlier), `"level"` (chained volume measure in GBP millions, seasonally adjusted), or `"nominal"` (current price GBP millions, seasonally adjusted).
+- `measure`: Character. One of `"growth"` (default, quarter-on-quarter percentage change), `"yoy"` (percentage change on the same quarter a year earlier), `"level"` (chained volume measure in GBP millions, seasonally adjusted), or `"nominal"` (current price GBP millions, seasonally adjusted). Each series is read from whichever of the first-estimate (PN2) and quarterly national accounts (QNA) datasets the ONS released most recently.
 - `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
 - `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the quarter. valueNumeric. GDP value (percent for growth measures, GBP millions for level measures).
+A data frame with columns:
+
+- `date`: Date. First day of the quarter.
+- `value`: Numeric. GDP value (percent for growth measures, GBP millions for level measures).
 
 **Example**
 
@@ -180,7 +189,11 @@ ons_get(cdid, from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. Observation date (first day of the period). cdidCharacter. The CDID code. valueNumeric. Observation value.
+A data frame with columns:
+
+- `date`: Date. Observation date (first day of the period).
+- `cdid`: Character. The CDID code.
+- `value`: Numeric. Observation value.
 
 **Example**
 
@@ -212,7 +225,11 @@ ons_house_prices(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. average_price_gbpNumeric. Average house price (GBP). annual_change_pctNumeric. Annual percentage change.
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `average_price_gbp`: Numeric. Average house price (GBP).
+- `annual_change_pct`: Numeric. Annual percentage change.
 
 **Example**
 
@@ -244,7 +261,10 @@ ons_inactivity(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the period. valueNumeric. Economically inactive people (thousands).
+A data frame with columns:
+
+- `date`: Date. First day of the period.
+- `value`: Numeric. Economically inactive people (thousands).
 
 **Example**
 
@@ -276,7 +296,10 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. valueNumeric. Monthly GDP index (2019 = 100).
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `value`: Numeric. Monthly GDP index (2019 = 100).
 
 **Example**
 
@@ -308,7 +331,10 @@ ons_population(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. Mid-year date (represented as 1 January). valueNumeric. Population estimate (thousands).
+A data frame with columns:
+
+- `date`: Date. Mid-year date (represented as 1 January).
+- `value`: Numeric. Population estimate (thousands).
 
 **Example**
 
@@ -346,7 +372,10 @@ ons_productivity(
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the quarter. valueNumeric. Productivity index.
+A data frame with columns:
+
+- `date`: Date. First day of the quarter.
+- `value`: Numeric. Productivity index.
 
 **Example**
 
@@ -378,7 +407,10 @@ ons_public_finances(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. valueNumeric. Public sector net borrowing (GBP millions).
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `value`: Numeric. Public sector net borrowing (GBP millions).
 
 **Example**
 
@@ -416,7 +448,10 @@ ons_retail_sales(
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. valueNumeric. Retail sales index.
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `value`: Numeric. Retail sales index.
 
 **Example**
 
@@ -447,7 +482,12 @@ ons_search(query, limit = 10L)
 
 **Returns**
 
-A data frame with columns: cdidCharacter. The four-character CDID code. dataset_idCharacter. The ONS dataset identifier. titleCharacter. Description of the series. release_dateCharacter. Date of the most recent release.
+A data frame with columns:
+
+- `cdid`: Character. The four-character CDID code.
+- `dataset_id`: Character. The ONS dataset identifier.
+- `title`: Character. Description of the series.
+- `release_date`: Character. Date of the most recent release.
 
 **Example**
 
@@ -485,7 +525,10 @@ ons_trade(
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. valueNumeric. Trade value (GBP millions).
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `value`: Numeric. Trade value (GBP millions).
 
 **Example**
 
@@ -517,7 +560,10 @@ ons_unemployment(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the period. valueNumeric. Unemployment rate (percent).
+A data frame with columns:
+
+- `date`: Date. First day of the period.
+- `value`: Numeric. Unemployment rate (percent).
 
 **Example**
 
@@ -555,7 +601,10 @@ ons_wages(
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the month. valueNumeric. Earnings level (GBP), growth rate (percent), or real index.
+A data frame with columns:
+
+- `date`: Date. First day of the month.
+- `value`: Numeric. Earnings level (GBP), growth rate (percent), or real index.
 
 **Example**
 
