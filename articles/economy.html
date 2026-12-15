@@ -10,8 +10,8 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="The UK economy in five charts">
-<meta name="description" content="The 2022 inflation spike, a lost decade and a half for pay, the gap between GDP and its old trend, the rise in long-term sickness, and London's jobs market: five stories from the Office for National Statistics, each told with a few lines of ons.">
-<meta property="og:description" content="The 2022 inflation spike, a lost decade and a half for pay, the gap between GDP and its old trend, the rise in long-term sickness, and London's jobs market: five stories from the Office for National Statistics, each told with a few lines of ons.">
+<meta name="description" content="How the 2022 inflation spike spread and what drove it, a lost decade and a half for pay, the gap between GDP and its old trend, and the rise in long-term sickness: five stories from the Office for National Statistics, each told with a few lines of ons.">
+<meta property="og:description" content="How the 2022 inflation spike spread and what drove it, a lost decade and a half for pay, the gap between GDP and its old trend, and the rise in long-term sickness: five stories from the Office for National Statistics, each told with a few lines of ons.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -70,22 +70,61 @@ rest with <code><a href="../reference/ons_get.html">ons_get()</a></code>, which 
 <p>This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the <a href="https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig" class="external-link">full
-source</a> has every line.</p>
+source</a> has every line. The data were downloaded from the ONS on 15
+December 2026. ONS series are revised with each release, so later
+downloads may differ slightly.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ons/">ons</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="what-drove-the-2022-inflation-spike">1. What drove the 2022 inflation spike<a class="anchor" aria-label="anchor" href="#what-drove-the-2022-inflation-spike"></a>
+<h2 id="how-inflation-spread-in-2022">1. How inflation spread in 2022<a class="anchor" aria-label="anchor" href="#how-inflation-spread-in-2022"></a>
 </h2>
-<p>The ONS splits the 12-month CPI rate into contributions from each of
-its twelve spending divisions, in percentage points, so they add up to
-the headline rate.
+<p>CPI has an annual rate for each of its twelve spending groups, and
+for the classes within them. Lay them side by side as a heat map and the
+2022 spike shows its shape: energy first, then food, then almost
+everything.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  D7G8 <span class="op">=</span> <span class="st">"Food and soft drinks"</span>, D7G9 <span class="op">=</span> <span class="st">"Alcohol and tobacco"</span>,</span>
+<span>  D7GA <span class="op">=</span> <span class="st">"Clothing and footwear"</span>, D7GB <span class="op">=</span> <span class="st">"Housing, water and fuels"</span>,</span>
+<span>  D7GC <span class="op">=</span> <span class="st">"Furniture and household"</span>, D7GD <span class="op">=</span> <span class="st">"Health"</span>, D7GE <span class="op">=</span> <span class="st">"Transport"</span>,</span>
+<span>  D7GF <span class="op">=</span> <span class="st">"Communication"</span>, D7GG <span class="op">=</span> <span class="st">"Recreation and culture"</span>,</span>
+<span>  D7GH <span class="op">=</span> <span class="st">"Education"</span>, D7GI <span class="op">=</span> <span class="st">"Restaurants and hotels"</span>,</span>
+<span>  D7GJ <span class="op">=</span> <span class="st">"Other goods and services"</span>,</span>
+<span>  D7GT <span class="op">=</span> <span class="st">"Gas, electricity and fuels"</span>   <span class="co"># a class within housing</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2019-01-01"</span><span class="op">)</span></span>
+<span><span class="va">rates</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">rates</span><span class="op">$</span><span class="va">cdid</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">peaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">rates</span>, <span class="va">rates</span><span class="op">$</span><span class="va">group</span><span class="op">)</span>,</span>
+<span>                               <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">peaks</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"date"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                                 group       date value</span></span>
+<span><span class="co">#&gt; Gas, electricity and fuels Gas, electricity and fuels 2022-10-01  89.7</span></span>
+<span><span class="co">#&gt; Housing, water and fuels     Housing, water and fuels 2023-01-01  26.7</span></span>
+<span><span class="co">#&gt; Food and soft drinks             Food and soft drinks 2023-03-01  19.1</span></span>
+<span><span class="co">#&gt; Transport                                   Transport 2022-06-01  14.9</span></span></code></pre></div>
+<p><img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to October 2026: the headline rate, the twelve spending groups and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve groups was above the 2% target." width="100%"></p>
+<p>Gas, electricity and other fuels cost 89.7% more in October 2022 than
+a year earlier. By then inflation had already spread: in April 2022
+every one of the twelve spending groups was rising faster than the 2%
+target, and six of them went on to peak at 10% or more. Food was among
+the last to peak, at 19.1% in March 2023, as higher costs worked their
+way through farms, factories and shops. The blue cells in 2024 are
+energy prices falling back as the price cap came down.</p>
+</div>
+<div class="section level2">
+<h2 id="what-drove-the-2022-inflation-spike">2. What drove the 2022 inflation spike<a class="anchor" aria-label="anchor" href="#what-drove-the-2022-inflation-spike"></a>
+</h2>
+<p>The ONS also splits the headline CPI rate into contributions from
+each spending group, in percentage points, so they add up to the
+headline rate.
 <code>ons_search("CPI: Contribution to all items annual rate")</code>
 lists their codes.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2019-01-01"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">divisions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  WUMD <span class="op">=</span> <span class="st">"Housing, gas and electricity"</span>, WUMA <span class="op">=</span> <span class="st">"Food and soft drinks"</span>,</span>
+<span>  WUMD <span class="op">=</span> <span class="st">"Housing, water and fuels"</span>, WUMA <span class="op">=</span> <span class="st">"Food and soft drinks"</span>,</span>
 <span>  WUMW <span class="op">=</span> <span class="st">"Transport"</span>, WUNE <span class="op">=</span> <span class="st">"Restaurants and hotels"</span>,</span>
 <span>  WUMB <span class="op">=</span> <span class="st">"Other"</span>, WUMC <span class="op">=</span> <span class="st">"Other"</span>, WUMP <span class="op">=</span> <span class="st">"Other"</span>, WUMQ <span class="op">=</span> <span class="st">"Other"</span>,</span>
 <span>  WUMX <span class="op">=</span> <span class="st">"Other"</span>, WUNC <span class="op">=</span> <span class="st">"Other"</span>, WUND <span class="op">=</span> <span class="st">"Other"</span>, WUNG <span class="op">=</span> <span class="st">"Other"</span></span>
@@ -97,28 +136,32 @@ lists their codes.</p>
 <span><span class="va">peak</span> <span class="op">&lt;-</span> <span class="va">cpi</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">cpi</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">at_peak</span> <span class="op">&lt;-</span> <span class="va">contrib</span><span class="op">[</span><span class="va">contrib</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">peak</span><span class="op">$</span><span class="va">date</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">at_peak</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">at_peak</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;                            group value</span></span>
-<span><span class="co">#&gt; 140 Housing, gas and electricity  3.70</span></span>
-<span><span class="co">#&gt; 234                        Other  3.15</span></span>
-<span><span class="co">#&gt; 46          Food and soft drinks  1.84</span></span>
-<span><span class="co">#&gt; 422                    Transport  1.24</span></span>
-<span><span class="co">#&gt; 328       Restaurants and hotels  1.12</span></span></code></pre></div>
-<p><img src="figures/economy-cpi-chart-1.png" alt="Stacked monthly columns of each spending group's contribution to the UK's 12-month CPI inflation rate from January 2019 to October 2026, with the headline rate as a line. Inflation peaked at 11.1% in October 2022, when housing, gas and electricity contributed 3.7 percentage points and food 1.8, together half of the total. By October 2026 inflation was 3.6%." width="100%"></p>
+<span><span class="co">#&gt;                        group value</span></span>
+<span><span class="co">#&gt; 140 Housing, water and fuels  3.70</span></span>
+<span><span class="co">#&gt; 234                    Other  3.15</span></span>
+<span><span class="co">#&gt; 46      Food and soft drinks  1.84</span></span>
+<span><span class="co">#&gt; 422                Transport  1.24</span></span>
+<span><span class="co">#&gt; 328   Restaurants and hotels  1.12</span></span></code></pre></div>
+<p><img src="figures/economy-cpi-chart-1.png" alt="Stacked monthly columns of each spending group's contribution to the UK's 12-month CPI inflation rate from January 2019 to October 2026, with the headline rate as a line. Inflation peaked at 11.1% in October 2022, when housing, water and fuels contributed 3.7 percentage points and food 1.8, together half of the total. By October 2026 inflation was 3.6%." width="100%"></p>
 <p>Inflation passed the Bank of England’s 2% target in May 2021 and
 peaked at 11.1% in October 2022, the highest in a series that starts in
-1989. Housing, gas and electricity, and food and soft drinks, together
-contributed 50% of it. Fuel pushed up transport, and restaurants and
-hotels passed on their own food and energy costs. As the energy cap fell
-in 2023 and 2024 the household energy bar turned negative and dragged
-inflation down; by October 2026 it was 3.6%.</p>
+1989. Two groups together contributed 50% of it: housing, water and
+fuels, and food and soft drinks. Most of the housing group’s 3.7 points
+came from gas, electricity and other fuels: their CPI weight times their
+annual rate gives roughly 3.2 points, an estimate because the ONS does
+not publish that class’s contribution. Fuel pushed up transport, and
+restaurants and hotels passed on their own food and energy costs. As the
+energy cap fell in 2023 and 2024 the housing bar turned negative and
+dragged inflation down; by October 2026 it was 3.6%.</p>
 </div>
 <div class="section level2">
-<h2 id="real-pay-is-barely-above-its-2008-peak">2. Real pay is barely above its 2008 peak<a class="anchor" aria-label="anchor" href="#real-pay-is-barely-above-its-2008-peak"></a>
+<h2 id="real-pay-is-barely-above-its-2008-peak">3. Real pay is barely above its 2008 peak<a class="anchor" aria-label="anchor" href="#real-pay-is-barely-above-its-2008-peak"></a>
 </h2>
 <p><code>ons_wages("real")</code> returns real average weekly earnings
 as an index. The same series in pounds a week, at constant prices, has
-its own code.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+its own code. The ONS deflates pay with CPIH, the CPI measure that adds
+owner occupiers’ housing costs.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pay</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="st">"A2FC"</span><span class="op">)</span>   <span class="co"># real regular pay, GBP a week, seasonally adjusted</span></span>
 <span></span>
 <span><span class="va">old_peak</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pay</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">pay</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;</span> <span class="st">"2009-01-01"</span><span class="op">]</span><span class="op">)</span></span>
@@ -139,12 +182,12 @@ since, but 18 years on it is only 4.2% higher. Before the crisis, real
 pay rose by the same proportion in 2.3 years.</p>
 </div>
 <div class="section level2">
-<h2 id="gdp-and-the-trend-it-left-behind">3. GDP and the trend it left behind<a class="anchor" aria-label="anchor" href="#gdp-and-the-trend-it-left-behind"></a>
+<h2 id="gdp-and-the-trend-it-left-behind">4. GDP and the trend it left behind<a class="anchor" aria-label="anchor" href="#gdp-and-the-trend-it-left-behind"></a>
 </h2>
 <p><code>ons_gdp("level")</code> returns real GDP in pounds per quarter.
 Fit the 2010s growth rate and project it forward, and the gap that
 opened in 2020 has not closed.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span><span class="st">"level"</span>, from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Trend growth over 2010 to 2019, projected forward</span></span>
@@ -162,17 +205,20 @@ it has grown 7.0% in total, or 1.0% a year, leaving GDP in Q3 2026 8.5%
 below where the old trend would have put it. Spread across a growing
 population the picture is starker: GDP per head, from
 <code>ons_get("IHXW")</code>, is only 2.4% above its level at the end of
-2019. A linear trend is a yardstick, not a forecast: the 2010s were
-themselves slow by earlier standards.</p>
+2019. The trend window starts in 2010, once the economy was growing
+again after the financial crisis, and stops before the pandemic, so it
+measures a decade of ordinary growth rather than a slump or a rebound. A
+linear trend is a yardstick, not a forecast: the 2010s were themselves
+slow by earlier standards.</p>
 </div>
 <div class="section level2">
-<h2 id="long-term-sickness-keeps-millions-out-of-the-workforce">4. Long-term sickness keeps millions out of the workforce<a class="anchor" aria-label="anchor" href="#long-term-sickness-keeps-millions-out-of-the-workforce"></a>
+<h2 id="long-term-sickness-keeps-millions-out-of-the-workforce">5. Long-term sickness keeps millions out of the workforce<a class="anchor" aria-label="anchor" href="#long-term-sickness-keeps-millions-out-of-the-workforce"></a>
 </h2>
 <p>People aged 16 to 64 who neither have a job nor are looking for one
 are economically inactive, and the Labour Force Survey asks them why.
 <code><a href="../reference/ons_inactivity.html">ons_inactivity()</a></code> returns the total; the reasons each have a
 code.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reasons</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>LF69 <span class="op">=</span> <span class="st">"Long-term sick"</span>, LF63 <span class="op">=</span> <span class="st">"Students"</span>,</span>
 <span>             LF65 <span class="op">=</span> <span class="st">"Family or home"</span>, LF6B <span class="op">=</span> <span class="st">"Retired"</span>,</span>
 <span>             LF6D <span class="op">=</span> <span class="st">"Other"</span>, LF67 <span class="op">=</span> <span class="st">"Temporarily sick"</span><span class="op">)</span></span>
@@ -195,42 +241,6 @@ common reason every month since August 2021. The Labour Force Survey has
 struggled with falling response rates since 2023 and was reweighted in
 2024, so treat its recent levels as approximate; the size of the rise
 since 2019 is not in doubt.</p>
-</div>
-<div class="section level2">
-<h2 id="unemployment-has-risen-furthest-in-london">5. Unemployment has risen furthest in London<a class="anchor" aria-label="anchor" href="#unemployment-has-risen-furthest-in-london"></a>
-</h2>
-<p>The Labour Force Survey gives unemployment rates for each nation and
-English region. London’s is now the highest, and it has risen further
-since 2019 than anywhere else.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>YCNC <span class="op">=</span> <span class="st">"North East"</span>, YCND <span class="op">=</span> <span class="st">"North West"</span>,</span>
-<span>             YCNE <span class="op">=</span> <span class="st">"Yorkshire and the Humber"</span>, YCNF <span class="op">=</span> <span class="st">"East Midlands"</span>,</span>
-<span>             YCNG <span class="op">=</span> <span class="st">"West Midlands"</span>, YCNH <span class="op">=</span> <span class="st">"East of England"</span>,</span>
-<span>             YCNI <span class="op">=</span> <span class="st">"London"</span>, YCNJ <span class="op">=</span> <span class="st">"South East"</span>, YCNK <span class="op">=</span> <span class="st">"South West"</span>,</span>
-<span>             YCNM <span class="op">=</span> <span class="st">"Wales"</span>, YCNN <span class="op">=</span> <span class="st">"Scotland"</span>, ZSFB <span class="op">=</span> <span class="st">"Northern Ireland"</span><span class="op">)</span></span>
-<span><span class="va">unemp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">regions</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span></span>
-<span><span class="va">unemp</span><span class="op">$</span><span class="va">region</span> <span class="op">&lt;-</span> <span class="va">regions</span><span class="op">[</span><span class="va">unemp</span><span class="op">$</span><span class="va">cdid</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">then</span> <span class="op">&lt;-</span> <span class="va">unemp</span><span class="op">[</span><span class="va">unemp</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="st">"2019-12-01"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">now</span>  <span class="op">&lt;-</span> <span class="va">unemp</span><span class="op">[</span><span class="va">unemp</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">unemp</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">then</span>, <span class="va">now</span>, by <span class="op">=</span> <span class="st">"region"</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_2019"</span>, <span class="st">"_now"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">change</span><span class="op">$</span><span class="va">rise</span> <span class="op">&lt;-</span> <span class="va">change</span><span class="op">$</span><span class="va">value_now</span> <span class="op">-</span> <span class="va">change</span><span class="op">$</span><span class="va">value_2019</span></span>
-<span><span class="va">change</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">change</span><span class="op">$</span><span class="va">value_now</span><span class="op">)</span>, <span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;                      region value_2019 value_now rise</span></span>
-<span><span class="co">#&gt; 3                    London        4.5       6.2  1.7</span></span>
-<span><span class="co">#&gt; 11            West Midlands        4.4       5.7  1.3</span></span>
-<span><span class="co">#&gt; 4                North East        6.2       5.3 -0.9</span></span>
-<span><span class="co">#&gt; 12 Yorkshire and the Humber        4.5       4.9  0.4</span></span></code></pre></div>
-<p><img src="figures/economy-region-chart-1.png" alt="Dot plot of unemployment rates in the 12 UK nations and regions in October to December 2019 and July to September 2026. London rose from 4.5% to 6.2%, the highest rate and the largest rise. The North East fell from 6.2% to 5.3%. The UK rate rose from 3.9% to 4.7%." width="100%"></p>
-<p>The UK unemployment rate rose from 3.9% at the end of 2019 to 4.7% in
-July to September 2026. London’s rose from 4.5% to 6.2%, a rise of 1.7
-points against 1.3 in the West Midlands, the next largest. The North
-East, long the region with the highest rate, went the other way, from
-6.2% to 5.3%.</p>
-<p>London has topped the table before, often in the 1990s and 2000s, so
-this is a return rather than a first. What is new is the direction: the
-capital’s labour market has weakened most since the pandemic, while the
-North East, the weakest region in 2019, has improved.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

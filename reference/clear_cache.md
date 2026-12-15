@@ -34,8 +34,8 @@ Other data access:
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
 clear_cache()
-#> Warning: cannot remove file '/tmp/RtmphoKxdb/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
-#> Warning: cannot remove file '/tmp/RtmphoKxdb/downlit', reason 'Directory not empty'
+#> Warning: cannot remove file '/tmp/Rtmp8dFQ27/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
+#> Warning: cannot remove file '/tmp/Rtmp8dFQ27/downlit', reason 'Directory not empty'
 #> ✔ Removed 2 cached files.
 options(op)
 # }

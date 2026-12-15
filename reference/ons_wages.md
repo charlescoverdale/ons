@@ -65,15 +65,9 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_wages(from = "2020-01-01"))
 #> ℹ Fetching average weekly earnings (level)
-#> Waiting 10s for retry backoff ■■■■■                           
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■                  
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■         
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
-#> ℹ Fetching average weekly earnings (level)
-
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Tue, 15 Dec 2026 09:25:32 GMT
+#> date: Tue, 15 Dec 2026 19:46:31 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
@@ -85,7 +79,7 @@ try(ons_wages(from = "2020-01-01"))
 #> Warning: input string 1 is invalid
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Tue, 15 Dec 2026 09:25:33 GMT
+#> date: Tue, 15 Dec 2026 19:46:31 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
@@ -95,7 +89,7 @@ try(ons_wages(from = "2020-01-01"))
 
 #> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
 #> Warning: input string 1 is invalid
-#> ✔ Fetching average weekly earnings (level) [10.7s]
+#> ✔ Fetching average weekly earnings (level) [453ms]
 #> 
 #>          date value
 #> 1  2020-01-01   546

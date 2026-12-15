@@ -17,27 +17,75 @@ This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the [full
 source](https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig)
-has every line.
+has every line. The data were downloaded from the ONS on 15 December
+2026. ONS series are revised with each release, so later downloads may
+differ slightly.
 
 ``` r
 
 library(ons)
 ```
 
-## 1. What drove the 2022 inflation spike
+## 1. How inflation spread in 2022
 
-The ONS splits the 12-month CPI rate into contributions from each of its
-twelve spending divisions, in percentage points, so they add up to the
-headline rate.
-`ons_search("CPI: Contribution to all items annual rate")` lists their
-codes.
+CPI has an annual rate for each of its twelve spending groups, and for
+the classes within them. Lay them side by side as a heat map and the
+2022 spike shows its shape: energy first, then food, then almost
+everything.
+
+``` r
+
+groups <- c(
+  D7G8 = "Food and soft drinks", D7G9 = "Alcohol and tobacco",
+  D7GA = "Clothing and footwear", D7GB = "Housing, water and fuels",
+  D7GC = "Furniture and household", D7GD = "Health", D7GE = "Transport",
+  D7GF = "Communication", D7GG = "Recreation and culture",
+  D7GH = "Education", D7GI = "Restaurants and hotels",
+  D7GJ = "Other goods and services",
+  D7GT = "Gas, electricity and fuels"   # a class within housing
+)
+rates <- ons_get(names(groups), from = "2019-01-01")
+rates$group <- groups[rates$cdid]
+
+peaks <- do.call(rbind, lapply(split(rates, rates$group),
+                               function(d) d[which.max(d$value), ]))
+head(peaks[order(-peaks$value), c("group", "date", "value")], 4)
+#>                                                 group       date value
+#> Gas, electricity and fuels Gas, electricity and fuels 2022-10-01  89.7
+#> Housing, water and fuels     Housing, water and fuels 2023-01-01  26.7
+#> Food and soft drinks             Food and soft drinks 2023-03-01  19.1
+#> Transport                                   Transport 2022-06-01  14.9
+```
+
+![Heat map of 12-month CPI inflation in the UK from January 2019 to
+October 2026: the headline rate, the twelve spending groups and, within
+housing, gas, electricity and other fuels. Almost every row is pale
+until mid 2021 and turns red through 2022 and early 2023. Gas,
+electricity and fuels peaked at 89.7% in October 2022 and food at 19.1%
+in March 2023. In April 2022 every one of the twelve groups was above
+the 2% target.](figures/economy-heat-chart-1.png)
+
+Gas, electricity and other fuels cost 89.7% more in October 2022 than a
+year earlier. By then inflation had already spread: in April 2022 every
+one of the twelve spending groups was rising faster than the 2% target,
+and six of them went on to peak at 10% or more. Food was among the last
+to peak, at 19.1% in March 2023, as higher costs worked their way
+through farms, factories and shops. The blue cells in 2024 are energy
+prices falling back as the price cap came down.
+
+## 2. What drove the 2022 inflation spike
+
+The ONS also splits the headline CPI rate into contributions from each
+spending group, in percentage points, so they add up to the headline
+rate. `ons_search("CPI: Contribution to all items annual rate")` lists
+their codes.
 
 ``` r
 
 cpi <- ons_cpi(from = "2019-01-01")
 
 divisions <- c(
-  WUMD = "Housing, gas and electricity", WUMA = "Food and soft drinks",
+  WUMD = "Housing, water and fuels", WUMA = "Food and soft drinks",
   WUMW = "Transport", WUNE = "Restaurants and hotels",
   WUMB = "Other", WUMC = "Other", WUMP = "Other", WUMQ = "Other",
   WUMX = "Other", WUNC = "Other", WUND = "Other", WUNG = "Other"
@@ -49,33 +97,38 @@ contrib <- aggregate(value ~ date + group, data = contrib, FUN = sum)
 peak <- cpi[which.max(cpi$value), ]
 at_peak <- contrib[contrib$date == peak$date, c("group", "value")]
 at_peak[order(-at_peak$value), ]
-#>                            group value
-#> 140 Housing, gas and electricity  3.70
-#> 234                        Other  3.15
-#> 46          Food and soft drinks  1.84
-#> 422                    Transport  1.24
-#> 328       Restaurants and hotels  1.12
+#>                        group value
+#> 140 Housing, water and fuels  3.70
+#> 234                    Other  3.15
+#> 46      Food and soft drinks  1.84
+#> 422                Transport  1.24
+#> 328   Restaurants and hotels  1.12
 ```
 
 ![Stacked monthly columns of each spending group's contribution to the
 UK's 12-month CPI inflation rate from January 2019 to October 2026, with
 the headline rate as a line. Inflation peaked at 11.1% in October 2022,
-when housing, gas and electricity contributed 3.7 percentage points and
-food 1.8, together half of the total. By October 2026 inflation was
+when housing, water and fuels contributed 3.7 percentage points and food
+1.8, together half of the total. By October 2026 inflation was
 3.6%.](figures/economy-cpi-chart-1.png)
 
 Inflation passed the Bank of England’s 2% target in May 2021 and peaked
 at 11.1% in October 2022, the highest in a series that starts in 1989.
-Housing, gas and electricity, and food and soft drinks, together
-contributed 50% of it. Fuel pushed up transport, and restaurants and
-hotels passed on their own food and energy costs. As the energy cap fell
-in 2023 and 2024 the household energy bar turned negative and dragged
-inflation down; by October 2026 it was 3.6%.
+Two groups together contributed 50% of it: housing, water and fuels, and
+food and soft drinks. Most of the housing group’s 3.7 points came from
+gas, electricity and other fuels: their CPI weight times their annual
+rate gives roughly 3.2 points, an estimate because the ONS does not
+publish that class’s contribution. Fuel pushed up transport, and
+restaurants and hotels passed on their own food and energy costs. As the
+energy cap fell in 2023 and 2024 the housing bar turned negative and
+dragged inflation down; by October 2026 it was 3.6%.
 
-## 2. Real pay is barely above its 2008 peak
+## 3. Real pay is barely above its 2008 peak
 
 `ons_wages("real")` returns real average weekly earnings as an index.
 The same series in pounds a week, at constant prices, has its own code.
+The ONS deflates pay with CPIH, the CPI measure that adds owner
+occupiers’ housing costs.
 
 ``` r
 
@@ -106,7 +159,7 @@ December 2022, more than 14 years later. Pay has grown in real terms
 since, but 18 years on it is only 4.2% higher. Before the crisis, real
 pay rose by the same proportion in 2.3 years.
 
-## 3. GDP and the trend it left behind
+## 4. GDP and the trend it left behind
 
 `ons_gdp("level")` returns real GDP in pounds per quarter. Fit the 2010s
 growth rate and project it forward, and the gap that opened in 2020 has
@@ -137,11 +190,13 @@ The economy grew 2.2% a year through the 2010s. Since the end of 2019 it
 has grown 7.0% in total, or 1.0% a year, leaving GDP in Q3 2026 8.5%
 below where the old trend would have put it. Spread across a growing
 population the picture is starker: GDP per head, from `ons_get("IHXW")`,
-is only 2.4% above its level at the end of 2019. A linear trend is a
-yardstick, not a forecast: the 2010s were themselves slow by earlier
-standards.
+is only 2.4% above its level at the end of 2019. The trend window starts
+in 2010, once the economy was growing again after the financial crisis,
+and stops before the pandemic, so it measures a decade of ordinary
+growth rather than a slump or a rebound. A linear trend is a yardstick,
+not a forecast: the 2010s were themselves slow by earlier standards.
 
-## 4. Long-term sickness keeps millions out of the workforce
+## 5. Long-term sickness keeps millions out of the workforce
 
 People aged 16 to 64 who neither have a job nor are looking for one are
 economically inactive, and the Labour Force Survey asks them why.
@@ -181,48 +236,3 @@ common reason every month since August 2021. The Labour Force Survey has
 struggled with falling response rates since 2023 and was reweighted in
 2024, so treat its recent levels as approximate; the size of the rise
 since 2019 is not in doubt.
-
-## 5. Unemployment has risen furthest in London
-
-The Labour Force Survey gives unemployment rates for each nation and
-English region. London’s is now the highest, and it has risen further
-since 2019 than anywhere else.
-
-``` r
-
-regions <- c(YCNC = "North East", YCND = "North West",
-             YCNE = "Yorkshire and the Humber", YCNF = "East Midlands",
-             YCNG = "West Midlands", YCNH = "East of England",
-             YCNI = "London", YCNJ = "South East", YCNK = "South West",
-             YCNM = "Wales", YCNN = "Scotland", ZSFB = "Northern Ireland")
-unemp <- ons_get(names(regions), from = "2019-12-01")
-unemp$region <- regions[unemp$cdid]
-
-then <- unemp[unemp$date == "2019-12-01", c("region", "value")]
-now  <- unemp[unemp$date == max(unemp$date), c("region", "value")]
-change <- merge(then, now, by = "region", suffixes = c("_2019", "_now"))
-change$rise <- change$value_now - change$value_2019
-change[order(-change$value_now), ][1:4, ]
-#>                      region value_2019 value_now rise
-#> 3                    London        4.5       6.2  1.7
-#> 11            West Midlands        4.4       5.7  1.3
-#> 4                North East        6.2       5.3 -0.9
-#> 12 Yorkshire and the Humber        4.5       4.9  0.4
-```
-
-![Dot plot of unemployment rates in the 12 UK nations and regions in
-October to December 2019 and July to September 2026. London rose from
-4.5% to 6.2%, the highest rate and the largest rise. The North East fell
-from 6.2% to 5.3%. The UK rate rose from 3.9% to
-4.7%.](figures/economy-region-chart-1.png)
-
-The UK unemployment rate rose from 3.9% at the end of 2019 to 4.7% in
-July to September 2026. London’s rose from 4.5% to 6.2%, a rise of 1.7
-points against 1.3 in the West Midlands, the next largest. The North
-East, long the region with the highest rate, went the other way, from
-6.2% to 5.3%.
-
-London has topped the table before, often in the 1990s and 2000s, so
-this is a return rather than a first. What is new is the direction: the
-capital’s labour market has weakened most since the pandemic, while the
-North East, the weakest region in 2019, has improved.
