@@ -67,7 +67,7 @@ try(ons_wages(from = "2020-01-01"))
 #> ℹ Fetching average weekly earnings (level)
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Tue, 15 Dec 2026 19:46:31 GMT
+#> date: Tue, 15 Dec 2026 20:02:38 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
@@ -79,7 +79,7 @@ try(ons_wages(from = "2020-01-01"))
 #> Warning: input string 1 is invalid
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Tue, 15 Dec 2026 19:46:31 GMT
+#> date: Tue, 15 Dec 2026 20:02:39 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
@@ -89,7 +89,7 @@ try(ons_wages(from = "2020-01-01"))
 
 #> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
 #> Warning: input string 1 is invalid
-#> ✔ Fetching average weekly earnings (level) [453ms]
+#> ✔ Fetching average weekly earnings (level) [223ms]
 #> 
 #>          date value
 #> 1  2020-01-01   546
