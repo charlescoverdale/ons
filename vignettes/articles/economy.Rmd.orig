@@ -1,0 +1,521 @@
+---
+title: "The UK economy in five charts"
+description: >
+  The 2022 inflation spike, a lost decade and a half for pay, the gap
+  between GDP and its old trend, the rise in long-term sickness, and
+  London's jobs market: five stories from the Office for National
+  Statistics, each told with a few lines of ons.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.6,
+  fig.align = "center",
+  fig.path = "figures/economy-",
+  dev = "ragg_png",
+  dpi = 200,
+  out.width = "100%",
+  warning = FALSE,
+  message = FALSE
+)
+
+# Plain full-width images with real alt text, no "plot of chunk" captions.
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+
+library(ggplot2)
+
+# House style for every chart in this article.
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+minus  <- function(x) gsub("-", "−", x)
+
+# Wrap subtitles to the figure width.
+wrap <- function(x, width = 92) paste(strwrap(x, width), collapse = "\n")
+
+theme_econ <- function(base = 11) {
+  theme_minimal(base_size = base, base_family = "Lato") +
+    theme(
+      plot.title = element_text(face = "bold", size = rel(1.35), colour = ink,
+                                margin = margin(b = 4)),
+      plot.subtitle = element_text(colour = muted, margin = margin(b = 14),
+                                   lineheight = 1.15),
+      plot.caption = element_text(colour = muted, size = rel(0.75), hjust = 0,
+                                  margin = margin(t = 12)),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      axis.text = element_text(colour = muted),
+      axis.title = element_text(colour = muted, size = rel(0.85)),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = "#e8ebef", linewidth = 0.4),
+      strip.text = element_text(face = "bold", colour = ink, hjust = 0),
+      legend.position = "top",
+      legend.justification = "left",
+      legend.title = element_text(colour = muted, size = rel(0.85)),
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(18, 22, 14, 18)
+    )
+}
+
+month_year <- function(d) trimws(format(d, "%B %Y"))
+pct <- function(x, digits = 1) formatC(x, format = "f", digits = digits)
+```
+
+The Office for National Statistics publishes tens of thousands of time
+series, each with a four-character code. ons wraps the headline ones in
+named functions, such as `ons_cpi()`, `ons_gdp()` and `ons_wages()`, and
+reaches the rest with `ons_get()`, which takes any code that
+`ons_search()` turns up.
+
+This article tells five stories with them. Each starts from the ons calls
+that fetch its data. The chart styling is left out to keep the page
+readable; the [full source](https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig)
+has every line.
+
+```{r libs}
+library(ons)
+```
+
+## 1. What drove the 2022 inflation spike
+
+The ONS splits the 12-month CPI rate into contributions from each of its
+twelve spending divisions, in percentage points, so they add up to the
+headline rate. `ons_search("CPI: Contribution to all items annual rate")`
+lists their codes.
+
+```{r cpi-data}
+cpi <- ons_cpi(from = "2019-01-01")
+
+divisions <- c(
+  WUMD = "Housing, gas and electricity", WUMA = "Food and soft drinks",
+  WUMW = "Transport", WUNE = "Restaurants and hotels",
+  WUMB = "Other", WUMC = "Other", WUMP = "Other", WUMQ = "Other",
+  WUMX = "Other", WUNC = "Other", WUND = "Other", WUNG = "Other"
+)
+contrib <- ons_get(names(divisions), from = "2019-01-01")
+contrib$group <- divisions[contrib$cdid]
+contrib <- aggregate(value ~ date + group, data = contrib, FUN = sum)
+
+peak <- cpi[which.max(cpi$value), ]
+at_peak <- contrib[contrib$date == peak$date, c("group", "value")]
+at_peak[order(-at_peak$value), ]
+```
+
+```{r cpi-check, echo = FALSE}
+share <- sum(at_peak$value[at_peak$group %in% c("Housing, gas and electricity",
+                                                 "Food and soft drinks")]) /
+  sum(at_peak$value)
+stopifnot(abs(share - 0.5) < 0.03)
+energy_pp <- at_peak$value[at_peak$group == "Housing, gas and electricity"]
+latest_cpi <- cpi[nrow(cpi), ]
+above_target <- cpi$date[cpi$value > 2]
+first_above <- min(above_target[above_target >= as.Date("2021-01-01")])
+cpi_all <- ons_cpi()
+stopifnot(peak$value == max(cpi_all$value))
+series_start <- format(min(cpi_all$date), "%Y")
+```
+
+```{r cpi-chart, echo = FALSE, fig.height = 5, fig.alt = sprintf("Stacked monthly columns of each spending group's contribution to the UK's 12-month CPI inflation rate from January 2019 to %s, with the headline rate as a line. Inflation peaked at %s%% in %s, when housing, gas and electricity contributed %s percentage points and food %s, together half of the total. By %s inflation was %s%%.", month_year(latest_cpi$date), pct(peak$value), month_year(peak$date), pct(energy_pp), pct(at_peak$value[at_peak$group == "Food and soft drinks"]), month_year(latest_cpi$date), pct(latest_cpi$value))}
+lv <- c("Other", "Restaurants and hotels", "Transport",
+        "Food and soft drinks", "Housing, gas and electricity")
+cols <- c(`Housing, gas and electricity` = warm,
+          `Food and soft drinks` = "#e79a7e",
+          Transport = "#7f9cbd", `Restaurants and hotels` = "#b3c3d6",
+          Other = "#d5dbe2")
+contrib$group <- factor(contrib$group, levels = lv)
+
+# Labels in the empty space before the spike, in stack order (top to
+# bottom) and colour; the two palest groups get darker text to stay legible.
+key <- data.frame(group = lv, y = seq(10.4, 6.4, length.out = 5))
+key$group <- factor(key$group, levels = lv)
+text_cols <- replace(cols, c("Restaurants and hotels", "Other"),
+                     c("#8197b0", "#9ba6b3"))
+
+ggplot(contrib, aes(date, value)) +
+  geom_hline(yintercept = 0, colour = "#c9ced5", linewidth = 0.3) +
+  geom_col(aes(fill = group), width = 26, position = position_stack()) +
+  geom_line(data = cpi, colour = ink, linewidth = 0.7) +
+  geom_point(data = peak, colour = ink, size = 2) +
+  annotate("text", x = peak$date + 60, y = peak$value + 0.35, hjust = 0,
+           vjust = 0, family = "Lato", colour = ink, size = 3.6,
+           fontface = "bold",
+           label = sprintf("CPI inflation: %s%% in %s", pct(peak$value),
+                           month_year(peak$date))) +
+  geom_text(data = key, aes(x = as.Date("2019-02-01"), y = y, label = group,
+                            colour = group),
+            hjust = 0, family = "Lato", fontface = "bold", size = 3.5) +
+  scale_fill_manual(values = cols, guide = "none") +
+  scale_colour_manual(values = text_cols, guide = "none") +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "%")),
+                     breaks = seq(-2, 12, 2), expand = expansion(c(0.02, 0.06))) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y",
+               expand = expansion(c(0.01, 0.01))) +
+  labs(x = NULL, y = NULL,
+       title = "Household energy and food made up half of 2022's inflation",
+       subtitle = wrap(paste0(
+         "Contributions to the 12-month CPI inflation rate, percentage points, ",
+         "and the headline rate. At the peak, the group that holds gas and ",
+         "electricity bills added ", pct(energy_pp), " points on its own, as ",
+         "the energy price cap rose in October 2022.")),
+       caption = "Source: ONS consumer price inflation (MM23), via ons::ons_cpi() and ons_get()") +
+  theme_econ()
+```
+
+Inflation passed the Bank of England's 2% target in
+`r month_year(first_above)` and peaked at `r pct(peak$value)`% in
+`r month_year(peak$date)`, the highest in a series that starts in
+`r series_start`. Housing, gas
+and electricity, and food and soft drinks, together contributed
+`r round(100 * share)`% of it. Fuel pushed up transport, and restaurants
+and hotels passed on their own food and energy costs. As the energy cap
+fell in 2023 and 2024 the household energy bar turned negative and dragged
+inflation down; by `r month_year(latest_cpi$date)` it was
+`r pct(latest_cpi$value)`%.
+
+
+## 2. Real pay is barely above its 2008 peak
+
+`ons_wages("real")` returns real average weekly earnings as an index. The
+same series in pounds a week, at constant prices, has its own code.
+
+```{r pay-data}
+pay <- ons_get("A2FC")   # real regular pay, GBP a week, seasonally adjusted
+
+old_peak <- max(pay$value[pay$date < "2009-01-01"])
+post <- pay[pay$date >= "2009-01-01", ]
+trough <- post[which.min(post$value), ]
+latest <- pay[nrow(pay), ]
+
+c(old_peak = old_peak, trough = trough$value, latest = latest$value,
+  change_pct = round(100 * (latest$value / old_peak - 1), 1))
+```
+
+```{r pay-check, echo = FALSE}
+pk_month <- max(pay$date[pay$date < "2009-01-01" & pay$value == old_peak])
+gain <- 100 * (latest$value / old_peak - 1)
+years <- as.numeric(format(latest$date, "%Y")) - as.numeric(format(pk_month, "%Y"))
+# Last month the three-month average was at or below the old peak.
+pay$ma3 <- stats::filter(pay$value, rep(1 / 3, 3), sides = 1)
+below <- pay$date[pay$date >= "2009-01-01" & !is.na(pay$ma3) & pay$ma3 <= old_peak]
+last_below <- max(below)
+stopifnot(trough$date > as.Date("2013-01-01"), trough$date < as.Date("2015-12-31"))
+yrs <- function(a, b) round(as.numeric(b - a) / 365.25)
+fall_years <- yrs(pk_month, trough$date)
+stopifnot(fall_years == 6)  # subtitle says six years
+stuck_years <- floor(as.numeric(last_below - pk_month) / 365.25)
+pk_first <- min(pay$date[pay$date < "2009-01-01" & pay$value == old_peak])
+# How long pay took to grow by the same amount before 2008.
+pre_start <- pay$date[which(pay$value >= old_peak / (1 + gain / 100))[1]]
+pre_end <- pay$date[which(pay$value >= old_peak)[1]]
+pre_years <- round(as.numeric(pre_end - pre_start) / 365.25, 1)
+```
+
+```{r pay-chart, echo = FALSE, fig.alt = sprintf("Line chart of real average weekly regular pay in Great Britain from January 2000 to %s, in pounds a week at constant prices. Pay peaked at GBP %d a week in %s, fell to GBP %d in %s, briefly rose in 2020 and 2021, fell back to the 2008 level in late 2022 and reached GBP %d by %s, %s%% above the 2008 peak.", month_year(latest$date), old_peak, format(pk_month, "%Y"), trough$value, month_year(trough$date), latest$value, month_year(latest$date), pct(gain))}
+ggplot(pay, aes(date, value)) +
+  geom_hline(yintercept = old_peak, colour = muted, linewidth = 0.4,
+             linetype = "22") +
+  geom_line(colour = accent, linewidth = 0.8) +
+  geom_point(data = rbind(trough[, c("date", "value")],
+                          latest[, c("date", "value")]),
+             colour = accent, size = 2) +
+  annotate("text", x = as.Date("2000-06-01"), y = old_peak + 3, hjust = 0,
+           vjust = 0, family = "Lato", colour = muted, size = 3.5,
+           label = sprintf("%s peak: GBP %d a week", format(pk_month, "%Y"),
+                           old_peak)) +
+  annotate("text", x = trough$date, y = trough$value - 4, vjust = 1,
+           family = "Lato", colour = ink, size = 3.5, lineheight = 1.1,
+           label = sprintf("GBP %d in %s,\n%s%% below the peak",
+                           trough$value, month_year(trough$date),
+                           pct(100 * (1 - trough$value / old_peak)))) +
+  annotate("text", x = as.Date("2020-02-01"), y = 492, hjust = 1,
+           family = "Lato", colour = muted, size = 3.2, lineheight = 1.1,
+           label = "Pandemic: lower-paid\njobs drop out of the average") +
+  annotate("text", x = latest$date, y = latest$value + 8, hjust = 1,
+           vjust = 0, family = "Lato", colour = ink, size = 3.5,
+           fontface = "bold",
+           label = sprintf("GBP %d, +%s%%", latest$value, pct(gain))) +
+  scale_y_continuous(labels = function(x) paste("GBP", x),
+                     limits = c(395, 510), breaks = seq(400, 500, 20)) +
+  scale_x_date(breaks = as.Date(paste0(seq(2000, 2024, 4), "-01-01")),
+               date_labels = "%Y",
+               expand = expansion(c(0.01, 0.02))) +
+  labs(x = NULL, y = NULL,
+       title = sprintf("Real pay is only %s%% above its 2008 peak", pct(gain, 0)),
+       subtitle = wrap(paste0(
+         "Average weekly regular pay in Great Britain, excluding bonuses, ",
+         "adjusted for inflation by the ONS and seasonally adjusted. Pay fell ",
+         "for six years after the financial crisis, and the 2022 price spike ",
+         "wiped out the recovery a second time.")),
+       caption = "Source: ONS average weekly earnings (EMP, series A2FC), via ons::ons_get()") +
+  theme_econ()
+```
+
+Real regular pay peaked at GBP `r old_peak` a week between
+`r month_year(pk_first)` and `r month_year(pk_month)`. It then fell for
+six years, to GBP
+`r trough$value` in `r month_year(trough$date)`. Its three-month average
+was still at or below the 2008 level as late as
+`r month_year(last_below)`, more than `r stuck_years` years later. Pay
+has grown in real terms since, but `r years` years on it is only
+`r pct(gain)`% higher. Before the crisis, real pay rose by the same
+proportion in `r pre_years` years.
+
+
+## 3. GDP and the trend it left behind
+
+`ons_gdp("level")` returns real GDP in pounds per quarter. Fit the
+2010s growth rate and project it forward, and the gap that opened in 2020
+has not closed.
+
+```{r gdp-data}
+gdp <- ons_gdp("level", from = "2010-01-01")
+
+# Trend growth over 2010 to 2019, projected forward
+fit <- lm(log(value) ~ date, data = gdp[gdp$date < "2020-01-01", ])
+gdp$trend <- exp(predict(fit, gdp))
+
+last <- gdp[nrow(gdp), ]
+c(trend_growth_pct = round(100 * (exp(coef(fit)[[2]] * 365.25) - 1), 2),
+  gap_pct = round(100 * (last$value / last$trend - 1), 1))
+```
+
+```{r gdp-check, echo = FALSE}
+trend_g <- 100 * (exp(coef(fit)[[2]] * 365.25) - 1)
+gap <- 100 * (last$value / last$trend - 1)
+q4_2019 <- gdp$value[gdp$date == as.Date("2019-10-01")]
+since_2019 <- 100 * (last$value / q4_2019 - 1)
+since_years <- as.numeric(last$date - as.Date("2019-10-01")) / 365.25
+since_annual <- 100 * ((last$value / q4_2019)^(1 / since_years) - 1)
+q2_2020 <- gdp[gdp$date == as.Date("2020-04-01"), ]
+fall_2020 <- 100 * (q2_2020$value / gdp$value[gdp$date == as.Date("2020-01-01")] - 1)
+head_gdp <- ons_get("IHXW", from = "2019-10-01")   # GDP per head
+head_change <- 100 * (head_gdp$value[nrow(head_gdp)] / head_gdp$value[1] - 1)
+stopifnot(head_gdp$date[1] == as.Date("2019-10-01"),
+          max(head_gdp$date) == last$date)
+qlab <- function(d) paste0("Q", (as.numeric(format(d, "%m")) - 1) %/% 3 + 1,
+                           " ", format(d, "%Y"))
+```
+
+```{r gdp-chart, echo = FALSE, fig.alt = sprintf("Line chart of UK quarterly real GDP from 2010 to %s with the 2010 to 2019 trend of %s%% a year projected forward. GDP fell %s%% in the second quarter of 2020, recovered, but has grown more slowly since and is %s%% below the projected trend in %s.", qlab(last$date), pct(trend_g), pct(abs(fall_2020)), pct(abs(gap)), qlab(last$date))}
+g <- gdp
+g$value <- g$value / 1000
+g$trend <- g$trend / 1000
+ggplot(g, aes(date)) +
+  geom_ribbon(data = g[g$date >= "2019-10-01", ],
+              aes(ymin = value, ymax = trend), fill = warm, alpha = 0.14) +
+  geom_line(aes(y = trend), colour = muted, linewidth = 0.55,
+            linetype = "22") +
+  geom_line(aes(y = value), colour = accent, linewidth = 0.9) +
+  annotate("text", x = last$date, y = last$trend / 1000 + 6, hjust = 1,
+           vjust = 0, family = "Lato", colour = muted, size = 3.5,
+           label = sprintf("2010s trend, %s%% a year", pct(trend_g))) +
+  annotate("text", x = last$date + 45, y = (last$value + last$trend) / 2000,
+           hjust = 0, family = "Lato", colour = warm, size = 3.8,
+           fontface = "bold", lineheight = 1.05,
+           label = sprintf("%s%%\nbelow\ntrend", pct(abs(gap)))) +
+  annotate("text", x = q2_2020$date + 60, y = q2_2020$value / 1000,
+           hjust = 0, family = "Lato", colour = ink, size = 3.5,
+           label = sprintf("Lockdown: %s%% in a quarter",
+                           minus(pct(fall_2020)))) +
+  annotate("text", x = as.Date("2015-07-01"), y = 612, hjust = 0.5,
+           family = "Lato", colour = accent, size = 3.6, fontface = "bold",
+           label = "Real GDP") +
+  scale_y_continuous(labels = function(x) paste0("GBP ", x, "bn"),
+                     breaks = seq(500, 900, 50)) +
+  scale_x_date(breaks = as.Date(paste0(seq(2010, 2026, 2), "-01-01")),
+               date_labels = "%Y", expand = expansion(c(0.01, 0.1))) +
+  labs(x = NULL, y = NULL,
+       title = sprintf("The economy is %s%% smaller than its old trend",
+                       pct(abs(gap))),
+       subtitle = wrap(paste0(
+         "UK real GDP per quarter, chained volume measure, seasonally ",
+         "adjusted, against the 2010 to 2019 growth rate projected forward. ",
+         "The pandemic did not just cost a year: growth since has been ",
+         "slower than before.")),
+       caption = "Source: ONS quarterly national accounts (series ABMI and IHXW), via ons::ons_gdp() and ons_get()") +
+  theme_econ()
+```
+
+The economy grew `r pct(trend_g)`% a year through the 2010s. Since the
+end of 2019 it has grown `r pct(since_2019)`% in total, or
+`r pct(since_annual)`% a year, leaving GDP in `r qlab(last$date)`
+`r pct(abs(gap))`% below where the old trend would have put it. Spread
+across a growing population the picture is starker: GDP per head, from
+`ons_get("IHXW")`, is only `r pct(head_change)`% above its level at the
+end of 2019. A linear trend is a yardstick, not a forecast: the 2010s
+were themselves slow by earlier standards.
+
+
+## 4. Long-term sickness keeps millions out of the workforce
+
+People aged 16 to 64 who neither have a job nor are looking for one are
+economically inactive, and the Labour Force Survey asks them why.
+`ons_inactivity()` returns the total; the reasons each have a code.
+
+```{r inact-data}
+reasons <- c(LF69 = "Long-term sick", LF63 = "Students",
+             LF65 = "Family or home", LF6B = "Retired",
+             LF6D = "Other", LF67 = "Temporarily sick")
+inact <- ons_get(names(reasons), from = "2006-01-01")
+inact$reason <- reasons[inact$cdid]
+
+wide <- reshape(inact[, c("date", "reason", "value")], idvar = "date",
+                timevar = "reason", direction = "wide")
+tail(wide[, c("date", "value.Long-term sick", "value.Students")], 3)
+```
+
+```{r inact-check, echo = FALSE}
+lts <- inact[inact$cdid == "LF69", ]
+pre <- lts[lts$date == as.Date("2019-12-01"), ]
+lts_peak <- lts[which.max(lts$value), ]
+lts_last <- lts[nrow(lts), ]
+top <- names(wide)[-1][apply(wide[, -1], 1, which.max)]
+runs <- rle(top)
+stopifnot(runs$values[length(runs$values)] == "value.Long-term sick")
+top_since <- wide$date[nrow(wide) - runs$lengths[length(runs$lengths)] + 1]
+total <- ons_inactivity(from = "2026-01-01")
+lts_share <- 100 * lts_last$value / total$value[total$date == lts_last$date]
+lfs_period <- function(d) {
+  paste(format(seq(d, by = "-2 months", length.out = 2)[2], "%B"), "to",
+        month_year(d))
+}
+```
+
+```{r inact-chart, echo = FALSE, fig.alt = sprintf("Line chart of economically inactive people aged 16 to 64 in the UK by main reason, 2006 to %s, in thousands. Long-term sickness rose from %s million at the end of 2019 to a peak of %s million in %s and stands at %s million, more than any other reason. Students, people looking after family or home, the retired, the temporarily sick and other reasons are shown in grey.", month_year(lts_last$date), pct(pre$value / 1000, 2), pct(lts_peak$value / 1000, 2), month_year(lts_peak$date), pct(lts_last$value / 1000, 2))}
+ends <- inact[inact$date == max(inact$date), ]
+ends$y <- ends$value
+# Nudge the two grey labels that sit close together.
+ends$y[ends$reason == "Other"] <- ends$y[ends$reason == "Other"] - 70
+ends$y[ends$reason == "Retired"] <- ends$y[ends$reason == "Retired"] + 70
+ends$lab <- sprintf("%s  %s", ends$reason,
+                    ifelse(ends$value >= 1000, paste0(pct(ends$value / 1000, 2), "m"),
+                           paste0(ends$value, "k")))
+ends$col <- ifelse(ends$cdid == "LF69", warm, muted)
+
+ggplot(inact, aes(date, value / 1000, group = reason)) +
+  geom_line(data = inact[inact$cdid != "LF69", ], colour = "#b3bcc7",
+            linewidth = 0.6) +
+  geom_line(data = lts, colour = warm, linewidth = 1.1) +
+  geom_text(data = ends, aes(y = y / 1000, label = lab, colour = col),
+            x = max(inact$date) + 60, hjust = 0, family = "Lato", size = 3.4,
+            fontface = ifelse(ends$cdid == "LF69", "bold", "plain")) +
+  scale_colour_identity() +
+  scale_y_continuous(labels = function(x) paste0(x, "m"),
+                     limits = c(0, 3.2), breaks = 0:3) +
+  scale_x_date(breaks = as.Date(paste0(seq(2006, 2026, 4), "-01-01")),
+               date_labels = "%Y", expand = expansion(c(0.01, 0.27))) +
+  labs(x = NULL, y = NULL,
+       title = sprintf("Long-term sickness keeps %s million people out of the workforce",
+                       pct(lts_last$value / 1000, 1)),
+       subtitle = wrap(paste0(
+         "Economically inactive people aged 16 to 64 by main reason, ",
+         "thousands, rolling three-month Labour Force Survey estimates. ",
+         "Long-term sickness overtook every other reason and has stayed ",
+         "far above its pre-pandemic level.")),
+       caption = "Source: ONS Labour Force Survey (LMS, series LF63 to LF6D), via ons::ons_get()") +
+  theme_econ()
+```
+
+In `r lfs_period(pre$date)`, `r pct(pre$value / 1000, 2)` million people
+aged 16 to 64 were out of the workforce because of long-term sickness. That
+rose to `r pct(lts_peak$value / 1000, 2)` million in
+`r lfs_period(lts_peak$date)` and stood at
+`r pct(lts_last$value / 1000, 2)` million in `r lfs_period(lts_last$date)`:
+`r round(lts_share)`% of all inactive people of working age, and the most
+common reason every month since `r month_year(top_since)`. The Labour Force
+Survey has struggled with falling response rates since 2023 and was
+reweighted in 2024, so treat its recent levels as approximate; the size of
+the rise since 2019 is not in doubt.
+
+
+## 5. Unemployment has risen furthest in London
+
+The Labour Force Survey gives unemployment rates for each nation and
+English region. London's is now the highest, and it has risen further
+since 2019 than anywhere else.
+
+```{r region-data}
+regions <- c(YCNC = "North East", YCND = "North West",
+             YCNE = "Yorkshire and the Humber", YCNF = "East Midlands",
+             YCNG = "West Midlands", YCNH = "East of England",
+             YCNI = "London", YCNJ = "South East", YCNK = "South West",
+             YCNM = "Wales", YCNN = "Scotland", ZSFB = "Northern Ireland")
+unemp <- ons_get(names(regions), from = "2019-12-01")
+unemp$region <- regions[unemp$cdid]
+
+then <- unemp[unemp$date == "2019-12-01", c("region", "value")]
+now  <- unemp[unemp$date == max(unemp$date), c("region", "value")]
+change <- merge(then, now, by = "region", suffixes = c("_2019", "_now"))
+change$rise <- change$value_now - change$value_2019
+change[order(-change$value_now), ][1:4, ]
+```
+
+```{r region-check, echo = FALSE}
+lon <- change[change$region == "London", ]
+stopifnot(lon$value_now == max(change$value_now),
+          lon$rise == max(change$rise))
+ne <- change[change$region == "North East", ]
+uk <- ons_unemployment(from = "2019-12-01")
+uk_then <- uk$value[uk$date == as.Date("2019-12-01")]
+uk_now <- uk$value[uk$date == max(unemp$date)]
+now_date <- max(unemp$date)
+second <- change[order(-change$rise), ][2, ]
+```
+
+```{r region-chart, echo = FALSE, fig.height = 5, fig.alt = sprintf("Dot plot of unemployment rates in the 12 UK nations and regions in October to December 2019 and %s. London rose from %s%% to %s%%, the highest rate and the largest rise. The North East fell from %s%% to %s%%. The UK rate rose from %s%% to %s%%.", lfs_period(now_date), pct(lon$value_2019), pct(lon$value_now), pct(ne$value_2019), pct(ne$value_now), pct(uk_then), pct(uk_now))}
+d <- change
+d$region <- factor(d$region, levels = d$region[order(d$value_now)])
+d$col <- ifelse(d$region == "London", warm, accent)
+
+ggplot(d, aes(y = region)) +
+  geom_segment(aes(x = value_2019, xend = value_now, yend = region),
+               colour = "#c9d1da", linewidth = 1.6) +
+  geom_point(aes(x = value_2019), colour = "#9aa6b4", size = 2.6) +
+  geom_point(aes(x = value_now, colour = col), size = 3.2) +
+  geom_text(aes(x = pmax(value_now, value_2019) + 0.15,
+                label = paste0(pct(value_now), "%"), colour = col),
+            hjust = 0, family = "Lato", fontface = "bold", size = 3.4) +
+  annotate("text", x = lon$value_2019, y = nrow(d) + 0.6, hjust = 0.5,
+           family = "Lato", colour = "#9aa6b4", size = 3.2,
+           label = "End of 2019") +
+  annotate("text", x = lon$value_now, y = nrow(d) + 0.6, hjust = 0.5,
+           family = "Lato", colour = warm, size = 3.2, fontface = "bold",
+           label = lfs_period(now_date)) +
+  scale_colour_identity() +
+  scale_x_continuous(labels = function(x) paste0(x, "%"),
+                     expand = expansion(c(0.04, 0.1))) +
+  scale_y_discrete(expand = expansion(add = c(0.8, 1.2))) +
+  coord_cartesian(clip = "off") +
+  labs(x = NULL, y = NULL,
+       title = "Unemployment has risen furthest in London",
+       subtitle = wrap(paste0(
+         "ILO unemployment rate, people aged 16 and over, by nation and ",
+         "region: October to December 2019 (grey) against the latest ",
+         "three months. The UK rate rose from ", pct(uk_then), "% to ",
+         pct(uk_now), "%. Regional estimates come from smaller samples and ",
+         "move around by a few tenths from month to month.")),
+       caption = "Source: ONS Labour Force Survey (LMS, series YCNC to ZSFB), via ons::ons_get() and ons_unemployment()") +
+  theme_econ() +
+  theme(panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(colour = ink, size = rel(0.95)))
+```
+
+The UK unemployment rate rose from `r pct(uk_then)`% at the end of 2019 to
+`r pct(uk_now)`% in `r lfs_period(now_date)`. London's rose from
+`r pct(lon$value_2019)`% to `r pct(lon$value_now)`%, a rise of
+`r pct(lon$rise)` points against `r pct(second$rise)` in the
+`r second$region`, the next largest. The North East, long the region with
+the highest rate, went the other way, from `r pct(ne$value_2019)`% to
+`r pct(ne$value_now)`%.
+
+London has topped the table before, often in the 1990s and 2000s, so this
+is a return rather than a first. What is new is the direction: the capital's
+labour market has weakened most since the pandemic, while the North East,
+the weakest region in 2019, has improved.

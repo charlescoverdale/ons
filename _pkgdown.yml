@@ -8,6 +8,11 @@ navbar:
     left:  [intro, reference, articles, news]
     right: [search, github]
 
+articles:
+  - title: "Showcase"
+    contents:
+      - articles/economy
+
 reference:
   - title: "Economic Indicators"
     desc: "GDP, inflation, productivity, and population"
