@@ -66,7 +66,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_productivity(from = "2020-01-01"))
 #> ℹ Fetching productivity (per_hour)
-#> ✔ Fetching productivity (per_hour) [218ms]
+#> ✔ Fetching productivity (per_hour) [222ms]
 #> 
 #>          date value
 #> 1  2020-01-01 102.2

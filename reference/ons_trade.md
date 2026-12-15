@@ -64,7 +64,7 @@ Other trade and prices:
 op <- options(ons.cache_dir = tempdir())
 try(ons_trade(from = "2020-01-01"))
 #> ℹ Fetching trade (balance)
-#> ✔ Fetching trade (balance) [74ms]
+#> ✔ Fetching trade (balance) [241ms]
 #> 
 #>          date  value
 #> 1  2020-01-01   2502
