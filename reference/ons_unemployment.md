@@ -54,7 +54,7 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_unemployment(from = "2020-01-01"))
 #> ℹ Fetching unemployment rate
-#> ✔ Fetching unemployment rate [148ms]
+#> ✔ Fetching unemployment rate [129ms]
 #> 
 #>          date value
 #> 1  2020-01-01   3.9
@@ -137,6 +137,7 @@ try(ons_unemployment(from = "2020-01-01"))
 #> 78 2026-06-01   4.9
 #> 79 2026-07-01   4.7
 #> 80 2026-08-01   4.6
+#> 81 2026-09-01   4.7
 options(op)
 # }
 ```

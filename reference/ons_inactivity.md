@@ -55,7 +55,7 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_inactivity(from = "2020-01-01"))
 #> ℹ Fetching economic inactivity
-#> ✔ Fetching economic inactivity [345ms]
+#> ✔ Fetching economic inactivity [315ms]
 #> 
 #>          date value
 #> 1  2020-01-01  8446
@@ -138,6 +138,7 @@ try(ons_inactivity(from = "2020-01-01"))
 #> 78 2026-06-01  9121
 #> 79 2026-07-01  9091
 #> 80 2026-08-01  9069
+#> 81 2026-09-01  9135
 options(op)
 # }
 ```

@@ -67,11 +67,11 @@ try(ons_wages(from = "2020-01-01"))
 #> ℹ Fetching average weekly earnings (level)
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Sun, 13 Dec 2026 12:24:11 GMT
+#> date: Tue, 15 Dec 2026 09:19:10 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
-#> content-length: 2157
+#> content-length: 2164
 
 #> allow: DELETE, GET, HEAD, POST, PUT, OPTIONS, PATCH
 
@@ -79,17 +79,17 @@ try(ons_wages(from = "2020-01-01"))
 #> Warning: input string 1 is invalid
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Sun, 13 Dec 2026 12:24:11 GMT
+#> date: Tue, 15 Dec 2026 09:19:10 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
-#> content-length: 2157
+#> content-length: 2163
 
 #> allow: DELETE, GET, HEAD, POST, PUT, OPTIONS, PATCH
 
 #> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
 #> Warning: input string 1 is invalid
-#> ✔ Fetching average weekly earnings (level) [778ms]
+#> ✔ Fetching average weekly earnings (level) [273ms]
 #> 
 #>          date value
 #> 1  2020-01-01   546
@@ -160,8 +160,8 @@ try(ons_wages(from = "2020-01-01"))
 #> 66 2025-06-01   725
 #> 67 2025-07-01   729
 #> 68 2025-08-01   734
-#> 69 2025-09-01   735
-#> 70 2025-10-01   739
+#> 69 2025-09-01   734
+#> 70 2025-10-01   740
 #> 71 2025-11-01   739
 #> 72 2025-12-01   738
 #> 73 2026-01-01   743
@@ -173,6 +173,7 @@ try(ons_wages(from = "2020-01-01"))
 #> 79 2026-07-01   757
 #> 80 2026-08-01   758
 #> 81 2026-09-01   761
+#> 82 2026-10-01   762
 options(op)
 # }
 ```

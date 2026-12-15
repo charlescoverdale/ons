@@ -49,7 +49,7 @@ try(ons_public_finances(from = "2020-01-01"))
 #> ℹ Fetching public sector net borrowing
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Sun, 13 Dec 2026 12:23:59 GMT
+#> date: Tue, 15 Dec 2026 09:18:58 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
@@ -59,7 +59,7 @@ try(ons_public_finances(from = "2020-01-01"))
 
 #> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
 #> Warning: input string 1 is invalid
-#> ✔ Fetching public sector net borrowing [252ms]
+#> ✔ Fetching public sector net borrowing [229ms]
 #> 
 #>          date  value
 #> 1  2020-01-01  -8160

@@ -63,7 +63,13 @@ Other trade and prices:
 op <- options(ons.cache_dir = tempdir())
 try(ons_retail_sales(from = "2020-01-01"))
 #> ℹ Fetching retail sales (volume)
-#> ✔ Fetching retail sales (volume) [182ms]
+#> Waiting 10s for retry backoff ■■■■■■■                         
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■                
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■       
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> ℹ Fetching retail sales (volume)
+
+#> ✔ Fetching retail sales (volume) [10.3s]
 #> 
 #>          date value
 #> 1  2020-01-01 104.3
