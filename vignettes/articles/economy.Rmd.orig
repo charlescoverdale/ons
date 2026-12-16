@@ -124,6 +124,13 @@ stopifnot(length(all_above) > 0)
 energy_peak <- peaks[peaks$cdid == "D7GT", ]
 food_peak <- peaks[peaks$cdid == "D7G8", ]
 stopifnot(energy_peak$date < food_peak$date)
+# Months from the energy peak to the food peak, for the subtitle
+peak_gap <- 12 * (as.integer(format(food_peak$date, "%Y")) -
+                    as.integer(format(energy_peak$date, "%Y"))) +
+  as.integer(format(food_peak$date, "%m")) -
+  as.integer(format(energy_peak$date, "%m"))
+stopifnot(peak_gap >= 1, peak_gap <= 12)
+peak_gap_words <- paste(words(peak_gap), if (peak_gap == 1) "month" else "months")
 n_double <- sum(peaks$value[peaks$cdid != "D7GT"] >= 10)
 ```
 
@@ -185,7 +192,7 @@ ggplot(hm, aes(date, group, fill = value)) +
          month_year(max(rates$date)), ". Gas and electricity led as the ",
          "energy price cap rose. By ", month_year(min(all_above)), " all ",
          "twelve groups were above the Bank of England's 2% target, and food ",
-         "peaked almost a year after energy. Dots mark each row's peak.")),
+         "peaked ", peak_gap_words, " after energy. Dots mark each row's peak.")),
        caption = source_line("ONS consumer price inflation (MM23), via ons::ons_get() and ons_cpi()")) +
   theme_econ() +
   theme(panel.grid = element_blank(),
