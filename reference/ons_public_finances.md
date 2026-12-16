@@ -47,9 +47,15 @@ A data frame with columns:
 op <- options(ons.cache_dir = tempdir())
 try(ons_public_finances(from = "2020-01-01"))
 #> ℹ Fetching public sector net borrowing
+#> Waiting 10s for retry backoff ■■■■■■■                         
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■                
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■       
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> ℹ Fetching public sector net borrowing
+
 #> Warning: unable to translate 'HTTP/2 200 
 
-#> date: Tue, 15 Dec 2026 20:02:27 GMT
+#> date: Wed, 16 Dec 2026 06:45:47 GMT
 
 #> content-type: application/octet-stream;charset=utf-8
 
@@ -59,7 +65,7 @@ try(ons_public_finances(from = "2020-01-01"))
 
 #> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
 #> Warning: input string 1 is invalid
-#> ✔ Fetching public sector net borrowing [219ms]
+#> ✔ Fetching public sector net borrowing [10.3s]
 #> 
 #>          date  value
 #> 1  2020-01-01  -8160
