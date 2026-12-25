@@ -19,9 +19,13 @@ Removes cached data files stored by this package. By default all cached
 files are deleted. Use \code{max_age_days} to remove only files older than a
 given number of days.
 }
+\details{
+In a folder set with \code{options(ons.cache_dir = )}, only files that ons
+downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(ons.cache_dir = tempdir())
+op <- options(ons.cache_dir = file.path(tempdir(), "ons"))
 clear_cache()
 options(op)
 }

@@ -1,5 +1,12 @@
 # ons (development version)
 
+## Bug fixes
+
+* `clear_cache()` deletes only files that ons downloaded. If you had pointed
+  `options(ons.cache_dir = )` at a folder that held your own work, it
+  deleted every file in it. The default cache folder was never affected. The
+  package's tests no longer clear your own cache.
+
 * HTTP requests to the ONS, the ONS Search API and HM Land Registry had no
   timeout, so a server that accepted the connection and then stopped
   sending hung the R session indefinitely. This affected every download
