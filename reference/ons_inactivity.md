@@ -2,7 +2,7 @@
 
 Downloads the number of economically inactive people (aged 16 to 64,
 seasonally adjusted) from the ONS Labour Market Statistics. Available
-from 1971.
+from February 1971.
 
 ## Usage
 
@@ -35,11 +35,22 @@ A data frame with columns:
 
 - date:
 
-  Date. First day of the period.
+  Date. First day of the middle month of the three.
 
 - value:
 
   Numeric. Economically inactive people (thousands).
+
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
+
+## Details
+
+The monthly figures are averages of three months. The ONS files each
+under the middle month, so the figure for August to October 2026 is
+dated 2026-09-01. Growth in average earnings from
+[`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.md)
+covers the same three months but is dated by the last one.
 
 ## See also
 
@@ -55,7 +66,7 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_inactivity(from = "2020-01-01"))
 #> ℹ Fetching economic inactivity
-#> ✔ Fetching economic inactivity [337ms]
+#> ✔ Fetching economic inactivity [226ms]
 #> 
 #>          date value
 #> 1  2020-01-01  8446

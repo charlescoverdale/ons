@@ -1,13 +1,22 @@
 # Download any ONS time series by CDID code
 
-Fetches a time series from the ONS website using its CDID
-(four-character series identifier). The function uses the ONS Search API
-to discover the download path, then retrieves the CSV.
+Fetches time series from the ONS website by their CDID, the short code
+the ONS gives every series. Codes can be found with
+[`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
+or in the time series explorer at
+<https://www.ons.gov.uk/timeseriestool>.
 
 ## Usage
 
 ``` r
-ons_get(cdid, from = NULL, to = NULL, cache = TRUE)
+ons_get(
+  cdid,
+  from = NULL,
+  to = NULL,
+  cache = TRUE,
+  frequency = NULL,
+  dataset = NULL
+)
 ```
 
 ## Source
@@ -19,21 +28,32 @@ ons_get(cdid, from = NULL, to = NULL, cache = TRUE)
 - cdid:
 
   Character vector. One or more ONS CDID codes (e.g. `"IHYQ"` for
-  quarterly GDP growth). Maximum 50 codes per call.
+  quarterly GDP growth), in capitals or not. Maximum 50 codes per call.
 
 - from:
 
-  Date or character (YYYY-MM-DD). Start date filter. Defaults to `NULL`
-  (all available data).
+  Date or character (YYYY-MM-DD). Drops periods that start before this
+  date. Defaults to `NULL` (all available data).
 
 - to:
 
-  Date or character (YYYY-MM-DD). End date filter. Defaults to `NULL`
-  (up to the latest observation).
+  Date or character (YYYY-MM-DD). Drops periods that start after this
+  date. Defaults to `NULL` (up to the latest observation).
 
 - cache:
 
   Logical. Use cached data if available (default `TRUE`).
+
+- frequency:
+
+  `"monthly"`, `"quarterly"` or `"annual"`. The default, `NULL`, is
+  described in Details. Some annual series go back further than the
+  quarterly ones: GDP is annual from 1948, quarterly from 1955.
+
+- dataset:
+
+  Optional ONS dataset to read, such as `"QNA"`. See `dataset_id` in
+  [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md).
 
 ## Value
 
@@ -41,7 +61,10 @@ A data frame with columns:
 
 - date:
 
-  Date. Observation date (first day of the period).
+  Date. First day of the period. For series that are three-month
+  averages, it is in the month the ONS files them under: the middle
+  month for Labour Force Survey rates, the last for growth in average
+  earnings.
 
 - cdid:
 
@@ -51,11 +74,21 @@ A data frame with columns:
 
   Numeric. Observation value.
 
+`attr(x, "series")` is a data frame with the title, dataset, unit,
+frequency and release date of each series.
+
 ## Details
 
-CDID codes can be found by browsing the ONS time series explorer at
-<https://www.ons.gov.uk/timeseriestool> or by using
-[`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md).
+Many codes are in several ONS datasets, which are released on different
+days and hold different frequencies. The trade balance, `"IKBJ"`, is
+monthly in the trade release (`"MRET"`) and quarterly in the national
+accounts (`"QNA"`). `ons_get()` uses the highest frequency that is still
+being published, from the dataset released last. A message says which
+dataset that was when there is a choice. Use `frequency` or `dataset` to
+choose for yourself. Datasets last released over a year before the
+newest one are not looked at unless you name them.
+
+Different codes in one call can have different frequencies.
 
 ## See also
 
@@ -68,38 +101,34 @@ Other data access:
 ``` r
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
-try(ons_get("IHYQ", from = "2020-01-01"))
+try({
+  ons_get("IHYQ", from = "2020-01-01")
+
+  # Annual GDP before the quarterly figures start
+  gdp <- ons_get("ABMI", frequency = "annual", to = "1954-12-31")
+  gdp
+  attr(gdp, "series")
+})
 #> ℹ Fetching "IHYQ"
-#> ✔ Fetching "IHYQ" [635ms]
+#> ✔ Fetching "IHYQ" [1.1s]
 #> 
-#>          date cdid value
-#> 1  2020-01-01 IHYQ  -2.8
-#> 2  2020-04-01 IHYQ -19.9
-#> 3  2020-07-01 IHYQ  16.9
-#> 4  2020-10-01 IHYQ   1.4
-#> 5  2021-01-01 IHYQ  -1.1
-#> 6  2021-04-01 IHYQ   7.0
-#> 7  2021-07-01 IHYQ   1.7
-#> 8  2021-10-01 IHYQ   1.4
-#> 9  2022-01-01 IHYQ   0.9
-#> 10 2022-04-01 IHYQ   0.6
-#> 11 2022-07-01 IHYQ   0.1
-#> 12 2022-10-01 IHYQ   0.3
-#> 13 2023-01-01 IHYQ   0.1
-#> 14 2023-04-01 IHYQ   0.0
-#> 15 2023-07-01 IHYQ  -0.2
-#> 16 2023-10-01 IHYQ  -0.3
-#> 17 2024-01-01 IHYQ   0.7
-#> 18 2024-04-01 IHYQ   0.6
-#> 19 2024-07-01 IHYQ   0.2
-#> 20 2024-10-01 IHYQ   0.4
-#> 21 2025-01-01 IHYQ   0.6
-#> 22 2025-04-01 IHYQ   0.0
-#> 23 2025-07-01 IHYQ   0.2
-#> 24 2025-10-01 IHYQ   0.0
-#> 25 2026-01-01 IHYQ   0.6
-#> 26 2026-04-01 IHYQ   0.5
-#> 27 2026-07-01 IHYQ   0.7
+#> ℹ IHYQ: quarterly values from dataset UKEA, released 2026-12-22. Also in QNA,
+#>   PN2, and PGDP.
+#> ℹ Fetching "ABMI"
+#> Waiting 10s for retry backoff ■■■■■■■■                        
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■               
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■      
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> ℹ Fetching "ABMI"
+
+#> ✔ Fetching "ABMI" [10.6s]
+#> 
+#> ℹ ABMI: annual values from dataset UKEA, released 2026-12-22. Also in QNA, PN2,
+#>   BB, and PGDP.
+#>   cdid                                                                   title
+#> 1 ABMI Gross Domestic Product: chained volume measures: Seasonally adjusted £m
+#>   dataset unit release_date  next_release frequency
+#> 1    UKEA  £ m   2026-12-22 25 March 2027    annual
 options(op)
 # }
 ```

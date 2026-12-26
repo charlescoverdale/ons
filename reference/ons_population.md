@@ -1,7 +1,7 @@
 # Download population estimates
 
 Downloads mid-year population estimates for the United Kingdom from the
-ONS. Returns annual estimates.
+ONS. Returns annual estimates from 1971.
 
 ## Usage
 
@@ -34,11 +34,14 @@ A data frame with columns:
 
 - date:
 
-  Date. Mid-year date (represented as 1 January).
+  Date. 1 January of the year. The estimate is for 30 June.
 
 - value:
 
-  Numeric. Population estimate (thousands).
+  Numeric. Population estimate (number of people).
+
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 
 ## See also
 
@@ -55,7 +58,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_population(from = "2000-01-01"))
 #> ℹ Fetching population estimates
-#> ✔ Fetching population estimates [315ms]
+#> ✔ Fetching population estimates [190ms]
 #> 
 #>          date    value
 #> 1  2000-01-01 58886100

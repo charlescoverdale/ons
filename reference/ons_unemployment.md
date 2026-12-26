@@ -1,7 +1,8 @@
 # Download unemployment rate
 
 Downloads the UK unemployment rate (aged 16 and over, seasonally
-adjusted) from the ONS Labour Market Statistics. Available from 1971.
+adjusted) from the ONS Labour Market Statistics. Available from February
+1971.
 
 ## Usage
 
@@ -34,11 +35,22 @@ A data frame with columns:
 
 - date:
 
-  Date. First day of the period.
+  Date. First day of the middle month of the three.
 
 - value:
 
   Numeric. Unemployment rate (percent).
+
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
+
+## Details
+
+The monthly figures are averages of three months. The ONS files each
+under the middle month, so the rate for August to October 2026 is dated
+2026-09-01. Growth in average earnings from
+[`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.md)
+covers the same three months but is dated by the last one.
 
 ## See also
 
@@ -54,7 +66,7 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_unemployment(from = "2020-01-01"))
 #> ℹ Fetching unemployment rate
-#> ✔ Fetching unemployment rate [133ms]
+#> ✔ Fetching unemployment rate [71ms]
 #> 
 #>          date value
 #> 1  2020-01-01   3.9

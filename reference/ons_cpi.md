@@ -1,7 +1,9 @@
 # Download consumer price inflation
 
 Downloads CPI, CPIH, or RPI data from the ONS. Returns either the annual
-rate of change or the index level.
+rate of change or the index level. Monthly CPI and CPIH start in 1988
+(the rates in 1989), the RPI index in January 1987 and the RPI rate in
+June 1948.
 
 ## Usage
 
@@ -28,7 +30,8 @@ ons_cpi(
 - type:
 
   Character. One of `"rate"` (default, annual percentage change) or
-  `"index"` (index level).
+  `"index"` (index level: 2015 = 100 for CPI and CPIH, January 1987 =
+  100 for RPI).
 
 - from:
 
@@ -55,6 +58,9 @@ A data frame with columns:
 
   Numeric. Inflation rate (percent) or index level.
 
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
+
 ## See also
 
 Other economic indicators:
@@ -70,7 +76,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_cpi(from = "2020-01-01"))
 #> ℹ Fetching CPI (rate)
-#> ✔ Fetching CPI (rate) [257ms]
+#> ✔ Fetching CPI (rate) [296ms]
 #> 
 #>          date value
 #> 1  2020-01-01   1.8
@@ -155,6 +161,7 @@ try(ons_cpi(from = "2020-01-01"))
 #> 80 2026-08-01   3.1
 #> 81 2026-09-01   3.5
 #> 82 2026-10-01   3.6
+#> 83 2026-11-01   3.6
 options(op)
 # }
 ```

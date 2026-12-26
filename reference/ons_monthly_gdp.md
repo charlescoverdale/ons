@@ -1,7 +1,8 @@
 # Download monthly GDP estimate
 
-Downloads the monthly estimate of GDP from the ONS. This is an
-experimental index-based estimate, available from 1997.
+Downloads the monthly estimate of GDP from the ONS: an index of gross
+value added in volume terms, seasonally adjusted. Available from January
+1997.
 
 ## Usage
 
@@ -38,7 +39,11 @@ A data frame with columns:
 
 - value:
 
-  Numeric. Monthly GDP index (2019 = 100).
+  Numeric. Monthly GDP index (2024 = 100 at the end of 2026; the ONS
+  moves the base year from time to time).
+
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 
 ## See also
 
@@ -55,13 +60,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_monthly_gdp(from = "2020-01-01"))
 #> ℹ Fetching monthly GDP
-#> Waiting 10s for retry backoff ■■■■■                           
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■                  
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■         
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
-#> ℹ Fetching monthly GDP
-
-#> ✔ Fetching monthly GDP [10.7s]
+#> ✔ Fetching monthly GDP [251ms]
 #> 
 #>          date value
 #> 1  2020-01-01  96.0

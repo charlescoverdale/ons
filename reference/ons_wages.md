@@ -1,7 +1,8 @@
 # Download average weekly earnings
 
-Downloads average weekly earnings (AWE) for the whole economy from the
-ONS Labour Market Statistics. Available from 2000.
+Downloads average weekly earnings (AWE) for the whole economy in Great
+Britain from the ONS. All measures are seasonally adjusted. Available
+from January 2000 (growth from March 2001).
 
 ## Usage
 
@@ -22,9 +23,10 @@ ons_wages(
 
 - measure:
 
-  Character. One of `"level"` (default, GBP per week), `"growth"`
-  (year-on-year 3-month average percentage change), or `"real"` (real
-  terms index, seasonally adjusted regular pay).
+  Character. One of `"level"` (default, total pay in GBP per week),
+  `"growth"` (total pay, average of three months on the same three a
+  year earlier, percent), or `"real"` (index of regular pay after
+  inflation, 2015 = 100).
 
 - from:
 
@@ -45,11 +47,20 @@ A data frame with columns:
 
 - date:
 
-  Date. First day of the month.
+  Date. First day of the month. For growth, the last month of the three.
 
 - value:
 
   Numeric. Earnings level (GBP), growth rate (percent), or real index.
+
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
+
+## Details
+
+The level and the growth rate are for total pay, which includes bonuses.
+The real index is for regular pay, which does not, so its growth is not
+the growth rate less inflation.
 
 ## See also
 
@@ -65,37 +76,7 @@ Other labour market:
 op <- options(ons.cache_dir = tempdir())
 try(ons_wages(from = "2020-01-01"))
 #> ℹ Fetching average weekly earnings (level)
-#> Warning: unable to translate 'HTTP/2 200 
-
-#> date: Wed, 16 Dec 2026 06:45:48 GMT
-
-#> content-type: application/octet-stream;charset=utf-8
-
-#> content-length: 2164
-
-#> allow: DELETE, GET, HEAD, POST, PUT, OPTIONS, PATCH
-
-#> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
-#> Warning: input string 1 is invalid
-#> Waiting 10s for retry backoff ■■■■■■■■                        
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■               
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■      
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
-#> ℹ Fetching average weekly earnings (level)
-
-#> Warning: unable to translate 'HTTP/2 200 
-
-#> date: Wed, 16 Dec 2026 06:45:58 GMT
-
-#> content-type: application/octet-stream;charset=utf-8
-
-#> content-length: 2163
-
-#> allow: DELETE, GET, HEAD, POST, PUT, OPTIONS, PATCH
-
-#> cache-control: public, s-maxage=900, max-age=900, stale-while-revalidate=...' to a wide string
-#> Warning: input string 1 is invalid
-#> ✔ Fetching average weekly earnings (level) [10.5s]
+#> ✔ Fetching average weekly earnings (level) [182ms]
 #> 
 #>          date value
 #> 1  2020-01-01   546

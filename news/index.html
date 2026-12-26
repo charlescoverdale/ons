@@ -35,8 +35,46 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ons-development-version">ons (development version)<a class="anchor" aria-label="anchor" href="#ons-development-version"></a></h2>
-<ul><li>HTTP requests to the ONS, the ONS Search API and HM Land Registry had no timeout, so a server that accepted the connection and then stopped sending hung the R session indefinitely. This affected every download function and <code><a href="../reference/ons_search.html">ons_search()</a></code>. Requests now abort if the connection takes over 20 seconds to open or the transfer stalls for 60 seconds, and surface the usual “Failed to connect to ONS” error. Set <code>options(ons.timeout = &lt;seconds&gt;)</code> for a hard cap on each request.</li>
+<p>Every function was compared with the file it reads on the ONS website, over the whole length of each series. The numbers themselves were right. These faults were in which file was read, how dates were handled and what the help said.</p>
+<div class="section level3">
+<h3 id="changes-to-results-development-version">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/ons_get.html">ons_get()</a></code> could return a series at the wrong frequency. Many codes are in several ONS datasets, and it used whichever was released last. After the quarterly national accounts came out, <code>ons_get("IKBJ")</code>, the monthly trade balance, returned quarterly figures. It now returns the highest frequency that is still published, from the latest release that has it, and a message names the dataset when there is a choice.</li>
+<li>
+<code>ons_retail_sales("value")</code> left out fuel, while <code>"volume"</code> included it. Both now cover all retailers including fuel. The value of sales fell 2.6% in 2020 on this basis, where the old series showed a rise of 0.5%. For the old series use <code>ons_get("J43S")</code>.</li>
+<li>
+<code><a href="../reference/ons_house_prices.html">ons_house_prices()</a></code> missed the newest file on the last day of some months.</li>
+<li>
+<code><a href="../reference/ons_gdp.html">ons_gdp()</a></code> returned superseded figures, without a warning, if the download of the latest dataset failed. A failed download is now an error.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/ons_get.html">ons_get()</a></code> has two new arguments. <code>frequency</code> picks monthly, quarterly or annual figures: annual GDP goes back to 1948 and quarterly GDP to 1955. <code>dataset</code> picks the ONS dataset.</li>
+<li>Results carry the ONS title, dataset, unit, frequency and release date in <code>attr(x, "series")</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>Dates such as <code>"01/02/2024"</code> were read as the year 1, so a <code>from</code> was ignored and a <code>to</code> returned nothing. Dates must now be written YYYY-MM-DD, and anything else is an error, as is a <code>from</code> later than <code>to</code>. Dates outside a series give a warning that says when it runs.</li>
+<li>With no connection, most functions said that the ONS had discontinued the series. They now say what went wrong: no connection, too many requests, an error at the ONS, or a series that is no longer there.</li>
+<li>Requests are spaced out and repeated when the ONS says there were too many.</li>
+<li>An error page or an empty reply is no longer stored in the cache and read as data. Files stored by earlier versions are downloaded again.</li>
+<li>Series with a pound sign in their title no longer give warnings about text that cannot be translated.</li>
+<li>
+<code><a href="../reference/ons_search.html">ons_search()</a></code> gives release dates in London time. Those in summer were a day early.</li>
+<li>
+<code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that ons downloaded. If you had pointed <code>options(ons.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default cache folder was never affected. The package’s tests no longer clear your own cache.</li>
+<li>HTTP requests had no timeout, so a server that accepted the connection and then stopped sending hung the R session. Requests now stop if the connection takes over 20 seconds to open or the transfer stalls for 60 seconds. Set <code>options(ons.timeout = &lt;seconds&gt;)</code> for a hard cap on each request.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<ul><li>Unemployment, employment and inactivity are averages of three months, dated by the middle month. The help said the first. Growth in earnings is dated by the last of its three months.</li>
+<li>
+<code><a href="../reference/ons_population.html">ons_population()</a></code> is in people, not thousands. <code><a href="../reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code> is an index with 2024 = 100, not 2019. <code><a href="../reference/ons_wages.html">ons_wages()</a></code> gives total pay for the level and the growth rate, and regular pay for the real index.</li>
+<li>The first dates of GDP, trade, public finances, productivity, retail sales and the CPI are corrected.</li>
+<li>The article “The UK economy in five charts” gave the wrong months for its survey figures on long-term sickness.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.5" id="ons-015">ons 0.1.5<a class="anchor" aria-label="anchor" href="#ons-015"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <p>Data-correctness release.</p>

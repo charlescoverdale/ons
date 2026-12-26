@@ -47,8 +47,9 @@ A data frame with columns:
 
 ## Details
 
-The function automatically finds the latest available monthly file from
-HM Land Registry, working backwards from the current month.
+The function finds the latest monthly file from HM Land Registry, which
+is about two months behind. Prices are averages for the UK, not adjusted
+for the seasons. The annual change starts a year after the prices.
 
 ## See also
 
@@ -63,7 +64,7 @@ Other trade and prices:
 op <- options(ons.cache_dir = tempdir())
 try(ons_house_prices(from = "2020-01-01"))
 #> ℹ Fetching house prices
-#> ✔ Fetching house prices [1.7s]
+#> ✔ Fetching house prices [1.6s]
 #> 
 #>          date average_price_gbp annual_change_pct
 #> 1  2020-01-01            213657               1.6
@@ -135,18 +136,19 @@ try(ons_house_prices(from = "2020-01-01"))
 #> 67 2025-07-01            268843               2.4
 #> 68 2025-08-01            270575               2.1
 #> 69 2025-09-01            269478               1.8
-#> 70 2025-10-01            269739               1.7
-#> 71 2025-11-01            270493               2.3
-#> 72 2025-12-01            267784               1.4
-#> 73 2026-01-01            267857               1.1
-#> 74 2026-02-01            268758               1.5
-#> 75 2026-03-01            268684               0.2
-#> 76 2026-04-01            270604               4.0
-#> 77 2026-05-01            271720               2.9
-#> 78 2026-06-01            270997               1.6
-#> 79 2026-07-01            272860               1.5
-#> 80 2026-08-01            273926               1.2
-#> 81 2026-09-01            272642               1.2
+#> 70 2025-10-01            269683               1.7
+#> 71 2025-11-01            270449               2.2
+#> 72 2025-12-01            267722               1.4
+#> 73 2026-01-01            267969               1.1
+#> 74 2026-02-01            267915               1.2
+#> 75 2026-03-01            268143               0.0
+#> 76 2026-04-01            270655               4.0
+#> 77 2026-05-01            271618               2.9
+#> 78 2026-06-01            271224               1.7
+#> 79 2026-07-01            274114               2.0
+#> 80 2026-08-01            274460               1.4
+#> 81 2026-09-01            273367               1.4
+#> 82 2026-10-01            272566               1.1
 options(op)
 # }
 ```

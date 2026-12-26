@@ -4,6 +4,7 @@ Searches the ONS catalogue for time series matching a keyword or phrase.
 Returns CDID codes, titles, and dataset information that can be used
 with
 [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md).
+A series that is in several datasets has a row for each.
 
 ## Usage
 
@@ -31,11 +32,13 @@ A data frame with columns:
 
 - cdid:
 
-  Character. The four-character CDID code.
+  Character. The CDID code.
 
 - dataset_id:
 
-  Character. The ONS dataset identifier.
+  Character. The ONS dataset that holds it. Pass it to
+  [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
+  as `dataset` to read that copy.
 
 - title:
 
@@ -43,7 +46,7 @@ A data frame with columns:
 
 - release_date:
 
-  Character. Date of the most recent release.
+  Character. Date of the most recent release, as YYYY-MM-DD.
 
 ## See also
 
@@ -57,28 +60,17 @@ Other data access:
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
 try(ons_search("GDP growth"))
-#>    cdid dataset_id                                         title
-#> 1  KB82        QNA                 Revisions to GDP CVM growth %
-#> 2  KB82        PN2                 Revisions to GDP CVM growth %
-#> 3  MNF3        QNA       GDP Deflator: Year on Year growth: SA %
-#> 4  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %
-#> 5  IHYS        QNA       GDP Deflator: Year on Year growth: SA %
-#> 6  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %
-#> 7  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %
-#> 8  IHYT        PN2 GDP Deflator: Quarter on quarter growth: SA %
-#> 9  MNF4        QNA GDP Deflator: Quarter on quarter growth: SA %
-#> 10 IHYS        PN2       GDP Deflator: Year on Year growth: SA %
-#>                release_date
-#> 1  2026-09-29T23:00:00.000Z
-#> 2  2026-02-12T00:00:00.000Z
-#> 3  2026-09-29T23:00:00.000Z
-#> 4  2026-11-12T00:00:00.000Z
-#> 5  2026-09-29T23:00:00.000Z
-#> 6  2026-09-29T23:00:00.000Z
-#> 7  2026-09-29T23:00:00.000Z
-#> 8  2026-11-12T00:00:00.000Z
-#> 9  2026-09-29T23:00:00.000Z
-#> 10 2026-11-12T00:00:00.000Z
+#>    cdid dataset_id                                         title release_date
+#> 1  KB82        PN2                 Revisions to GDP CVM growth %   2026-02-12
+#> 2  KB82        QNA                 Revisions to GDP CVM growth %   2026-12-22
+#> 3  MNF4        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
+#> 4  IHYT        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
+#> 5  IHYS        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 6  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
+#> 7  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
+#> 8  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 9  MNF3        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 10 IHYT       UKEA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
 options(op)
 # }
 ```

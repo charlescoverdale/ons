@@ -1,7 +1,8 @@
 # Download labour productivity
 
 Downloads quarterly labour productivity data from the ONS. Available as
-output per hour worked or output per worker.
+output per hour worked or output per worker, for the whole economy, from
+the first quarter of 1997.
 
 ## Usage
 
@@ -49,7 +50,11 @@ A data frame with columns:
 
 - value:
 
-  Numeric. Productivity index.
+  Numeric. Productivity index (2024 = 100 at the end of 2026;
+  `attr(x, "series")$title` gives the base year).
+
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 
 ## See also
 
@@ -66,7 +71,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_productivity(from = "2020-01-01"))
 #> ℹ Fetching productivity (per_hour)
-#> ✔ Fetching productivity (per_hour) [272ms]
+#> ✔ Fetching productivity (per_hour) [220ms]
 #> 
 #>          date value
 #> 1  2020-01-01 102.2

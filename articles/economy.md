@@ -1,8 +1,8 @@
 # The UK economy in five charts
 
 The Office for National Statistics publishes tens of thousands of time
-series, each with a four-character code. ons wraps the headline ones in
-named functions, such as
+series, each with a short code. ons wraps the headline ones in named
+functions, such as
 [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md),
 [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.md)
 and
@@ -17,7 +17,7 @@ This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the [full
 source](https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig)
-has every line. The data were downloaded from the ONS on 15 December
+has every line. The data were downloaded from the ONS on 26 December
 2026. ONS series are revised with each release, so later downloads may
 differ slightly.
 
@@ -58,7 +58,7 @@ head(peaks[order(-peaks$value), c("group", "date", "value")], 4)
 ```
 
 ![Heat map of 12-month CPI inflation in the UK from January 2019 to
-October 2026: the headline rate, the twelve spending groups and, within
+November 2026: the headline rate, the twelve spending groups and, within
 housing, gas, electricity and other fuels. Almost every row is pale
 until mid 2021 and turns red through 2022 and early 2023. Gas,
 electricity and fuels peaked at 89.7% in October 2022 and food at 19.1%
@@ -98,18 +98,18 @@ peak <- cpi[which.max(cpi$value), ]
 at_peak <- contrib[contrib$date == peak$date, c("group", "value")]
 at_peak[order(-at_peak$value), ]
 #>                        group value
-#> 140 Housing, water and fuels  3.70
-#> 234                    Other  3.15
+#> 141 Housing, water and fuels  3.70
+#> 236                    Other  3.15
 #> 46      Food and soft drinks  1.84
-#> 422                Transport  1.24
-#> 328   Restaurants and hotels  1.12
+#> 426                Transport  1.24
+#> 331   Restaurants and hotels  1.12
 ```
 
 ![Stacked monthly columns of each spending group's contribution to the
-UK's 12-month CPI inflation rate from January 2019 to October 2026, with
-the headline rate as a line. Inflation peaked at 11.1% in October 2022,
-when housing, water and fuels contributed 3.7 percentage points and food
-1.8, together half of the total. By October 2026 inflation was
+UK's 12-month CPI inflation rate from January 2019 to November 2026,
+with the headline rate as a line. Inflation peaked at 11.1% in October
+2022, when housing, water and fuels contributed 3.7 percentage points
+and food 1.8, together half of the total. By November 2026 inflation was
 3.6%.](figures/economy-cpi-chart-1.png)
 
 Inflation passed the Bank of England’s 2% target in May 2021 and peaked
@@ -121,7 +121,7 @@ rate gives roughly 3.2 points, an estimate because the ONS does not
 publish that class’s contribution. Fuel pushed up transport, and
 restaurants and hotels passed on their own food and energy costs. As the
 energy cap fell in 2023 and 2024 the housing bar turned negative and
-dragged inflation down; by October 2026 it was 3.6%.
+dragged inflation down; by November 2026 it was 3.6%.
 
 ## 3. Real pay is barely above its 2008 peak
 
@@ -177,20 +177,20 @@ last <- gdp[nrow(gdp), ]
 c(trend_growth_pct = round(100 * (exp(coef(fit)[[2]] * 365.25) - 1), 2),
   gap_pct = round(100 * (last$value / last$trend - 1), 1))
 #> trend_growth_pct          gap_pct 
-#>             2.23            -8.50
+#>             2.23            -8.60
 ```
 
 ![Line chart of UK quarterly real GDP from 2010 to Q3 2026 with the 2010
 to 2019 trend of 2.2% a year projected forward. GDP fell 19.9% in the
 second quarter of 2020, recovered, but has grown more slowly since and
-is 8.5% below the projected trend in Q3
+is 8.6% below the projected trend in Q3
 2026.](figures/economy-gdp-chart-1.png)
 
 The economy grew 2.2% a year through the 2010s. Since the end of 2019 it
-has grown 7.0% in total, or 1.0% a year, leaving GDP in Q3 2026 8.5%
+has grown 6.9% in total, or 1.0% a year, leaving GDP in Q3 2026 8.6%
 below where the old trend would have put it. Spread across a growing
 population the picture is starker: GDP per head, from `ons_get("IHXW")`,
-is only 2.4% above its level at the end of 2019. The trend window starts
+is only 2.3% above its level at the end of 2019. The trend window starts
 in 2010, once the economy was growing again after the financial crisis,
 and stops before the pandemic, so it measures a decade of ordinary
 growth rather than a slump or a rebound. A linear trend is a yardstick,
@@ -221,18 +221,19 @@ tail(wide[, c("date", "value.Long-term sick", "value.Students")], 3)
 ```
 
 ![Line chart of economically inactive people aged 16 to 64 in the UK by
-main reason, 2006 to September 2026, in thousands. Long-term sickness
-rose from 2.12 million at the end of 2019 to a peak of 2.85 million in
-October 2023 and stands at 2.70 million, more than any other reason.
-Students, people looking after family or home, the retired, the
-temporarily sick and other reasons are shown in
-grey.](figures/economy-inact-chart-1.png)
+main reason, from 2006 to the three months August to October 2026.
+Long-term sickness rose from 2.08 million at the end of 2019 to a peak
+of 2.85 million in September to November 2023 and stands at 2.70
+million, more than any other reason. Students, people looking after
+family or home, the retired, the temporarily sick and other reasons are
+shown in grey.](figures/economy-inact-chart-1.png)
 
-In October to December 2019, 2.12 million people aged 16 to 64 were out
+In October to December 2019, 2.08 million people aged 16 to 64 were out
 of the workforce because of long-term sickness. That rose to 2.85
-million in August to October 2023 and stood at 2.70 million in July to
-September 2026: 30% of all inactive people of working age, and the most
-common reason every month since August 2021. The Labour Force Survey has
-struggled with falling response rates since 2023 and was reweighted in
-2024, so treat its recent levels as approximate; the size of the rise
-since 2019 is not in doubt.
+million in September to November 2023 and stood at 2.70 million in
+August to October 2026: 30% of all inactive people of working age, and
+the most common reason in every three-month period since July to
+September 2021. The Labour Force Survey has struggled with falling
+response rates since 2023 and was reweighted in 2024, so treat its
+recent levels as approximate; the size of the rise since 2019 is not in
+doubt.

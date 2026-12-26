@@ -1,7 +1,11 @@
 # Download UK trade data
 
-Downloads UK trade in goods and services data from the ONS. Available
-from 1948.
+Downloads monthly UK trade in goods and services from the ONS. Available
+from January 1997. Quarterly figures go back to 1955 and annual ones to
+1948: use
+[`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
+with the codes `"IKBJ"` (balance), `"IKBH"` (exports) or `"IKBI"`
+(imports) and `frequency`.
 
 ## Usage
 
@@ -51,6 +55,9 @@ A data frame with columns:
 
   Numeric. Trade value (GBP millions).
 
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
+
 ## See also
 
 Other trade and prices:
@@ -64,7 +71,7 @@ Other trade and prices:
 op <- options(ons.cache_dir = tempdir())
 try(ons_trade(from = "2020-01-01"))
 #> ℹ Fetching trade (balance)
-#> ✔ Fetching trade (balance) [74ms]
+#> ✔ Fetching trade (balance) [31ms]
 #> 
 #>          date  value
 #> 1  2020-01-01   2502

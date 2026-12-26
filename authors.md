@@ -10,14 +10,14 @@
 Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/ons/blob/main/inst/CITATION)
 
-Coverdale C (2026). *ons: Access UK Office for National Statistics
-Data*. R package version 0.1.0,
+Coverdale C (2026). *ons: Download Data from the 'Office for National
+Statistics'*. R package version 0.1.5.9000,
 <https://github.com/charlescoverdale/ons>.
 
     @Manual{,
-      title = {ons: Access UK Office for National Statistics Data},
+      title = {ons: Download Data from the 'Office for National Statistics'},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.1.5.9000},
       url = {https://github.com/charlescoverdale/ons},
     }

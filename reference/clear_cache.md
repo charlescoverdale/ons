@@ -22,6 +22,11 @@ clear_cache(max_age_days = NULL)
 Invisibly returns `NULL`. Called for its side effect of deleting cached
 files.
 
+## Details
+
+In a folder set with `options(ons.cache_dir = )`, only files that ons
+downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other data access:
@@ -32,11 +37,9 @@ Other data access:
 
 ``` r
 # \donttest{
-op <- options(ons.cache_dir = tempdir())
+op <- options(ons.cache_dir = file.path(tempdir(), "ons"))
 clear_cache()
-#> Warning: cannot remove file '/tmp/Rtmp6R89os/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
-#> Warning: cannot remove file '/tmp/Rtmp6R89os/downlit', reason 'Directory not empty'
-#> ✔ Removed 2 cached files.
+#> ℹ No cache directory found.
 options(op)
 # }
 ```

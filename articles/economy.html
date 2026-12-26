@@ -62,15 +62,15 @@
     
     
 <p>The Office for National Statistics publishes tens of thousands of
-time series, each with a four-character code. ons wraps the headline
-ones in named functions, such as <code><a href="../reference/ons_cpi.html">ons_cpi()</a></code>,
-<code><a href="../reference/ons_gdp.html">ons_gdp()</a></code> and <code><a href="../reference/ons_wages.html">ons_wages()</a></code>, and reaches the
-rest with <code><a href="../reference/ons_get.html">ons_get()</a></code>, which takes any code that
+time series, each with a short code. ons wraps the headline ones in
+named functions, such as <code><a href="../reference/ons_cpi.html">ons_cpi()</a></code>, <code><a href="../reference/ons_gdp.html">ons_gdp()</a></code>
+and <code><a href="../reference/ons_wages.html">ons_wages()</a></code>, and reaches the rest with
+<code><a href="../reference/ons_get.html">ons_get()</a></code>, which takes any code that
 <code><a href="../reference/ons_search.html">ons_search()</a></code> turns up.</p>
 <p>This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the <a href="https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig" class="external-link">full
-source</a> has every line. The data were downloaded from the ONS on 15
+source</a> has every line. The data were downloaded from the ONS on 26
 December 2026. ONS series are revised with each release, so later
 downloads may differ slightly.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -103,7 +103,7 @@ everything.</p>
 <span><span class="co">#&gt; Housing, water and fuels     Housing, water and fuels 2023-01-01  26.7</span></span>
 <span><span class="co">#&gt; Food and soft drinks             Food and soft drinks 2023-03-01  19.1</span></span>
 <span><span class="co">#&gt; Transport                                   Transport 2022-06-01  14.9</span></span></code></pre></div>
-<p><img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to October 2026: the headline rate, the twelve spending groups and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve groups was above the 2% target." width="100%"></p>
+<p><img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to November 2026: the headline rate, the twelve spending groups and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve groups was above the 2% target." width="100%"></p>
 <p>Gas, electricity and other fuels cost 89.7% more in October 2022 than
 a year earlier. By then inflation had already spread: in April 2022
 every one of the twelve spending groups was rising faster than the 2%
@@ -137,12 +137,12 @@ lists their codes.</p>
 <span><span class="va">at_peak</span> <span class="op">&lt;-</span> <span class="va">contrib</span><span class="op">[</span><span class="va">contrib</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">peak</span><span class="op">$</span><span class="va">date</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">at_peak</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">at_peak</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;                        group value</span></span>
-<span><span class="co">#&gt; 140 Housing, water and fuels  3.70</span></span>
-<span><span class="co">#&gt; 234                    Other  3.15</span></span>
+<span><span class="co">#&gt; 141 Housing, water and fuels  3.70</span></span>
+<span><span class="co">#&gt; 236                    Other  3.15</span></span>
 <span><span class="co">#&gt; 46      Food and soft drinks  1.84</span></span>
-<span><span class="co">#&gt; 422                Transport  1.24</span></span>
-<span><span class="co">#&gt; 328   Restaurants and hotels  1.12</span></span></code></pre></div>
-<p><img src="figures/economy-cpi-chart-1.png" alt="Stacked monthly columns of each spending group's contribution to the UK's 12-month CPI inflation rate from January 2019 to October 2026, with the headline rate as a line. Inflation peaked at 11.1% in October 2022, when housing, water and fuels contributed 3.7 percentage points and food 1.8, together half of the total. By October 2026 inflation was 3.6%." width="100%"></p>
+<span><span class="co">#&gt; 426                Transport  1.24</span></span>
+<span><span class="co">#&gt; 331   Restaurants and hotels  1.12</span></span></code></pre></div>
+<p><img src="figures/economy-cpi-chart-1.png" alt="Stacked monthly columns of each spending group's contribution to the UK's 12-month CPI inflation rate from January 2019 to November 2026, with the headline rate as a line. Inflation peaked at 11.1% in October 2022, when housing, water and fuels contributed 3.7 percentage points and food 1.8, together half of the total. By November 2026 inflation was 3.6%." width="100%"></p>
 <p>Inflation passed the Bank of England’s 2% target in May 2021 and
 peaked at 11.1% in October 2022, the highest in a series that starts in
 1989. Two groups together contributed 50% of it: housing, water and
@@ -152,7 +152,7 @@ annual rate gives roughly 3.2 points, an estimate because the ONS does
 not publish that class’s contribution. Fuel pushed up transport, and
 restaurants and hotels passed on their own food and energy costs. As the
 energy cap fell in 2023 and 2024 the housing bar turned negative and
-dragged inflation down; by October 2026 it was 3.6%.</p>
+dragged inflation down; by November 2026 it was 3.6%.</p>
 </div>
 <div class="section level2">
 <h2 id="real-pay-is-barely-above-its-2008-peak">3. Real pay is barely above its 2008 peak<a class="anchor" aria-label="anchor" href="#real-pay-is-barely-above-its-2008-peak"></a>
@@ -198,13 +198,13 @@ opened in 2020 has not closed.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>trend_growth_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">365.25</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  gap_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">last</span><span class="op">$</span><span class="va">value</span> <span class="op">/</span> <span class="va">last</span><span class="op">$</span><span class="va">trend</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; trend_growth_pct          gap_pct </span></span>
-<span><span class="co">#&gt;             2.23            -8.50</span></span></code></pre></div>
-<p><img src="figures/economy-gdp-chart-1.png" alt="Line chart of UK quarterly real GDP from 2010 to Q3 2026 with the 2010 to 2019 trend of 2.2% a year projected forward. GDP fell 19.9% in the second quarter of 2020, recovered, but has grown more slowly since and is 8.5% below the projected trend in Q3 2026." width="100%"></p>
+<span><span class="co">#&gt;             2.23            -8.60</span></span></code></pre></div>
+<p><img src="figures/economy-gdp-chart-1.png" alt="Line chart of UK quarterly real GDP from 2010 to Q3 2026 with the 2010 to 2019 trend of 2.2% a year projected forward. GDP fell 19.9% in the second quarter of 2020, recovered, but has grown more slowly since and is 8.6% below the projected trend in Q3 2026." width="100%"></p>
 <p>The economy grew 2.2% a year through the 2010s. Since the end of 2019
-it has grown 7.0% in total, or 1.0% a year, leaving GDP in Q3 2026 8.5%
+it has grown 6.9% in total, or 1.0% a year, leaving GDP in Q3 2026 8.6%
 below where the old trend would have put it. Spread across a growing
 population the picture is starker: GDP per head, from
-<code>ons_get("IHXW")</code>, is only 2.4% above its level at the end of
+<code>ons_get("IHXW")</code>, is only 2.3% above its level at the end of
 2019. The trend window starts in 2010, once the economy was growing
 again after the financial crisis, and stops before the pandemic, so it
 measures a decade of ordinary growth rather than a slump or a rebound. A
@@ -232,15 +232,16 @@ code.</p>
 <span><span class="co">#&gt; 247 2026-07-01                 2738           2453</span></span>
 <span><span class="co">#&gt; 248 2026-08-01                 2681           2471</span></span>
 <span><span class="co">#&gt; 249 2026-09-01                 2697           2496</span></span></code></pre></div>
-<p><img src="figures/economy-inact-chart-1.png" alt="Line chart of economically inactive people aged 16 to 64 in the UK by main reason, 2006 to September 2026, in thousands. Long-term sickness rose from 2.12 million at the end of 2019 to a peak of 2.85 million in October 2023 and stands at 2.70 million, more than any other reason. Students, people looking after family or home, the retired, the temporarily sick and other reasons are shown in grey." width="100%"></p>
-<p>In October to December 2019, 2.12 million people aged 16 to 64 were
+<p><img src="figures/economy-inact-chart-1.png" alt="Line chart of economically inactive people aged 16 to 64 in the UK by main reason, from 2006 to the three months August to October 2026. Long-term sickness rose from 2.08 million at the end of 2019 to a peak of 2.85 million in September to November 2023 and stands at 2.70 million, more than any other reason. Students, people looking after family or home, the retired, the temporarily sick and other reasons are shown in grey." width="100%"></p>
+<p>In October to December 2019, 2.08 million people aged 16 to 64 were
 out of the workforce because of long-term sickness. That rose to 2.85
-million in August to October 2023 and stood at 2.70 million in July to
-September 2026: 30% of all inactive people of working age, and the most
-common reason every month since August 2021. The Labour Force Survey has
-struggled with falling response rates since 2023 and was reweighted in
-2024, so treat its recent levels as approximate; the size of the rise
-since 2019 is not in doubt.</p>
+million in September to November 2023 and stood at 2.70 million in
+August to October 2026: 30% of all inactive people of working age, and
+the most common reason in every three-month period since July to
+September 2021. The Labour Force Survey has struggled with falling
+response rates since 2023 and was reweighted in 2024, so treat its
+recent levels as approximate; the size of the rise since 2019 is not in
+doubt.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,7 +1,10 @@
 # Download GDP data
 
-Downloads quarterly Gross Domestic Product data from the ONS. Available
-from 1948 (levels) or 1955 (growth rates).
+Downloads quarterly Gross Domestic Product data from the ONS. Levels
+start in the first quarter of 1955, growth in the second, and growth on
+a year earlier in the first quarter of 1956. Annual levels go back to
+1948: use `ons_get("ABMI", frequency = "annual")`, or `"YBHA"` for
+current prices.
 
 ## Usage
 
@@ -56,6 +59,9 @@ A data frame with columns:
   Numeric. GDP value (percent for growth measures, GBP millions for
   level measures).
 
+`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
+
 ## See also
 
 Other economic indicators:
@@ -71,7 +77,7 @@ Other economic indicators:
 op <- options(ons.cache_dir = tempdir())
 try(ons_gdp(from = "2020-01-01"))
 #> ℹ Fetching GDP (growth)
-#> ✔ Fetching GDP (growth) [309ms]
+#> ✔ Fetching GDP (growth) [301ms]
 #> 
 #>          date value
 #> 1  2020-01-01  -2.8
@@ -97,10 +103,10 @@ try(ons_gdp(from = "2020-01-01"))
 #> 21 2025-01-01   0.6
 #> 22 2025-04-01   0.0
 #> 23 2025-07-01   0.2
-#> 24 2025-10-01   0.0
+#> 24 2025-10-01   0.1
 #> 25 2026-01-01   0.6
 #> 26 2026-04-01   0.5
-#> 27 2026-07-01   0.7
+#> 27 2026-07-01   0.6
 options(op)
 # }
 ```
