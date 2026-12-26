@@ -18,16 +18,18 @@ maximum 50).}
 \value{
 A data frame with columns:
 \describe{
-\item{cdid}{Character. The four-character CDID code.}
-\item{dataset_id}{Character. The ONS dataset identifier.}
+\item{cdid}{Character. The CDID code.}
+\item{dataset_id}{Character. The ONS dataset that holds it. Pass it to
+\code{\link[=ons_get]{ons_get()}} as \code{dataset} to read that copy.}
 \item{title}{Character. Description of the series.}
-\item{release_date}{Character. Date of the most recent release.}
+\item{release_date}{Character. Date of the most recent release, as
+YYYY-MM-DD.}
 }
 }
 \description{
 Searches the ONS catalogue for time series matching a keyword or phrase.
 Returns CDID codes, titles, and dataset information that can be used with
-\code{\link[=ons_get]{ons_get()}}.
+\code{\link[=ons_get]{ons_get()}}. A series that is in several datasets has a row for each.
 }
 \examples{
 \donttest{

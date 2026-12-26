@@ -1,7 +1,8 @@
 #' Download public sector finances
 #'
 #' Downloads public sector net borrowing (excluding public sector banks)
-#' from the ONS. Available from 1993.
+#' from the ONS. Available from April 1997. The figures are not seasonally
+#' adjusted, and a negative one is a surplus.
 #'
 #' @param from Date or character (YYYY-MM-DD). Start date. Defaults to
 #'   `NULL` (all available data).
@@ -13,6 +14,8 @@
 #'     \item{date}{Date. First day of the month.}
 #'     \item{value}{Numeric. Public sector net borrowing (GBP millions).}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>

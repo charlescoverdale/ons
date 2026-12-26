@@ -30,12 +30,21 @@ adjusted).}
 A data frame with columns:
 \describe{
 \item{date}{Date. First day of the month.}
-\item{value}{Numeric. Retail sales index.}
+\item{value}{Numeric. Retail sales index (2024 = 100 at the end of
+2026; the ONS moves the base year from time to time).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
-Downloads the Retail Sales Index from the ONS. Returns volume (quantity)
-or value (amount spent) indices.
+Downloads the Retail Sales Index for Great Britain from the ONS. Returns
+volume (quantity) or value (amount spent) indices. Both cover all
+retailers, including fuel, from January 1996.
+}
+\details{
+The volume index is seasonally adjusted and the value index is not, so the
+value index jumps each December. For a value index to set beside the
+volume one, use \code{ons_get("J5C4")}, which is seasonally adjusted.
 }
 \examples{
 \donttest{

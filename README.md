@@ -1,3 +1,7 @@
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
+
+
+
 # ons
 
 [![CRAN status](https://www.r-pkg.org/badges/version/ons)](https://CRAN.R-project.org/package=ons) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ons)](https://cran.r-project.org/package=ons) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ons)](https://CRAN.R-project.org/package=ons) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
@@ -6,17 +10,17 @@ An R package for downloading data from the [Office for National Statistics](http
 
 ## What is the ONS?
 
-The Office for National Statistics is the UK's national statistical authority. It produces the headline economic data that drives policy and markets - GDP, inflation, unemployment, wages, trade, house prices, retail sales, and population estimates. Its releases move sterling, set the agenda for the Bank of England's Monetary Policy Committee, and underpin economic research across the UK.
+The Office for National Statistics is the UK's national statistical authority. It produces the headline economic data that drives policy and markets: GDP, inflation, unemployment, wages, trade, house prices, retail sales, and population estimates. Its releases move sterling, set the agenda for the Bank of England's Monetary Policy Committee, and underpin economic research across the UK.
 
-The ONS publishes thousands of time series through its [website](https://www.ons.gov.uk), each identified by a four-character CDID code. The data is freely available, but using it programmatically requires knowing these codes, constructing download URLs with topic paths and dataset identifiers, parsing CSV files with metadata headers, and handling mixed-frequency data where annual, quarterly, and monthly observations appear in a single file.
+The ONS publishes thousands of time series through its [website](https://www.ons.gov.uk), each identified by a short CDID code. The data is freely available, but using it programmatically requires knowing these codes, constructing download URLs with topic paths and dataset identifiers, parsing CSV files with metadata headers, and handling mixed-frequency data where annual, quarterly, and monthly observations appear in a single file.
 
 This package replaces all of that with named functions that return clean data frames.
 
 ## How is this different from existing packages?
 
-The [`onsr`](https://cran.r-project.org/package=onsr) package on CRAN wraps the ONS Beta API - but that API does not host most headline economic time series. GDP, CPI, unemployment, wages, and trade data are not available through it. `onsr` is useful for Census data and regional breakdowns, but cannot access the series most people actually want. It was last actively developed in 2021.
+The [`onsr`](https://cran.r-project.org/package=onsr) package on CRAN wraps the ONS Beta API, which serves census data and regional breakdowns but few of the headline economic time series.
 
-This package takes a different approach. It fetches data directly from the ONS website's CSV time series endpoint, which covers every published CDID. You get named functions - `ons_gdp()`, `ons_cpi()`, `ons_unemployment()` - that handle series codes, URL construction, frequency filtering, and caching internally.
+This package takes a different approach. It fetches data directly from the ONS website's CSV time series endpoint, which covers every published CDID. Named functions such as `ons_gdp()`, `ons_cpi()` and `ons_unemployment()` handle series codes, URL construction, frequencies and caching.
 
 ## Why does this package exist?
 
@@ -54,22 +58,24 @@ devtools::install_github("charlescoverdale/ons")
 
 | Function | Description | From |
 |---|---|---|
-| `ons_gdp()` | Quarterly GDP (growth, YoY, level, nominal) | 1948 |
+| `ons_gdp()` | Quarterly GDP (growth, YoY, level, nominal) | 1955 |
 | `ons_monthly_gdp()` | Monthly GDP index | 1997 |
-| `ons_cpi()` | Consumer price inflation (CPI, CPIH, RPI; rate or index) | 1987 |
+| `ons_cpi()` | Consumer price inflation (CPI, CPIH, RPI; rate or index) | 1988 (RPI 1948) |
 | `ons_unemployment()` | Unemployment rate (16+, seasonally adjusted) | 1971 |
 | `ons_employment()` | Employment rate (total, male, female) | 1971 |
 | `ons_inactivity()` | Economic inactivity (thousands) | 1971 |
 | `ons_wages()` | Average weekly earnings (level, growth, real) | 2000 |
-| `ons_trade()` | Trade balance, exports, imports (GBP millions) | 1948 |
-| `ons_retail_sales()` | Retail sales index (volume or value) | 1988 |
+| `ons_trade()` | Monthly trade balance, exports, imports (GBP millions) | 1997 |
+| `ons_retail_sales()` | Retail sales index including fuel (volume or value) | 1996 |
 | `ons_house_prices()` | UK average house price (GBP) | 1968 |
-| `ons_productivity()` | Output per hour or per worker (index) | 1971 |
-| `ons_population()` | Mid-year population estimates | 1971 |
-| `ons_public_finances()` | Public sector net borrowing (GBP millions) | 1993 |
+| `ons_productivity()` | Quarterly output per hour or per worker (index) | 1997 |
+| `ons_population()` | Mid-year population estimates (people) | 1971 |
+| `ons_public_finances()` | Monthly public sector net borrowing (GBP millions) | 1997 |
 | `ons_get()` | Fetch any series by CDID code | Any |
-| `ons_search()` | Search the ONS catalogue by keyword | - |
-| `clear_cache()` | Delete locally cached data files | - |
+| `ons_search()` | Search the ONS catalogue by keyword | |
+| `clear_cache()` | Delete locally cached data files | |
+
+The result of each function carries the ONS title, dataset, unit and release date: see `attr(x, "series")`. Unemployment, employment and inactivity are three-month averages, which the ONS files under the middle month. Pay growth is also a three-month average but is filed under the last month, so the rate for August to October is dated September and the pay growth for the same months October.
 
 ---
 
@@ -77,156 +83,186 @@ devtools::install_github("charlescoverdale/ons")
 
 ### How fast is the UK economy growing?
 
-```r
+
+``` r
 library(ons)
 
 # Quarterly GDP growth
 gdp <- ons_gdp(from = "2000-01-01")
 tail(gdp, 6)
-#>        date value
-#>  2025-01-01   0.6
-#>  2025-04-01   0.0
-#>  2025-07-01   0.2
-#>  2025-10-01   0.0
-#>  2026-01-01   0.6
-#>  2026-04-01   0.5
+#>           date value
+#> 102 2025-04-01   0.0
+#> 103 2025-07-01   0.2
+#> 104 2025-10-01   0.1
+#> 105 2026-01-01   0.6
+#> 106 2026-04-01   0.5
+#> 107 2026-07-01   0.6
 ```
 
 ---
 
 ### How has inflation changed over time?
 
-```r
+
+``` r
 # CPI annual rate
 cpi <- ons_cpi(from = "2024-01-01")
 tail(cpi, 6)
-#>        date value
-#>  2026-04-01   2.8
-#>  2026-05-01   2.8
-#>  2026-06-01   2.6
-#>  2026-07-01   2.9
-#>  2026-08-01   3.1
-#>  2026-09-01   3.5
+#>          date value
+#> 30 2026-06-01   2.6
+#> 31 2026-07-01   2.9
+#> 32 2026-08-01   3.1
+#> 33 2026-09-01   3.5
+#> 34 2026-10-01   3.6
+#> 35 2026-11-01   3.6
 
 # CPIH or RPI
-ons_cpi(measure = "cpih", from = "2024-01-01")
-ons_cpi(measure = "rpi", type = "index", from = "2024-01-01")
+cpih <- ons_cpi(measure = "cpih", from = "2024-01-01")
+rpi  <- ons_cpi(measure = "rpi", type = "index", from = "2024-01-01")
 ```
 
 ---
 
 ### What is the UK unemployment rate?
 
-```r
+
+``` r
 # Unemployment rate (16+, SA)
 unemp <- ons_unemployment(from = "2020-01-01")
 tail(unemp, 6)
-#>        date value
-#>  2026-02-01   5.0
-#>  2026-03-01   4.9
-#>  2026-04-01   4.9
-#>  2026-05-01   4.9
-#>  2026-06-01   4.9
-#>  2026-07-01   4.7
+#>          date value
+#> 76 2026-04-01   4.9
+#> 77 2026-05-01   4.9
+#> 78 2026-06-01   4.9
+#> 79 2026-07-01   4.7
+#> 80 2026-08-01   4.6
+#> 81 2026-09-01   4.7
 ```
 
 ---
 
 ### How have wages changed over time?
 
-```r
+
+``` r
 # Average weekly earnings (GBP)
 wages <- ons_wages(from = "2024-01-01")
 tail(wages, 6)
-#>        date value
-#>  2026-03-01   756
-#>  2026-04-01   753
-#>  2026-05-01   751
-#>  2026-06-01   756
-#>  2026-07-01   757
-#>  2026-08-01   757
+#>          date value
+#> 29 2026-05-01   751
+#> 30 2026-06-01   756
+#> 31 2026-07-01   757
+#> 32 2026-08-01   758
+#> 33 2026-09-01   761
+#> 34 2026-10-01   762
 
 # Year-on-year growth or real terms
-ons_wages(measure = "growth", from = "2024-01-01")
-ons_wages(measure = "real", from = "2024-01-01")
+growth <- ons_wages(measure = "growth", from = "2024-01-01")
+real   <- ons_wages(measure = "real", from = "2024-01-01")
 ```
 
 ---
 
 ### What is the average UK house price?
 
-```r
+
+``` r
 # UK average house price
 hp <- ons_house_prices(from = "2024-01-01")
 tail(hp, 6)
-#>        date average_price_gbp annual_change_pct
-#>  2026-03-01            268631               0.2
-#>  2026-04-01            270966               4.2
-#>  2026-05-01            272221               3.1
-#>  2026-06-01            270690               1.5
-#>  2026-07-01            272146               1.2
-#>  2026-08-01            273037               0.9
+#>          date average_price_gbp annual_change_pct
+#> 29 2026-05-01            271618               2.9
+#> 30 2026-06-01            271224               1.7
+#> 31 2026-07-01            274114               2.0
+#> 32 2026-08-01            274460               1.4
+#> 33 2026-09-01            273367               1.4
+#> 34 2026-10-01            272566               1.1
 ```
 
 ---
 
 ### What is the UK's trade balance?
 
-```r
+
+``` r
 # Trade balance (GBP millions, negative = deficit)
 trade <- ons_trade(from = "2024-01-01")
 tail(trade, 6)
-#>        date  value
-#>  2026-03-01 -10433
-#>  2026-04-01  -6059
-#>  2026-05-01  -2494
-#>  2026-06-01  -4221
-#>  2026-07-01  -2322
-#>  2026-08-01   -920
+#>          date value
+#> 29 2026-05-01 -2494
+#> 30 2026-06-01 -4221
+#> 31 2026-07-01 -2802
+#> 32 2026-08-01 -2567
+#> 33 2026-09-01 -5134
+#> 34 2026-10-01 -5427
 
 # Exports or imports separately
-ons_trade(measure = "exports", from = "2024-01-01")
+exports <- ons_trade(measure = "exports", from = "2024-01-01")
 ```
 
 ---
 
 ### How much is the UK government borrowing?
 
-```r
+
+``` r
 # Public sector net borrowing (GBP millions)
 pf <- ons_public_finances(from = "2024-01-01")
 tail(pf, 6)
-#>        date value
-#>  2026-04-01 23132
-#>  2026-05-01 19274
-#>  2026-06-01 13289
-#>  2026-07-01   374
-#>  2026-08-01 17252
-#>  2026-09-01 24520
+#>          date value
+#> 30 2026-06-01 12712
+#> 31 2026-07-01  -473
+#> 32 2026-08-01 16057
+#> 33 2026-09-01 22132
+#> 34 2026-10-01 16378
+#> 35 2026-11-01  8675
 ```
 
 ---
 
 ### Fetching any series by CDID code
 
-```r
+
+``` r
 # If you know the ONS CDID code, use ons_get() directly
 # Find codes at https://www.ons.gov.uk/timeseriestool
 
 # GDP growth vs CPI inflation
 ons_get(c("IHYQ", "D7G7"), from = "2024-01-01", to = "2024-06-30")
-#>        date cdid value
-#>  2024-01-01 IHYQ   0.7
-#>  2024-04-01 IHYQ   0.6
-#>  2024-01-01 D7G7   4.0
-#>  2024-02-01 D7G7   3.4
-#>  2024-03-01 D7G7   3.2
-#>  2024-04-01 D7G7   2.3
-#>  2024-05-01 D7G7   2.0
-#>  2024-06-01 D7G7   2.0
+#>         date cdid value
+#> 1 2024-01-01 IHYQ   0.7
+#> 2 2024-04-01 IHYQ   0.6
+#> 3 2024-01-01 D7G7   4.0
+#> 4 2024-02-01 D7G7   3.4
+#> 5 2024-03-01 D7G7   3.2
+#> 6 2024-04-01 D7G7   2.3
+#> 7 2024-05-01 D7G7   2.0
+#> 8 2024-06-01 D7G7   2.0
 
 # Search for series by keyword
-ons_search("GDP growth")
+ons_search("GDP growth", limit = 5)
+#>   cdid dataset_id                                         title release_date
+#> 1 KB82        QNA                 Revisions to GDP CVM growth %   2026-12-22
+#> 2 KB82        PN2                 Revisions to GDP CVM growth %   2026-02-12
+#> 3 MNF3        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 4 IHYS        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 5 MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
+```
+
+Many codes are in several ONS datasets. `ons_get()` returns the highest frequency that is still published, from the dataset released last, and says which one it used. Set `frequency` or `dataset` to choose.
+
+
+``` r
+# Annual GDP goes back further than quarterly GDP
+gdp <- ons_get("ABMI", frequency = "annual")
+head(gdp, 3)
+#>         date cdid  value
+#> 1 1948-01-01 ABMI 468350
+#> 2 1949-01-01 ABMI 483721
+#> 3 1950-01-01 ABMI 499756
+attr(gdp, "series")[c("title", "dataset", "unit", "release_date")]
+#>                                                                     title dataset unit release_date
+#> 1 Gross Domestic Product: chained volume measures: Seasonally adjusted £m    UKEA  £ m   2026-12-22
 ```
 
 ---

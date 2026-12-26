@@ -28,13 +28,22 @@ ons_employment(
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date. First day of the period.}
+\item{date}{Date. First day of the middle month of the three.}
 \item{value}{Numeric. Employment rate (percent).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
 Downloads the UK employment rate (aged 16 to 64, seasonally adjusted)
-from the ONS Labour Market Statistics. Available from 1971.
+from the ONS Labour Market Statistics. Available from
+February 1971.
+}
+\details{
+The monthly figures are averages of three months. The ONS files each under
+the middle month, so the rate for August to October 2026 is dated
+2026-09-01. Growth in average earnings from \code{\link[=ons_wages]{ons_wages()}} covers the same
+three months but is dated by the last one.
 }
 \examples{
 \donttest{

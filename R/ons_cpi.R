@@ -1,11 +1,14 @@
 #' Download consumer price inflation
 #'
 #' Downloads CPI, CPIH, or RPI data from the ONS. Returns either the annual
-#' rate of change or the index level.
+#' rate of change or the index level. Monthly CPI and CPIH start in 1988
+#' (the rates in 1989), the RPI index in January 1987 and the RPI rate in
+#' June 1948.
 #'
 #' @param measure Character. One of `"cpi"` (default), `"cpih"`, or `"rpi"`.
 #' @param type Character. One of `"rate"` (default, annual percentage change)
-#'   or `"index"` (index level).
+#'   or `"index"` (index level: 2015 = 100 for CPI and CPIH, January 1987 =
+#'   100 for RPI).
 #' @param from Date or character (YYYY-MM-DD). Start date. Defaults to
 #'   `NULL` (all available data).
 #' @param to Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
@@ -16,6 +19,8 @@
 #'     \item{date}{Date. First day of the month.}
 #'     \item{value}{Numeric. Inflation rate (percent) or index level.}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>

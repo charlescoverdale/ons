@@ -32,10 +32,14 @@ A data frame with columns:
 \item{date}{Date. First day of the month.}
 \item{value}{Numeric. Trade value (GBP millions).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
-Downloads UK trade in goods and services data from the ONS. Available
-from 1948.
+Downloads monthly UK trade in goods and services from the ONS. Available
+from January 1997. Quarterly figures go back to 1955 and annual ones to
+1948: use \code{\link[=ons_get]{ons_get()}} with the codes \code{"IKBJ"} (balance), \code{"IKBH"}
+(exports) or \code{"IKBI"} (imports) and \code{frequency}.
 }
 \examples{
 \donttest{

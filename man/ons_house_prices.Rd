@@ -31,8 +31,9 @@ Price Index. Available from 1968. Data is jointly produced by the ONS
 and HM Land Registry.
 }
 \details{
-The function automatically finds the latest available monthly file from
-HM Land Registry, working backwards from the current month.
+The function finds the latest monthly file from HM Land Registry, which is
+about two months behind. Prices are averages for the UK, not adjusted for
+the seasons. The annual change starts a year after the prices.
 }
 \examples{
 \donttest{

@@ -1,25 +1,24 @@
-# Pre-render the pkgdown articles, which depend on ONS API access.
+# The articles and the README need the ONS website, which R CMD check must not
+# depend on. So they are run here, by hand, and the results are committed.
+# After changing a .orig file or README.Rmd, or for new data, run from the
+# package root:
 #
-# Run from the package root:
 #   Rscript vignettes/precompute.R
 #
-# This knits each .Rmd.orig into the .Rmd that pkgdown builds. The articles
-# in vignettes/articles/ are .Rbuildignored, so they and their figures never
-# reach CRAN; knitting them needs ggplot2, ragg and the Lato font.
+# Then read the results: text about the numbers may need changing too. The
+# articles need ggplot2, ragg and the Lato font. They and their figures are in
+# .Rbuildignore, so they never reach CRAN.
 
-library(knitr)
+pkgload::load_all(".", quiet = TRUE, helpers = FALSE)
 
-# Knit from each file's own folder so figures land beside it, in
-# vignettes/articles/figures/.
-orig_files <- list.files("vignettes", pattern = "\\.Rmd\\.orig$",
-                         full.names = TRUE, recursive = TRUE)
-
-for (orig in orig_files) {
+for (orig in list.files("vignettes", pattern = "[.]Rmd[.]orig$", full.names = TRUE,
+                        recursive = TRUE)) {
   message("Rendering ", orig)
+  # From the file's own folder, so figures land beside it
   withr::with_dir(dirname(orig), {
     dir.create("figures", showWarnings = FALSE)
-    knit(basename(orig), output = sub("\\.orig$", "", basename(orig)))
+    knitr::knit(basename(orig), output = sub("[.]orig$", "", basename(orig)),
+                quiet = TRUE, envir = new.env(parent = globalenv()))
   })
 }
-
-message("Done. Commit the .Rmd files and their figures/ directories.")
+knitr::knit("README.Rmd", "README.md", quiet = TRUE, envir = new.env(parent = globalenv()))

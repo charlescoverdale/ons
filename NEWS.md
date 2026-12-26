@@ -1,19 +1,71 @@
 # ons (development version)
 
+Every function was compared with the file it reads on the ONS website, over
+the whole length of each series. The numbers themselves were right. These
+faults were in which file was read, how dates were handled and what the help
+said.
+
+## Changes to results
+
+* `ons_get()` could return a series at the wrong frequency. Many codes are in
+  several ONS datasets, and it used whichever was released last. After the
+  quarterly national accounts came out, `ons_get("IKBJ")`, the monthly trade
+  balance, returned quarterly figures. It now returns the highest frequency
+  that is still published, from the latest release that has it, and a message
+  names the dataset when there is a choice.
+* `ons_retail_sales("value")` left out fuel, while `"volume"` included it. Both
+  now cover all retailers including fuel. The value of sales fell 2.6% in 2020
+  on this basis, where the old series showed a rise of 0.5%. For the old
+  series use `ons_get("J43S")`.
+* `ons_house_prices()` missed the newest file on the last day of some months.
+* `ons_gdp()` returned superseded figures, without a warning, if the
+  download of the latest dataset failed. A failed download is now an error.
+
+## New features
+
+* `ons_get()` has two new arguments. `frequency` picks monthly, quarterly or
+  annual figures: annual GDP goes back to 1948 and quarterly GDP to 1955.
+  `dataset` picks the ONS dataset.
+* Results carry the ONS title, dataset, unit, frequency and release date in
+  `attr(x, "series")`.
+
 ## Bug fixes
 
+* Dates such as `"01/02/2024"` were read as the year 1, so a `from` was ignored
+  and a `to` returned nothing. Dates must now be written YYYY-MM-DD, and
+  anything else is an error, as is a `from` later than `to`. Dates outside a
+  series give a warning that says when it runs.
+* With no connection, most functions said that the ONS had discontinued the
+  series. They now say what went wrong: no connection, too many requests, an
+  error at the ONS, or a series that is no longer there.
+* Requests are spaced out and repeated when the ONS says there were too many.
+* An error page or an empty reply is no longer stored in the cache and read as
+  data. Files stored by earlier versions are downloaded again.
+* Series with a pound sign in their title no longer give warnings about text
+  that cannot be translated.
+* `ons_search()` gives release dates in London time. Those in summer were a day
+  early.
 * `clear_cache()` deletes only files that ons downloaded. If you had pointed
   `options(ons.cache_dir = )` at a folder that held your own work, it
   deleted every file in it. The default cache folder was never affected. The
   package's tests no longer clear your own cache.
-
-* HTTP requests to the ONS, the ONS Search API and HM Land Registry had no
-  timeout, so a server that accepted the connection and then stopped
-  sending hung the R session indefinitely. This affected every download
-  function and `ons_search()`. Requests now abort if the connection takes
-  over 20 seconds to open or the transfer stalls for 60 seconds, and
-  surface the usual "Failed to connect to ONS" error. Set
+* HTTP requests had no timeout, so a server that accepted the connection and
+  then stopped sending hung the R session. Requests now stop if the connection
+  takes over 20 seconds to open or the transfer stalls for 60 seconds. Set
   `options(ons.timeout = <seconds>)` for a hard cap on each request.
+
+## Documentation
+
+* Unemployment, employment and inactivity are averages of three months, dated by
+  the middle month. The help said the first. Growth in earnings is dated by the
+  last of its three months.
+* `ons_population()` is in people, not thousands. `ons_monthly_gdp()` is an index
+  with 2024 = 100, not 2019. `ons_wages()` gives total pay for the level and the
+  growth rate, and regular pay for the real index.
+* The first dates of GDP, trade, public finances, productivity, retail sales and
+  the CPI are corrected.
+* The article "The UK economy in five charts" gave the wrong months for its
+  survey figures on long-term sickness.
 
 # ons 0.1.5
 

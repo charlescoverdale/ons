@@ -30,12 +30,16 @@ adjusted indices.}
 A data frame with columns:
 \describe{
 \item{date}{Date. First day of the quarter.}
-\item{value}{Numeric. Productivity index.}
+\item{value}{Numeric. Productivity index (2024 = 100 at the end of
+2026; \code{attr(x, "series")$title} gives the base year).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
 Downloads quarterly labour productivity data from the ONS. Available
-as output per hour worked or output per worker.
+as output per hour worked or output per worker, for the whole economy,
+from the first quarter of 1997.
 }
 \examples{
 \donttest{

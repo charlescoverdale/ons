@@ -7,41 +7,75 @@
 \url{https://www.ons.gov.uk}
 }
 \usage{
-ons_get(cdid, from = NULL, to = NULL, cache = TRUE)
+ons_get(
+  cdid,
+  from = NULL,
+  to = NULL,
+  cache = TRUE,
+  frequency = NULL,
+  dataset = NULL
+)
 }
 \arguments{
 \item{cdid}{Character vector. One or more ONS CDID codes (e.g. \code{"IHYQ"}
-for quarterly GDP growth). Maximum 50 codes per call.}
+for quarterly GDP growth), in capitals or not. Maximum 50 codes per call.}
 
-\item{from}{Date or character (YYYY-MM-DD). Start date filter. Defaults to
-\code{NULL} (all available data).}
+\item{from}{Date or character (YYYY-MM-DD). Drops periods that start
+before this date. Defaults to \code{NULL} (all available data).}
 
-\item{to}{Date or character (YYYY-MM-DD). End date filter. Defaults to
-\code{NULL} (up to the latest observation).}
+\item{to}{Date or character (YYYY-MM-DD). Drops periods that start after
+this date. Defaults to \code{NULL} (up to the latest observation).}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
+
+\item{frequency}{\code{"monthly"}, \code{"quarterly"} or \code{"annual"}. The default,
+\code{NULL}, is described in Details. Some annual series go back further
+than the quarterly ones: GDP is annual from 1948, quarterly from 1955.}
+
+\item{dataset}{Optional ONS dataset to read, such as \code{"QNA"}. See
+\code{dataset_id} in \code{\link[=ons_search]{ons_search()}}.}
 }
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date. Observation date (first day of the period).}
+\item{date}{Date. First day of the period. For series that are
+three-month averages, it is in the month the ONS files them under:
+the middle month for Labour Force Survey rates, the last for
+growth in average earnings.}
 \item{cdid}{Character. The CDID code.}
 \item{value}{Numeric. Observation value.}
 }
+\code{attr(x, "series")} is a data frame with the title, dataset, unit,
+frequency and release date of each series.
 }
 \description{
-Fetches a time series from the ONS website using its CDID (four-character
-series identifier). The function uses the ONS Search API to discover the
-download path, then retrieves the CSV.
+Fetches time series from the ONS website by their CDID, the short code
+the ONS gives every series. Codes can be found with \code{\link[=ons_search]{ons_search()}} or in
+the time series explorer at \url{https://www.ons.gov.uk/timeseriestool}.
 }
 \details{
-CDID codes can be found by browsing the ONS time series explorer at
-\url{https://www.ons.gov.uk/timeseriestool} or by using \code{\link[=ons_search]{ons_search()}}.
+Many codes are in several ONS datasets, which are released on different
+days and hold different frequencies. The trade balance, \code{"IKBJ"}, is
+monthly in the trade release (\code{"MRET"}) and quarterly in the national
+accounts (\code{"QNA"}). \code{ons_get()} uses the highest frequency that is still
+being published, from the dataset released last. A message says which
+dataset that was when there is a choice. Use \code{frequency} or \code{dataset} to
+choose for yourself. Datasets last released over a year before the newest
+one are not looked at unless you name them.
+
+Different codes in one call can have different frequencies.
 }
 \examples{
 \donttest{
 op <- options(ons.cache_dir = tempdir())
-try(ons_get("IHYQ", from = "2020-01-01"))
+try({
+  ons_get("IHYQ", from = "2020-01-01")
+
+  # Annual GDP before the quarterly figures start
+  gdp <- ons_get("ABMI", frequency = "annual", to = "1954-12-31")
+  gdp
+  attr(gdp, "series")
+})
 options(op)
 }
 

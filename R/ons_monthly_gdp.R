@@ -1,7 +1,8 @@
 #' Download monthly GDP estimate
 #'
-#' Downloads the monthly estimate of GDP from the ONS. This is an
-#' experimental index-based estimate, available from 1997.
+#' Downloads the monthly estimate of GDP from the ONS: an index of gross
+#' value added in volume terms, seasonally adjusted. Available from January
+#' 1997.
 #'
 #' @param from Date or character (YYYY-MM-DD). Start date. Defaults to
 #'   `NULL` (all available data).
@@ -11,8 +12,11 @@
 #' @return A data frame with columns:
 #'   \describe{
 #'     \item{date}{Date. First day of the month.}
-#'     \item{value}{Numeric. Monthly GDP index (2019 = 100).}
+#'     \item{value}{Numeric. Monthly GDP index (2024 = 100 at
+#'       the end of 2026; the ONS moves the base year from time to time).}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>
@@ -30,7 +34,7 @@ ons_monthly_gdp <- function(from  = NULL,
                             to    = NULL,
                             cache = TRUE) {
 
-  # ECY2 is the monthly GDP index (CVM SA, 2019=100)
+  # ECY2: Gross Value Added, Monthly (Index 1dp), CVM SA
   topic_path   <- "/economy/grossdomesticproductgdp"
   dataset_code <- "mgdp"
   cdid         <- "ECY2"

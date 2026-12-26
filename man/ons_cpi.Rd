@@ -19,7 +19,8 @@ ons_cpi(
 \item{measure}{Character. One of \code{"cpi"} (default), \code{"cpih"}, or \code{"rpi"}.}
 
 \item{type}{Character. One of \code{"rate"} (default, annual percentage change)
-or \code{"index"} (index level).}
+or \code{"index"} (index level: 2015 = 100 for CPI and CPIH, January 1987 =
+100 for RPI).}
 
 \item{from}{Date or character (YYYY-MM-DD). Start date. Defaults to
 \code{NULL} (all available data).}
@@ -34,10 +35,14 @@ A data frame with columns:
 \item{date}{Date. First day of the month.}
 \item{value}{Numeric. Inflation rate (percent) or index level.}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
 Downloads CPI, CPIH, or RPI data from the ONS. Returns either the annual
-rate of change or the index level.
+rate of change or the index level. Monthly CPI and CPIH start in 1988
+(the rates in 1989), the RPI index in January 1987 and the RPI rate in
+June 1948.
 }
 \examples{
 \donttest{

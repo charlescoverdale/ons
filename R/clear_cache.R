@@ -8,7 +8,7 @@
   if (normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)) {
     return(files)
   }
-  pattern <- "^ons_[0-9]{10}_[0-9]+\\.rds$"
+  pattern <- "^ons_([0-9]{10}_[0-9]+\\.rds|part_[0-9a-f]+)$"
   files[grepl(pattern, basename(files)) & !dir.exists(files)]
 }
 

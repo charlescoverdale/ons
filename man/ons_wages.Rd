@@ -15,9 +15,10 @@ ons_wages(
 )
 }
 \arguments{
-\item{measure}{Character. One of \code{"level"} (default, GBP per week),
-\code{"growth"} (year-on-year 3-month average percentage change), or
-\code{"real"} (real terms index, seasonally adjusted regular pay).}
+\item{measure}{Character. One of \code{"level"} (default, total pay in GBP per
+week), \code{"growth"} (total pay, average of three months on the same three
+a year earlier, percent), or \code{"real"} (index of regular pay after
+inflation, 2015 = 100).}
 
 \item{from}{Date or character (YYYY-MM-DD). Start date. Defaults to
 \code{NULL} (all available data).}
@@ -29,14 +30,23 @@ ons_wages(
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date. First day of the month.}
+\item{date}{Date. First day of the month. For growth, the last month
+of the three.}
 \item{value}{Numeric. Earnings level (GBP), growth rate (percent),
 or real index.}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
-Downloads average weekly earnings (AWE) for the whole economy from the
-ONS Labour Market Statistics. Available from 2000.
+Downloads average weekly earnings (AWE) for the whole economy in Great
+Britain from the ONS. All measures are seasonally adjusted. Available from
+January 2000 (growth from March 2001).
+}
+\details{
+The level and the growth rate are for total pay, which includes bonuses.
+The real index is for regular pay, which does not, so its growth is not
+the growth rate less inflation.
 }
 \examples{
 \donttest{

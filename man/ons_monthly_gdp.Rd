@@ -21,12 +21,16 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 \describe{
 \item{date}{Date. First day of the month.}
-\item{value}{Numeric. Monthly GDP index (2019 = 100).}
+\item{value}{Numeric. Monthly GDP index (2024 = 100 at
+the end of 2026; the ONS moves the base year from time to time).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
-Downloads the monthly estimate of GDP from the ONS. This is an
-experimental index-based estimate, available from 1997.
+Downloads the monthly estimate of GDP from the ONS: an index of gross
+value added in volume terms, seasonally adjusted. Available from January
+1997.
 }
 \examples{
 \donttest{

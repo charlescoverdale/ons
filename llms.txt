@@ -12,7 +12,7 @@ Version: 0.1.5.9000. License: MIT.
 - [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.html): Download consumer price inflation
 - [`ons_employment()`](https://charlescoverdale.github.io/ons/reference/ons_employment.html): Download employment rate
 - [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.html): Download GDP data
-- [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.html): Download any ONS time series by CDID code
+- [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.html): Download any ONS time series by CDID code, at a chosen frequency or from a chosen dataset
 - [`ons_house_prices()`](https://charlescoverdale.github.io/ons/reference/ons_house_prices.html): Download UK house prices
 - [`ons_inactivity()`](https://charlescoverdale.github.io/ons/reference/ons_inactivity.html): Download economic inactivity
 - [`ons_monthly_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_monthly_gdp.html): Download monthly GDP estimate

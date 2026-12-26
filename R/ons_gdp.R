@@ -1,7 +1,9 @@
 #' Download GDP data
 #'
-#' Downloads quarterly Gross Domestic Product data from the ONS. Available
-#' from 1948 (levels) or 1955 (growth rates).
+#' Downloads quarterly Gross Domestic Product data from the ONS. Levels start
+#' in the first quarter of 1955, growth in the second, and growth on a year
+#' earlier in the first quarter of 1956. Annual levels go back to 1948: use
+#' `ons_get("ABMI", frequency = "annual")`, or `"YBHA"` for current prices.
 #'
 #' @param measure Character. One of `"growth"` (default, quarter-on-quarter
 #'   percentage change), `"yoy"` (percentage change on the same quarter a
@@ -21,6 +23,8 @@
 #'     \item{value}{Numeric. GDP value (percent for growth measures,
 #'       GBP millions for level measures).}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>

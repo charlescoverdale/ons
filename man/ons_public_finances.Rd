@@ -23,10 +23,13 @@ A data frame with columns:
 \item{date}{Date. First day of the month.}
 \item{value}{Numeric. Public sector net borrowing (GBP millions).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
 Downloads public sector net borrowing (excluding public sector banks)
-from the ONS. Available from 1993.
+from the ONS. Available from April 1997. The figures are not seasonally
+adjusted, and a negative one is a surplus.
 }
 \examples{
 \donttest{

@@ -1,7 +1,12 @@
 #' Download retail sales index
 #'
-#' Downloads the Retail Sales Index from the ONS. Returns volume (quantity)
-#' or value (amount spent) indices.
+#' Downloads the Retail Sales Index for Great Britain from the ONS. Returns
+#' volume (quantity) or value (amount spent) indices. Both cover all
+#' retailers, including fuel, from January 1996.
+#'
+#' The volume index is seasonally adjusted and the value index is not, so the
+#' value index jumps each December. For a value index to set beside the
+#' volume one, use `ons_get("J5C4")`, which is seasonally adjusted.
 #'
 #' @param type Character. One of `"volume"` (default, quantity bought,
 #'   seasonally adjusted) or `"value"` (amount spent, not seasonally
@@ -14,8 +19,11 @@
 #' @return A data frame with columns:
 #'   \describe{
 #'     \item{date}{Date. First day of the month.}
-#'     \item{value}{Numeric. Retail sales index.}
+#'     \item{value}{Numeric. Retail sales index (2024 = 100 at the end of
+#'       2026; the ONS moves the base year from time to time).}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>
@@ -38,7 +46,7 @@ ons_retail_sales <- function(type  = c("volume", "value"),
 
   cdid <- switch(type,
     volume = "J5EK",
-    value  = "J43S"
+    value  = "J5AH"
   )
 
   topic_path   <- "/businessindustryandtrade/retailindustry"

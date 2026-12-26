@@ -1,7 +1,9 @@
 #' Download UK trade data
 #'
-#' Downloads UK trade in goods and services data from the ONS. Available
-#' from 1948.
+#' Downloads monthly UK trade in goods and services from the ONS. Available
+#' from January 1997. Quarterly figures go back to 1955 and annual ones to
+#' 1948: use [ons_get()] with the codes `"IKBJ"` (balance), `"IKBH"`
+#' (exports) or `"IKBI"` (imports) and `frequency`.
 #'
 #' @param measure Character. One of `"balance"` (default, trade balance),
 #'   `"exports"` (total exports), or `"imports"` (total imports). All in
@@ -16,6 +18,8 @@
 #'     \item{date}{Date. First day of the month.}
 #'     \item{value}{Numeric. Trade value (GBP millions).}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>

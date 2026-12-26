@@ -37,10 +37,14 @@ A data frame with columns:
 \item{value}{Numeric. GDP value (percent for growth measures,
 GBP millions for level measures).}
 }
+\code{attr(x, "series")} is a one-row data frame with the ONS title, dataset,
+unit, frequency and release date.
 }
 \description{
-Downloads quarterly Gross Domestic Product data from the ONS. Available
-from 1948 (levels) or 1955 (growth rates).
+Downloads quarterly Gross Domestic Product data from the ONS. Levels start
+in the first quarter of 1955, growth in the second, and growth on a year
+earlier in the first quarter of 1956. Annual levels go back to 1948: use
+\code{ons_get("ABMI", frequency = "annual")}, or \code{"YBHA"} for current prices.
 }
 \examples{
 \donttest{

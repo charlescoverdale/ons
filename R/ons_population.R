@@ -1,7 +1,7 @@
 #' Download population estimates
 #'
 #' Downloads mid-year population estimates for the United Kingdom from the
-#' ONS. Returns annual estimates.
+#' ONS. Returns annual estimates from 1971.
 #'
 #' @param from Date or character (YYYY-MM-DD). Start date. Defaults to
 #'   `NULL` (all available data).
@@ -10,9 +10,11 @@
 #'
 #' @return A data frame with columns:
 #'   \describe{
-#'     \item{date}{Date. Mid-year date (represented as 1 January).}
-#'     \item{value}{Numeric. Population estimate (thousands).}
+#'     \item{date}{Date. 1 January of the year. The estimate is for 30 June.}
+#'     \item{value}{Numeric. Population estimate (number of people).}
 #'   }
+#'   `attr(x, "series")` is a one-row data frame with the ONS title, dataset,
+#'   unit, frequency and release date.
 #'
 #' @source
 #' <https://www.ons.gov.uk>

@@ -75,7 +75,7 @@ source_line <- function(x) paste0("Source: ", x, ". Data as of ", vintage, ".")
 ```
 
 The Office for National Statistics publishes tens of thousands of time
-series, each with a four-character code. ons wraps the headline ones in
+series, each with a short code. ons wraps the headline ones in
 named functions, such as `ons_cpi()`, `ons_gdp()` and `ons_wages()`, and
 reaches the rest with `ons_get()`, which takes any code that
 `ons_search()` turns up.
@@ -523,7 +523,9 @@ tail(wide[, c("date", "value.Long-term sick", "value.Students")], 3)
 
 ```{r inact-check, echo = FALSE}
 lts <- inact[inact$cdid == "LF69", ]
-pre <- lts[lts$date == as.Date("2019-12-01"), ]
+# The ONS files a three-month average under its middle month, so November 2019
+# is October to December 2019
+pre <- lts[lts$date == as.Date("2019-11-01"), ]
 lts_peak <- lts[which.max(lts$value), ]
 lts_last <- lts[nrow(lts), ]
 top <- names(wide)[-1][apply(wide[, -1], 1, which.max)]
@@ -533,12 +535,14 @@ top_since <- wide$date[nrow(wide) - runs$lengths[length(runs$lengths)] + 1]
 total <- ons_inactivity(from = "2026-01-01")
 lts_share <- 100 * lts_last$value / total$value[total$date == lts_last$date]
 lfs_period <- function(d) {
-  paste(format(seq(d, by = "-2 months", length.out = 2)[2], "%B"), "to",
-        month_year(d))
+  before <- seq(d, by = "-1 month", length.out = 2)[2]
+  after  <- seq(d, by = "1 month", length.out = 2)[2]
+  paste(if (format(before, "%Y") == format(after, "%Y")) format(before, "%B") else month_year(before),
+        "to", month_year(after))
 }
 ```
 
-```{r inact-chart, echo = FALSE, fig.alt = sprintf("Line chart of economically inactive people aged 16 to 64 in the UK by main reason, 2006 to %s, in thousands. Long-term sickness rose from %s million at the end of 2019 to a peak of %s million in %s and stands at %s million, more than any other reason. Students, people looking after family or home, the retired, the temporarily sick and other reasons are shown in grey.", month_year(lts_last$date), pct(pre$value / 1000, 2), pct(lts_peak$value / 1000, 2), month_year(lts_peak$date), pct(lts_last$value / 1000, 2))}
+```{r inact-chart, echo = FALSE, fig.alt = sprintf("Line chart of economically inactive people aged 16 to 64 in the UK by main reason, from 2006 to the three months %s. Long-term sickness rose from %s million at the end of 2019 to a peak of %s million in %s and stands at %s million, more than any other reason. Students, people looking after family or home, the retired, the temporarily sick and other reasons are shown in grey.", lfs_period(lts_last$date), pct(pre$value / 1000, 2), pct(lts_peak$value / 1000, 2), lfs_period(lts_peak$date), pct(lts_last$value / 1000, 2))}
 ends <- inact[inact$date == max(inact$date), ]
 ends$y <- ends$value
 # Nudge the two grey labels that sit close together.
@@ -566,7 +570,7 @@ ggplot(inact, aes(date, value / 1000, group = reason)) +
                        pct(lts_last$value / 1000, 1)),
        subtitle = wrap(paste0(
          "Economically inactive people aged 16 to 64 by main reason, ",
-         "thousands, rolling three-month Labour Force Survey estimates. ",
+         "rolling three-month Labour Force Survey estimates. ",
          "Long-term sickness overtook every other reason and has stayed ",
          "far above its pre-pandemic level.")),
        caption = source_line("ONS Labour Force Survey (LMS, series LF63 to LF6D), via ons::ons_get()")) +
@@ -579,7 +583,7 @@ rose to `r pct(lts_peak$value / 1000, 2)` million in
 `r lfs_period(lts_peak$date)` and stood at
 `r pct(lts_last$value / 1000, 2)` million in `r lfs_period(lts_last$date)`:
 `r round(lts_share)`% of all inactive people of working age, and the most
-common reason every month since `r month_year(top_since)`. The Labour Force
+common reason in every three-month period since `r lfs_period(top_since)`. The Labour Force
 Survey has struggled with falling response rates since 2023 and was
 reweighted in 2024, so treat its recent levels as approximate; the size of
 the rise since 2019 is not in doubt.
