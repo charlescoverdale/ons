@@ -65,10 +65,10 @@ try(ons_search("GDP growth"))
 #> 2  KB82        QNA                 Revisions to GDP CVM growth %   2026-12-22
 #> 3  MNF4        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
 #> 4  IHYT        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
-#> 5  IHYS        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
-#> 6  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
-#> 7  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
-#> 8  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 5  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
+#> 6  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 7  IHYS        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
+#> 8  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
 #> 9  MNF3        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
 #> 10 IHYT       UKEA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
 options(op)

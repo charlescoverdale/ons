@@ -57,7 +57,7 @@
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li>Dates such as <code>"01/02/2024"</code> were read as the year 1, so a <code>from</code> was ignored and a <code>to</code> returned nothing. Dates must now be written YYYY-MM-DD, and anything else is an error, as is a <code>from</code> later than <code>to</code>. Dates outside a series give a warning that says when it runs.</li>
 <li>With no connection, most functions said that the ONS had discontinued the series. They now say what went wrong: no connection, too many requests, an error at the ONS, or a series that is no longer there.</li>
-<li>Requests are spaced out and repeated when the ONS says there were too many.</li>
+<li>Requests are spaced out and repeated when the ONS says there were too many. If it asks for a wait of over 20 seconds, that is an error and not a pause that could last an hour. ons now needs httr2 1.2.2 or later.</li>
 <li>An error page or an empty reply is no longer stored in the cache and read as data. Files stored by earlier versions are downloaded again.</li>
 <li>Series with a pound sign in their title no longer give warnings about text that cannot be translated.</li>
 <li>

@@ -110,18 +110,19 @@ try({
   attr(gdp, "series")
 })
 #> ℹ Fetching "IHYQ"
-#> ✔ Fetching "IHYQ" [1.1s]
+#> ✔ Fetching "IHYQ" [328ms]
 #> 
 #> ℹ IHYQ: quarterly values from dataset UKEA, released 2026-12-22. Also in QNA,
 #>   PN2, and PGDP.
 #> ℹ Fetching "ABMI"
-#> Waiting 10s for retry backoff ■■■■■■■■                        
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■               
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■      
+#> Waiting 10s for retry backoff ■■■■                            
+#> Waiting 10s for retry backoff ■■■■■■■■■■■                     
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■            
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #> ℹ Fetching "ABMI"
 
-#> ✔ Fetching "ABMI" [10.6s]
+#> ✔ Fetching "ABMI" [10.3s]
 #> 
 #> ℹ ABMI: annual values from dataset UKEA, released 2026-12-22. Also in QNA, PN2,
 #>   BB, and PGDP.

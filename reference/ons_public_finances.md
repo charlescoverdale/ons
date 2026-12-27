@@ -51,14 +51,7 @@ unit, frequency and release date.
 op <- options(ons.cache_dir = tempdir())
 try(ons_public_finances(from = "2020-01-01"))
 #> ℹ Fetching public sector net borrowing
-#> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■                    
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■           
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
-#> ℹ Fetching public sector net borrowing
-
-#> ✔ Fetching public sector net borrowing [10.3s]
+#> ✔ Fetching public sector net borrowing [50ms]
 #> 
 #>          date  value
 #> 1  2020-01-01  -8149
