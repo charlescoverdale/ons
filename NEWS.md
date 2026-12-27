@@ -38,7 +38,9 @@ said.
 * With no connection, most functions said that the ONS had discontinued the
   series. They now say what went wrong: no connection, too many requests, an
   error at the ONS, or a series that is no longer there.
-* Requests are spaced out and repeated when the ONS says there were too many.
+* Requests are spaced out and repeated when the ONS says there were too many. If
+  it asks for a wait of over 20 seconds, that is an error and not a pause that
+  could last an hour. ons now needs httr2 1.2.2 or later.
 * An error page or an empty reply is no longer stored in the cache and read as
   data. Files stored by earlier versions are downloaded again.
 * Series with a pound sign in their title no longer give warnings about text

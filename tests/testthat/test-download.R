@@ -88,3 +88,11 @@ test_that("requests give up on a connection that stalls", {
   on.exit(options(op), add = TRUE)
   expect_equal(ons_request("https://www.ons.gov.uk")$options$timeout_ms, 90000)
 })
+
+test_that("a wait of an hour is reported, not slept through", {
+  worth <- ons_request("https://www.ons.gov.uk/x")$policies$retry_is_transient
+  busy <- function(...) httr2::response(503L, headers = list(...))
+  expect_true(worth(busy()))
+  expect_true(worth(busy(`Retry-After` = "5")))
+  expect_false(worth(busy(`Retry-After` = "3600")))
+})

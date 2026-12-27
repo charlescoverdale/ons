@@ -32,10 +32,16 @@ ons_request <- function(url) {
     req <- httr2::req_timeout(req, timeout)
   }
   # The ONS answers 429 to more than a few requests in quick succession
-  req <- httr2::req_throttle(req, rate = 5 / 10)
+  # (`rate =` alone would let 30 go at once)
+  req <- httr2::req_throttle(req, capacity = 5, fill_time_s = 10)
   req <- httr2::req_retry(
     req, max_tries = 6L, backoff = function(i) 8,
-    is_transient = function(resp) httr2::resp_status(resp) %in% c(429L, 503L)
+    # httr2 sleeps for as long as the server asks, which can be an hour. Report
+    # a long wait instead.
+    is_transient = function(resp) {
+      wait <- httr2::resp_retry_after(resp)
+      httr2::resp_status(resp) %in% c(429L, 503L) && (is.na(wait) || wait <= 20)
+    }
   )
   httr2::req_error(req, is_error = function(resp) FALSE)
 }
