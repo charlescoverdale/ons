@@ -83,10 +83,10 @@ downloads may differ slightly.</p>
 <div class="section level2">
 <h2 id="how-inflation-spread-in-2022">1. How inflation spread in 2022<a class="anchor" aria-label="anchor" href="#how-inflation-spread-in-2022"></a>
 </h2>
-<p>CPI has an annual rate for each of its twelve spending groups, and
-for the classes within them. Lay them side by side as a heat map and the
-2022 spike shows its shape: energy went up by far the most, but nothing
-was spared.</p>
+<p>CPI has an annual rate for each of its twelve divisions of spending,
+and for the groups within them. Lay them side by side as a heat map and
+the 2022 spike shows its shape: energy went up by far the most, but
+nothing was spared.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  D7G8 <span class="op">=</span> <span class="st">"Food and soft drinks"</span>, D7G9 <span class="op">=</span> <span class="st">"Alcohol and tobacco"</span>,</span>
@@ -95,7 +95,7 @@ was spared.</p>
 <span>  D7GF <span class="op">=</span> <span class="st">"Communication"</span>, D7GG <span class="op">=</span> <span class="st">"Recreation and culture"</span>,</span>
 <span>  D7GH <span class="op">=</span> <span class="st">"Education"</span>, D7GI <span class="op">=</span> <span class="st">"Restaurants and hotels"</span>,</span>
 <span>  D7GJ <span class="op">=</span> <span class="st">"Other goods and services"</span>,</span>
-<span>  D7GT <span class="op">=</span> <span class="st">"Gas, electricity and fuels"</span>   <span class="co"># a class within housing</span></span>
+<span>  D7GT <span class="op">=</span> <span class="st">"Gas, electricity and fuels"</span>   <span class="co"># a group within housing</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2019-01-01"</span><span class="op">)</span></span>
 <span><span class="va">rates</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">rates</span><span class="op">$</span><span class="va">cdid</span><span class="op">]</span></span>
@@ -108,7 +108,7 @@ was spared.</p>
 <span><span class="co">#&gt; Housing, water and fuels     Housing, water and fuels 2023-01-01  26.7</span></span>
 <span><span class="co">#&gt; Food and soft drinks             Food and soft drinks 2023-03-01  19.1</span></span>
 <span><span class="co">#&gt; Transport                                   Transport 2022-06-01  14.9</span></span></code></pre></div>
-<p><img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to November 2026: the headline rate, the twelve spending groups and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve groups was above the 2% target." width="100%"></p>
+<p><img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to November 2026: the headline rate, the twelve divisions of spending and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve divisions was above the 2% target." width="100%"></p>
 <p>Gas, electricity and other fuels cost 89.7% more in October 2022 than
 a year earlier. By then inflation had already spread: in April 2022
 every one of the twelve spending groups was rising faster than the 2%
@@ -154,7 +154,7 @@ peaked at 11.1% in October 2022, the highest in a series that starts in
 fuels, and food and soft drinks. Most of the housing group’s 3.7 points
 came from gas, electricity and other fuels: their CPI weight times their
 annual rate gives roughly 3.2 points, an estimate because the ONS has no
-series for that class’s contribution. For CPIH, in which energy weighs
+series for that group’s contribution. For CPIH, in which energy weighs
 less, the ONS <a href="https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022" class="external-link">put
 it at 2.59 points</a>. As the energy cap fell in 2023 and 2024 the
 housing bar turned negative and dragged inflation down; by November 2026

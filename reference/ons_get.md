@@ -38,8 +38,8 @@ ons_get(
 
 - cache:
 
-  `TRUE` uses a saved copy that is under a day old, if there is one.
-  `FALSE` downloads again.
+  `TRUE` uses a saved copy that is under a day old, if there is one,
+  unless new figures were due since. `FALSE` downloads again.
 
 - frequency:
 
@@ -95,6 +95,16 @@ To choose yourself, set `frequency` or `dataset`. Datasets last released
 over a year before the newest one are read only if you name them. A
 warning tells you if the ONS has not updated a series for over a year.
 
+## Signs and frequencies
+
+The figures are as the ONS publishes them. A few codes have the opposite
+sign to their title: `"J5II"`, "Net Borrowing", is negative when the
+government borrows. `"DZLS"` is the same with the usual sign.
+
+If you ask for codes of different frequencies at once, a quarter carries
+the date of its first month, as that month does. `attr(x, "series")` has
+the frequency of each code.
+
 ## If the ONS changes its search
 
 `ons_get()` and
@@ -131,9 +141,9 @@ try({
 #> Downloading N3Y7 (QNA) from the ONS.
 #> Downloading N3Y7 (UKEA) from the ONS.
 #> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■                          
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
+#> Waiting 10s for retry backoff ■■■■■■■■                        
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■               
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■      
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #> Downloading N3Y7 (PN2) from the ONS.
 #> N3Y7: quarterly figures from dataset QNA, released 2026-12-22. Also in UKEA and
@@ -141,12 +151,12 @@ try({
 #> Downloading a list of series from the ONS.
 #> Downloading a list of series from the ONS.
 #> Downloading ABMI (QNA) from the ONS.
-#> Downloading ABMI (UKEA) from the ONS.
 #> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■                      
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■             
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■                    
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■           
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> Downloading ABMI (UKEA) from the ONS.
 #> ABMI: annual figures from dataset QNA, released 2026-12-22. Also in UKEA, PN2,
 #> BB, and PGDP.
 #>   cdid                                                                   title

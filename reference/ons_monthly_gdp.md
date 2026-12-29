@@ -24,8 +24,8 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 
 - cache:
 
-  `TRUE` uses a saved copy that is under a day old, if there is one.
-  `FALSE` downloads again.
+  `TRUE` uses a saved copy that is under a day old, if there is one,
+  unless new figures were due since. `FALSE` downloads again.
 
 ## Value
 
@@ -42,6 +42,13 @@ A data frame with one row for each month and the columns
 
 `attr(x, "series")` describes the series, as in
 [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md).
+
+## Details
+
+For growth, use `ons_get("ECYX")` for one month, or `ons_get("ED3H")`
+for three months on the three before. The ONS works these out before it
+rounds. The index is rounded to one decimal place, so growth worked out
+from it is often 0.1 out.
 
 ## Series used
 

@@ -64,8 +64,8 @@ default, <code>NULL</code>, keeps everything.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
-<dd><p><code>TRUE</code> uses a saved copy that is under a day old, if there is one.
-<code>FALSE</code> downloads again.</p></dd>
+<dd><p><code>TRUE</code> uses a saved copy that is under a day old, if there is one,
+unless new figures were due since. <code>FALSE</code> downloads again.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -79,6 +79,12 @@ changes the base year from time to time.</p></dd>
 
 
 </dl><p><code>attr(x, "series")</code> describes the series, as in <code><a href="ons_cpi.html">ons_cpi()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For growth, use <code>ons_get("ECYX")</code> for one month, or <code>ons_get("ED3H")</code> for three
+months on the three before. The ONS works these out before it rounds. The index is
+rounded to one decimal place, so growth worked out from it is often 0.1 out.</p>
     </div>
     <div class="section level2">
     <h2 id="series-used">Series used<a class="anchor" aria-label="anchor" href="#series-used"></a></h2>

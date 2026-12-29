@@ -35,8 +35,8 @@ ons_wages(
 
 - cache:
 
-  `TRUE` uses a saved copy that is under a day old, if there is one.
-  `FALSE` downloads again.
+  `TRUE` uses a saved copy that is under a day old, if there is one,
+  unless new figures were due since. `FALSE` downloads again.
 
 ## Value
 

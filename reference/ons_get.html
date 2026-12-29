@@ -79,8 +79,8 @@ default, <code>NULL</code>, keeps everything.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
-<dd><p><code>TRUE</code> uses a saved copy that is under a day old, if there is one.
-<code>FALSE</code> downloads again.</p></dd>
+<dd><p><code>TRUE</code> uses a saved copy that is under a day old, if there is one,
+unless new figures were due since. <code>FALSE</code> downloads again.</p></dd>
 
 
 <dt id="arg-frequency">frequency<a class="anchor" aria-label="anchor" href="#arg-frequency"></a></dt>
@@ -130,6 +130,17 @@ the newest one are read only if you name them. A warning tells you if the ONS ha
 not updated a series for over a year.</p>
     </div>
     <div class="section level2">
+    <h2 id="signs-and-frequencies">Signs and frequencies<a class="anchor" aria-label="anchor" href="#signs-and-frequencies"></a></h2>
+
+
+<p>The figures are as the ONS publishes them. A few codes have the opposite sign to
+their title: <code>"J5II"</code>, "Net Borrowing", is negative when the government borrows.
+<code>"DZLS"</code> is the same with the usual sign.</p>
+<p>If you ask for codes of different frequencies at once, a quarter carries the date
+of its first month, as that month does. <code>attr(x, "series")</code> has the frequency of
+each code.</p>
+    </div>
+    <div class="section level2">
     <h2 id="if-the-ons-changes-its-search">If the ONS changes its search<a class="anchor" aria-label="anchor" href="#if-the-ons-changes-its-search"></a></h2>
 
 
@@ -163,9 +174,9 @@ subject, such as <code><a href="ons_cpi.html">ons_cpi()</a></code>, do not use t
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading N3Y7 (QNA) from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading N3Y7 (UKEA) from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■                            </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■                          </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■        </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■                        </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■               </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■      </span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ </span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading N3Y7 (PN2) from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> N3Y7: quarterly figures from dataset QNA, released 2026-12-22. Also in UKEA and</span>
@@ -173,12 +184,12 @@ subject, such as <code><a href="ons_cpi.html">ons_cpi()</a></code>, do not use t
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading a list of series from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading a list of series from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ABMI (QNA) from the ONS.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ABMI (UKEA) from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■                            </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■                      </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■             </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■    </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■                    </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■           </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 10s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ABMI (UKEA) from the ONS.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ABMI: annual figures from dataset QNA, released 2026-12-22. Also in UKEA, PN2,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> BB, and PGDP.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   cdid                                                                   title</span>

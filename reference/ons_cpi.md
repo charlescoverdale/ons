@@ -41,8 +41,8 @@ ons_cpi(
 
 - cache:
 
-  `TRUE` uses a saved copy that is under a day old, if there is one.
-  `FALSE` downloads again.
+  `TRUE` uses a saved copy that is under a day old, if there is one,
+  unless new figures were due since. `FALSE` downloads again.
 
 ## Value
 
@@ -62,7 +62,9 @@ unit, release date, next release and frequency.
 ## Details
 
 The CPI and CPIH indices start in January 1988 and their rates a year
-later. The RPI index starts in January 1987 and its rate in June 1948.
+later. The ONS estimated the CPI for the months before January 1997
+afterwards. The RPI index starts in January 1987 and its rate in June
+1948.
 
 ## Series used
 

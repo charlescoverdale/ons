@@ -113,9 +113,10 @@ tail(index$value, 1) / index$value[1]
 #> [1] 1.331797
 ```
 
-Inflation peaked at 11.1 per cent in October 2022, the highest since
-this series began in 1989. The rate has come down, but prices have not:
-in November 2026 they were 33 per cent higher than in December 2019.
+Inflation peaked at 11.1 per cent in October 2022, the highest in this
+series, which goes back to 1989 (the ONS estimated the years before 1997
+afterwards). The rate has come down, but prices have not: in November
+2026 they were 33 per cent higher than in December 2019.
 
 ### 2. Has pay kept up?
 
@@ -217,7 +218,7 @@ charts](https://charlescoverdale.github.io/ons/articles/economy.html).
 |----|----|----|
 | [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md) | Inflation or the price index: CPI, CPIH or RPI, by month | 1988 (RPI: 1948) |
 | [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.md) | GDP by quarter: growth, growth on a year before, the level after inflation, or in the prices of the time | 1955 |
-| [`ons_monthly_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_monthly_gdp.md) | GDP by month, as an index | 1997 |
+| [`ons_monthly_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_monthly_gdp.md) | GDP by month, as an index. For growth, use `ons_get("ECYX")` | 1997 |
 | [`ons_retail_sales()`](https://charlescoverdale.github.io/ons/reference/ons_retail_sales.md) | Volume or value of retail sales in Great Britain, as an index, by month | 1996 |
 | [`ons_trade()`](https://charlescoverdale.github.io/ons/reference/ons_trade.md) | Exports, imports and the balance of goods and services, by month | 1997 |
 

@@ -134,7 +134,7 @@
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"index"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">index</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">index</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] 1.331797</span></span></code></pre></div>
-<p>Inflation peaked at 11.1 per cent in October 2022, the highest since this series began in 1989. The rate has come down, but prices have not: in November 2026 they were 33 per cent higher than in December 2019.</p>
+<p>Inflation peaked at 11.1 per cent in October 2022, the highest in this series, which goes back to 1989 (the ONS estimated the years before 1997 afterwards). The rate has come down, but prices have not: in November 2026 they were 33 per cent higher than in December 2019.</p>
 </div>
 <div class="section level3">
 <h3 id="id_2-has-pay-kept-up">2. Has pay kept up?<a class="anchor" aria-label="anchor" href="#id_2-has-pay-kept-up"></a>
@@ -235,7 +235,8 @@
 </tr>
 <tr>
 <td><code><a href="reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code></td>
-<td>GDP by month, as an index</td>
+<td>GDP by month, as an index. For growth, use <code>ons_get("ECYX")</code>
+</td>
 <td>1997</td>
 </tr>
 <tr>

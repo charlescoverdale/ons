@@ -27,6 +27,6 @@ clear_cache(max_age_days = NULL)
 ``` r
 op <- options(ons.cache_dir = file.path(tempdir(), "ons"))
 clear_cache(max_age_days = 7)
-#> Deleted 0 saved files from /tmp/RtmpR6WBGe/ons.
+#> Deleted 0 saved files from /tmp/RtmpzG44Ma/ons.
 options(op)
 ```
