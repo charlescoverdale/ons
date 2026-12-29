@@ -57,6 +57,68 @@
 "1948","468350"
 "2024","2904950"
 "2025","2940195"
+### bktl
+{"count":4,"items":[{"cdid":"BKTL","dataset_id":"EDP","title":"Gross Domestic Product at market prices: CP: NSA £m","release_date":"2026-12-22T00:00:00.000Z","uri":"/economy/grossdomesticproductgdp/timeseries/bktl/edp"},{"cdid":"BKTL","dataset_id":"UKEA","title":"Gross Domestic Product at market prices: CP: NSA £m","release_date":"2026-12-22T00:00:00.000Z","uri":"/economy/grossdomesticproductgdp/timeseries/bktl/ukea"},{"cdid":"BKTL","dataset_id":"QNA","title":"Gross Domestic Product at market prices: CP: NSA £m","release_date":"2026-12-22T00:00:00.000Z","uri":"/economy/grossdomesticproductgdp/timeseries/bktl/qna"},{"cdid":"BKTL","dataset_id":"PN2","title":"Gross Domestic Product at market prices: CP: NSA £m","release_date":"2026-11-12T00:00:00.000Z","uri":"/economy/grossdomesticproductgdp/timeseries/bktl/pn2"}]}
+### bktl/edp
+"Title","Gross Domestic Product at market prices: CP: NSA £m"
+"CDID","BKTL"
+"Source dataset ID","EDP"
+"PreUnit",""
+"Unit",""
+"Release date","22-12-2026"
+"Next release","19 March 2027"
+"Important notes",
+"1948","11425"
+"1996","911191"
+"2025","3044594"
+"1955 Q1","4574"
+"2026 Q2","780518"
+"2026 Q3","793225"
+### bktl/ukea
+"Title","Gross Domestic Product at market prices: CP: NSA £m"
+"CDID","BKTL"
+"Source dataset ID","UKEA"
+"PreUnit","£"
+"Unit","m"
+"Release date","22-12-2026"
+"Next release","25 March 2027"
+"Important notes",
+"1948","11383"
+"1996","909894"
+"2025","3048107"
+"1955 Q1","4556"
+"2026 Q2","780162"
+"2026 Q3","792734"
+### bktl/qna
+"Title","Gross Domestic Product at market prices: CP: NSA £m"
+"CDID","BKTL"
+"Source dataset ID","QNA"
+"PreUnit","£"
+"Unit","m"
+"Release date","22-12-2026"
+"Next release","12 February 2027"
+"Important notes",
+"1948","11383"
+"1996","909894"
+"2025","3048107"
+"1955 Q1","4556"
+"2026 Q2","780162"
+"2026 Q3","792734"
+### bktl/pn2
+"Title","Gross Domestic Product at market prices: CP: NSA £m"
+"CDID","BKTL"
+"Source dataset ID","PN2"
+"PreUnit","£"
+"Unit","m"
+"Release date","12-11-2026"
+"Next release","22 December 2026"
+"Important notes",
+"1948","11383"
+"1996","909894"
+"2025","3044594"
+"1955 Q1","4556"
+"2026 Q2","780518"
+"2026 Q3","793225"
 ### boki
 {"count":6,"items":[{"cdid":"BOKI","dataset_id":"PNBP","title":"Trade in Goods (T): WW: Balance: BOP: CP: SA","release_date":"2026-12-22T00:00:00.000Z","uri":"/economy/nationalaccounts/balanceofpayments/timeseries/boki/pnbp"},{"cdid":"BOKI","dataset_id":"QNA","title":"Trade in Goods (T): WW: Balance: BOP: CP: SA","release_date":"2026-12-22T00:00:00.000Z","uri":"/economy/nationalaccounts/balanceofpayments/timeseries/boki/qna"},{"cdid":"BOKI","dataset_id":"UKEA","title":"Trade in Goods (T): WW: Balance: BOP: CP: SA","release_date":"2026-12-22T00:00:00.000Z","uri":"/economy/nationalaccounts/balanceofpayments/timeseries/boki/ukea"},{"cdid":"BOKI","dataset_id":"MRET","title":"Trade in Goods (T): WW: Balance: BOP: CP: SA","release_date":"2026-12-11T00:00:00.000Z","uri":"/economy/nationalaccounts/balanceofpayments/timeseries/boki/mret"},{"cdid":"BOKI","dataset_id":"PN2","title":"Trade in Goods (T): WW: Balance: BOP: CP: SA","release_date":"2026-11-12T00:00:00.000Z","uri":"/economy/nationalaccounts/balanceofpayments/timeseries/boki/pn2"},{"cdid":"BOKI","dataset_id":"DIOP","title":"Trade in Goods (T): WW: Balance: BOP: CP: SA","release_date":"2021-06-10T23:00:00.000Z","uri":"/economy/nationalaccounts/balanceofpayments/timeseries/boki/diop"}]}
 ### boki/pnbp

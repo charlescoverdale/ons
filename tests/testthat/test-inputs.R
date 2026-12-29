@@ -14,7 +14,7 @@ test_that("choices and other arguments are checked", {
   expect_error(ons_cpi(cache = "yes"), "`cache` must be `TRUE` or `FALSE`")
 
   for (bad in list(123, character(), NULL, NA)) expect_error(ons_get(bad), "`cdid` must be one or more ONS codes")
-  for (bad in list(NA_character_, "", c("ABMI", "a b"), "ABMI&limit=1")) expect_error(ons_get(bad), "Not a code")
+  for (bad in list(NA_character_, "", "ABM", "ABMI12", c("ABMI", "a b"), "ABMI&limit=1")) expect_error(ons_get(bad), "Not a code")
   expect_error(ons_get(sprintf("A%03d", 1:51)), "50 codes at most, and has 51")
   expect_error(ons_get("ABMI", frequency = "weekly"), "`frequency` must be one of")
   for (bad in list(c("QNA", "MRET"), 3, NA, "")) expect_error(ons_get("ABMI", dataset = bad), "`dataset` must be one ONS dataset")

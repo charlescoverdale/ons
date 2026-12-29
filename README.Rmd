@@ -33,10 +33,10 @@ Download UK inflation, GDP, jobs, pay, trade and any other time series from the 
 
 Is inflation falling? Is pay keeping up? Is the economy growing? In the UK the answers come from the ONS, the national statistical institute. Its figures are used for the Bank of England's inflation target, and to raise state pensions and benefits.
 
-Anybody can download them. But the website was made for looking up one number, and its search lists `r big(all)` time series:
+Anybody can download them. But the website was made for looking up one number, and its search has `r big(all)` entries for time series:
 
 - **Series go by code.** The inflation rate is `D7G7`. Growth in GDP is `IHYQ`
-- **One code can be in several places.** The trade balance, `IKBJ`, is in `r number[length(trade)]` datasets. One is monthly, others are quarterly, one stopped in 2021, and they come out on different days with different revisions
+- **One code can be in several places.** The trade balance, `IKBJ`, is in `r number[length(trade)]` datasets. Only one has monthly figures that are up to date, four have quarterly ones, and one stopped in 2021. They come out on different days, with different revisions
 - **One file mixes everything.** Years, quarters and months follow each other in the same column, under a few lines of description
 - **Dates mean different things.** Unemployment for August to October is filed under September. Growth in pay for the same three months is filed under October
 
@@ -57,9 +57,9 @@ raw$value <- as.numeric(raw$V2)
 cpi <- ons_cpi()
 ```
 
-- [onsr](https://CRAN.R-project.org/package=onsr) by Kostas Vasilopoulos reads the datasets in the ONS's newer service for developers: the 2021 Census, and figures by region, age or product. It suits detailed breakdowns. `ons` is for single time series by code. Both have functions called `ons_get()` and `ons_search()`, so if you load both, write `ons::ons_get()`
+- [onsr](https://CRAN.R-project.org/package=onsr) by Kostas Vasilopoulos reads tables from the ONS's newer service for developers, with figures by region, age or product. On 29 December 2026 its version 1.0.2 listed 60 of the 339 tables there, eight of them from the 2021 Census. `ons` is for single time series by code. Both have functions called `ons_get()` and `ons_search()`, so if you load both, write `ons::ons_get()`
 - [nomisdata](https://CRAN.R-project.org/package=nomisdata) by Cheryl Isabella Lim reads Nomis, the ONS's service for jobs, benefits and the census by local area
-- [pdfetch](https://CRAN.R-project.org/package=pdfetch) by Abiel Reinhart covers eleven sources in several countries. Its function for the ONS, `pdfetch_ONS()`, returned an error for the example in its own help on 28 December 2026 (version 0.3.3)
+- [pdfetch](https://CRAN.R-project.org/package=pdfetch) by Abiel Reinhart covers eleven sources in several countries. Its function for the ONS, `pdfetch_ONS()`, returned an error for the example in its own help on 29 December 2026 (version 0.3.3)
 
 ## Installation
 
@@ -222,6 +222,7 @@ stopifnot(length(getNamespaceExports("ons")) == 11,
 - **Figures change.** The ONS revises GDP and other figures as more data come in. `cache = FALSE` gets the latest. The RPI is never revised, and the CPI only in rare cases
 - **Seasons.** The value of retail sales and the CPI, CPIH and RPI here are not adjusted for the time of year. Everything else that has its own function is
 - **The RPI** does not meet the standard for accredited official statistics. It is here because pensions, government bonds and contracts still use it
+- **Trade** includes gold and other precious metals. The headline balance in the ONS's bulletin leaves them out, because they swing a lot. For that one, use `ons_get("FSID")`
 - **Jobs figures** come from the Labour Force Survey. The ONS says some volatility remains, above all for mid-2023 and 2024, and advises looking at long-term movements
 - **Zeros.** A few files have zeros for years without figures, such as GDP a head before 1955. `ons_get()` points them out
 - **Saved files.** Downloads are kept for a day in `tools::R_user_dir("ons", "cache")`. `options(ons.cache_ttl = 168)` keeps them for a week, and `options(ons.cache_dir = "path")` keeps them elsewhere
@@ -243,8 +244,8 @@ stopifnot(length(getNamespaceExports("ons")) == 11,
 | [hmrc](https://github.com/charlescoverdale/hmrc) | Tax receipts from HM Revenue and Customs |
 | [ukhousing](https://github.com/charlescoverdale/ukhousing) | House prices, sales and rents |
 | [inflateR](https://github.com/charlescoverdale/inflateR) | Convert amounts of money between years |
-| [readoecd](https://github.com/charlescoverdale/readoecd) | The same kind of figures for other countries, from the OECD |
-| [onsr](https://CRAN.R-project.org/package=onsr) | The census and detailed breakdowns from the ONS |
+| [readoecd](https://github.com/charlescoverdale/readoecd) | GDP, prices, unemployment and tax for the 38 members of the OECD |
+| [onsr](https://CRAN.R-project.org/package=onsr) | Figures by region, age or product from the ONS |
 | [nomisdata](https://CRAN.R-project.org/package=nomisdata) | Jobs, benefits and the census by local area |
 
 ## Licence

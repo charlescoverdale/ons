@@ -38,6 +38,10 @@ Exports and imports of goods and services together, for every month from January
 1997, in the prices of the time.
 }
 \details{
+These figures include gold and other precious metals. The headline balance in the
+ONS's bulletin leaves them out, because they swing a lot: for that one, use
+\code{ons_get("FSID")}.
+
 Quarterly figures go back to 1955 and annual ones to 1948: use \code{\link[=ons_get]{ons_get()}} with
 the codes below and \code{frequency}.
 }

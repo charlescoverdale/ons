@@ -30,9 +30,9 @@ check_codes <- function(cdid) {
     cli::cli_abort("{.arg cdid} must be one or more ONS codes as text, such as {.val IHYQ}.", call = NULL)
   }
   codes <- toupper(trimws(cdid))
-  bad   <- is.na(codes) | !grepl("^[A-Z0-9]+$", codes)
+  bad   <- is.na(codes) | !grepl("^[A-Z0-9]{4,5}$", codes)
   if (any(bad)) {
-    cli::cli_abort(c("{.arg cdid} must hold codes made of letters and digits, such as {.val IHYQ}.",
+    cli::cli_abort(c("{.arg cdid} must hold codes of four or five letters and digits, such as {.val IHYQ}.",
                      "x" = "Not a code: {.val {unique(cdid[bad])}}."), call = NULL)
   }
   codes <- unique(codes)

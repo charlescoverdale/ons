@@ -35,8 +35,8 @@ real_files <- function(code) {
 
 # Until the calling test ends, answer every request from `site`, a named list. The
 # names are "code/dataset" for a file and "search" for the search service. The
-# values are the text to send, an HTTP status, an error, or a function of the
-# request that returns one of these. Anything else is a 404. Returns a function
+# values are the text to send, an HTTP status, an error, a response, or a function
+# of the request that returns one of these. Anything else is a 404. Returns a function
 # that lists what has been asked for.
 local_site <- function(site = list(), env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
@@ -48,6 +48,7 @@ local_site <- function(site = list(), env = parent.frame()) {
     what <- if (is.null(site[[name]])) 404L else site[[name]]
     if (is.function(what)) what <- what(req)
     if (inherits(what, "error")) stop(what)
+    if (inherits(what, "httr2_response")) return(what)
     if (is.numeric(what)) return(httr2::response(what, url = req$url, body = charToRaw("<html>")))
     httr2::response(200L, url = req$url, body = charToRaw(enc2utf8(what)))
   })

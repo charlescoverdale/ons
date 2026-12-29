@@ -65,13 +65,7 @@ ons_named <- function(name, option, from, to, cache) {
     ), call = NULL)
   }
   chosen   <- choose_copy(copies, row$frequency)
-  released <- chosen$info$release_date
-  if (!is.na(released) && released < Sys.Date() - 400) {
-    cli::cli_warn(c(
-      "The ONS last updated series {.val {row$code}} on {released}.",
-      "i" = "It may have been replaced. {.fn ons_search} finds others."
-    ))
-  }
+  warn_if_old(chosen$info)
   out <- filter_dates(chosen$data, dates, row$code)
   attr(out, "series") <- chosen$info
   out
@@ -262,9 +256,14 @@ ons_employment <- function(group = c("total", "male", "female"),
 #' Average pay before tax for employees in Great Britain, from January 2000 (growth
 #' from March 2001).
 #'
-#' The level and its growth are for total pay, which includes bonuses. The real
-#' index is for regular pay, which does not. So its growth is not the growth of
-#' total pay less inflation.
+#' The level and its growth are for total pay, which includes bonuses but not
+#' backdated pay. The real index is for regular pay, without bonuses, and takes out
+#' inflation as measured by CPIH. So its growth is not the growth of total pay less
+#' the CPI. For real total pay, use `ons_get("A2FD")`.
+#'
+#' On 15 December 2026 the ONS said that a fault in the tax data behind its register
+#' of businesses may have made growth in pay about 0.2 percentage points too low
+#' during 2026.
 #'
 #' @param measure `"level"` for total pay in GBP a week, `"growth"` for total pay
 #'   over three months compared with the same three a year before, in per cent, or
@@ -335,6 +334,10 @@ ons_retail_sales <- function(type = c("volume", "value"),
 #'
 #' Exports and imports of goods and services together, for every month from January
 #' 1997, in the prices of the time.
+#'
+#' These figures include gold and other precious metals. The headline balance in the
+#' ONS's bulletin leaves them out, because they swing a lot: for that one, use
+#' `ons_get("FSID")`.
 #'
 #' Quarterly figures go back to 1955 and annual ones to 1948: use [ons_get()] with
 #' the codes below and `frequency`.

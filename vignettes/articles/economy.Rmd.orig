@@ -95,7 +95,7 @@ library(ons)
 
 CPI has an annual rate for each of its twelve spending groups, and for the
 classes within them. Lay them side by side as a heat map and the 2022
-spike shows its shape: energy first, then food, then almost everything.
+spike shows its shape: energy went up by far the most, but nothing was spared.
 
 ```{r heat-data}
 groups <- c(
@@ -185,12 +185,12 @@ ggplot(hm, aes(date, group, fill = value)) +
                                 barheight = unit(0.5, "lines"),
                                 title.position = "top")) +
   labs(x = NULL, y = NULL,
-       title = sprintf("Household energy prices rose %s%% in a year, and every other price followed",
+       title = sprintf("Household energy prices rose %s%% in a year, but nothing was spared",
                        pct(energy_peak$value, 0)),
        subtitle = wrap(paste0(
          "UK CPI inflation by spending group, 12-month rate, January 2019 to ",
-         month_year(max(rates$date)), ". Gas and electricity led as the ",
-         "energy price cap rose. By ", month_year(min(all_above)), " all ",
+         month_year(max(rates$date)), ". Gas and electricity rose the most, ",
+         "as the energy price cap went up. By ", month_year(min(all_above)), " all ",
          "twelve groups were above the Bank of England's 2% target, and food ",
          "peaked ", peak_gap_words, " after energy. Dots mark each row's peak.")),
        caption = source_line("ONS consumer price inflation (MM23), via ons::ons_get() and ons_cpi()")) +
@@ -209,11 +209,10 @@ Gas, electricity and other fuels cost `r pct(energy_peak$value)`% more in
 `r month_year(energy_peak$date)` than a year earlier. By then inflation had
 already spread: in `r month_year(min(all_above))` every one of the twelve
 spending groups was rising faster than the 2% target, and
-`r words(n_double)` of them went on to peak at 10% or more. Food was among
-the last to peak, at `r pct(food_peak$value)`% in
-`r month_year(food_peak$date)`, as higher costs worked their way through
-farms, factories and shops. The blue cells in 2024 are energy prices falling back as the price
-cap came down.
+`r words(n_double)` of them peaked at 10% or more. Food peaked
+`r peak_gap_words` after energy, at `r pct(food_peak$value)`% in
+`r month_year(food_peak$date)`. The dark blue stretch from late 2023 to early
+2025 is energy prices falling back as the price cap came down.
 
 
 ## 2. What drove the 2022 inflation spike
@@ -305,7 +304,7 @@ ggplot(contrib, aes(date, value)) +
          "Contributions to the 12-month CPI inflation rate, percentage points, ",
          "and the headline rate. Housing, water and fuels, the group that holds ",
          "gas and electricity bills as well as rents, added ", pct(energy_pp),
-         " points on its own when the energy price cap rose in October 2022.")),
+         " points on its own in October 2022, when energy bills went up again.")),
        caption = source_line("ONS consumer price inflation (MM23), via ons::ons_cpi() and ons_get()")) +
   theme_econ()
 ```
@@ -317,9 +316,10 @@ Inflation passed the Bank of England's 2% target in
 of it: housing, water and fuels, and food and soft drinks. Most of the
 housing group's `r pct(energy_pp)` points came from gas, electricity and
 other fuels: their CPI weight times their annual rate gives roughly
-`r pct(fuel_pp)` points, an estimate because the ONS does not publish that
-class's contribution. Fuel pushed up transport, and restaurants
-and hotels passed on their own food and energy costs. As the energy cap
+`r pct(fuel_pp)` points, an estimate because the ONS has no series for that
+class's contribution. For CPIH, in which energy weighs less, the ONS
+[put it at 2.59 points](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022).
+As the energy cap
 fell in 2023 and 2024 the housing bar turned negative and dragged
 inflation down; by `r month_year(latest_cpi$date)` it was
 `r pct(latest_cpi$value)`%.
@@ -399,7 +399,7 @@ ggplot(pay, aes(date, value)) +
          "Average weekly regular pay in Great Britain, excluding bonuses, ",
          "adjusted for inflation with CPIH and seasonally adjusted. Pay fell ",
          "for six years after the financial crisis, and the 2022 price spike ",
-         "wiped out the recovery a second time.")),
+         "took it back to its 2008 level.")),
        caption = source_line("ONS average weekly earnings (EMP, series A2FC), via ons::ons_get()")) +
   theme_econ()
 ```
@@ -417,7 +417,7 @@ proportion in `r pre_years` years.
 
 ## 4. GDP and the trend it left behind
 
-`ons_gdp("level")` returns real GDP in pounds per quarter. Fit the
+`ons_gdp("level")` returns real GDP in GBP million a quarter. Fit the
 2010s growth rate and project it forward, and the gap that opened in 2020
 has not closed.
 
@@ -490,16 +490,16 @@ ggplot(g, aes(date)) +
   theme_econ()
 ```
 
-The economy grew `r pct(trend_g)`% a year through the 2010s. Since the
-end of 2019 it has grown `r pct(since_2019)`% in total, or
+The trend of the 2010s is growth of `r pct(trend_g)`% a year. Since the
+end of 2019 the economy has grown `r pct(since_2019)`% in total, or
 `r pct(since_annual)`% a year, leaving GDP in `r qlab(last$date)`
 `r pct(abs(gap))`% below where the old trend would have put it. Spread
 across a growing population the picture is starker: GDP per head, from
 `ons_get("IHXW")`, is only `r pct(head_change)`% above its level at the
 end of 2019. The trend window starts in 2010, once the economy was growing
 again after the financial crisis, and stops before the pandemic, so it
-measures a decade of ordinary growth rather than a slump or a rebound. A
-linear trend is a yardstick, not a forecast: the 2010s were themselves
+measures a decade of ordinary growth rather than a slump or a rebound. It
+is a yardstick, not a forecast: the 2010s were themselves
 slow by earlier standards.
 
 

@@ -16,7 +16,8 @@ test_that("each kind of failure is named for what it is, and nothing is saved", 
   expect_match(fail(404L), "no longer has series")
 
   expect_match(fail(502L), "HTTP 502")
-  expect_match(fail(429L), "too many requests")
+  expect_match(fail(429L), "too many requests \\(HTTP 429\\).*Wait a few minutes")
+  expect_match(fail(function(req) httr2::response(429L, headers = list(`Retry-After` = "3600"))), "asks you to wait 60 minutes")
   expect_match(fail(""), "an empty reply")
   expect_match(fail("<!DOCTYPE html><title>Sorry</title>"), "a web page in place of the data")
   expect_match(fail("{}"), "something else in place of the data")

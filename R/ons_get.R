@@ -17,12 +17,15 @@ ONS_FREQUENCIES <- c("monthly", "quarterly", "annual")
 #' 1. the highest frequency that is still published: monthly before quarterly
 #'    before annual. One that stopped over 13 months before the newest figures is
 #'    not used, and a message says so.
-#' 2. from the dataset released last, because it has the latest revisions. Of two
-#'    released on the same day, it takes the first in the alphabet.
+#' 2. from the dataset released last, which should have the latest revisions. Of
+#'    several released on the same day, it takes `"QNA"`, the quarterly national
+#'    accounts, or else the first in the alphabet. A warning says so if their
+#'    figures differ, as they do for some series on the government's finances.
 #'
 #' A message names the dataset it used and the others that have the code. To choose
 #' yourself, set `frequency` or `dataset`. Datasets last released over a year before
-#' the newest one are read only if you name them.
+#' the newest one are read only if you name them. A warning tells you if the ONS has
+#' not updated a series for over a year.
 #'
 #' @section If the ONS changes its search:
 #' `ons_get()` and [ons_search()] ask the ONS search service, at
@@ -83,7 +86,7 @@ ons_get <- function(cdid, from = NULL, to = NULL, cache = TRUE,
     # Newest release first, so the first copy with up to date figures at the
     # highest frequency there is settles it.
     wanted <- if (is.null(frequency)) ONS_FREQUENCIES[[1L]] else frequency
-    copies <- ons_copies(code, found$uri, cache, function(x) has_current(x, wanted))
+    copies <- ons_copies(code, found$uri, cache, function(x) has_current(x, wanted), found$released)
     if (length(copies) == 0L) {
       cli::cli_abort(c(
         "The ONS search lists {.val {code}}, but the ONS website has no file for it.",
@@ -91,7 +94,10 @@ ons_get <- function(cdid, from = NULL, to = NULL, cache = TRUE,
       ), call = NULL)
     }
     chosen <- choose_copy(copies, frequency)
-    if (is.null(dataset)) say_dataset(chosen$info, found$every)
+    if (is.null(dataset)) {
+      say_dataset(chosen$info, found$every)
+      warn_if_old(chosen$info)
+    }
     out <- filter_dates(chosen$data, dates, code)
     say_zeros(out, code)
     list(info = chosen$info, data = cbind(out["date"], cdid = rep(code, nrow(out)), out["value"]))
@@ -194,8 +200,9 @@ ons_find <- function(cdid, dataset, cache) {
   in_order <- order(-released, hits$dataset_id, method = "radix")
   hits  <- hits[in_order, ]
   every <- hits$dataset_id
+  hits$released <- released[in_order]
   if (is.null(dataset)) {
-    hits <- hits[released[in_order] >= max(released) - 366, ]
+    hits <- hits[hits$released >= max(released) - 366, ]
   } else {
     hits <- hits[every %in% dataset, ]
     if (nrow(hits) == 0L) {
@@ -203,15 +210,19 @@ ons_find <- function(cdid, dataset, cache) {
                        "i" = "It is in {.val {every}}."), call = NULL)
     }
   }
-  list(uri = hits$uri, every = every)
+  list(uri = hits$uri, released = hits$released, every = every)
 }
 
 # Download and read the copies of a series. A copy that is not there is left out.
 # Any other failure is an error: going on with the rest could return figures that
-# have since been revised. `enough` says if a copy settles it, to save downloads.
-ons_copies <- function(cdid, uris, cache, enough = function(copy) FALSE) {
-  copies <- list()
-  for (uri in uris) {
+# have since been revised. `enough` says if a copy settles it, to save downloads:
+# after that, only copies `released` on the same day are read, to compare them.
+ons_copies <- function(cdid, uris, cache, enough = function(copy) FALSE, released = seq_along(uris)) {
+  copies  <- list()
+  settled <- NULL
+  for (i in seq_along(uris)) {
+    if (!is.null(settled) && released[[i]] != settled) break
+    uri  <- uris[[i]]
     what <- paste0(cdid, " (", toupper(basename(uri)), ")")
     text <- tryCatch(
       ons_download(paste0("https://www.ons.gov.uk/generator?format=csv&uri=", uri),
@@ -221,7 +232,7 @@ ons_copies <- function(cdid, uris, cache, enough = function(copy) FALSE) {
     if (is.null(text)) next
     copy   <- read_ons_csv(text, cdid)
     copies <- c(copies, list(copy))
-    if (enough(copy)) break
+    if (is.null(settled) && enough(copy)) settled <- released[[i]]
   }
   copies
 }
@@ -268,10 +279,29 @@ choose_copy <- function(copies, frequency = NULL) {
 
   spans <- spans[spans$frequency == frequency, ]
   released <- replace(spans$released, is.na(spans$released), -Inf)
-  best <- copies[[spans$copy[order(-released, -spans$end, spans$dataset, method = "radix")[1L]]]]
-  data <- best$data[best$data$frequency == frequency, c("date", "value")]
-  data <- data[order(data$date), ]
-  rownames(data) <- NULL
+  # On 22 December 2026 the EDP dataset still had the GDP (BKTL) of November, when
+  # QNA had the new figures
+  spans <- spans[order(-released, -spans$end, spans$dataset != "QNA", spans$dataset, method = "radix"), ]
+  best  <- copies[[spans$copy[[1L]]]]
+  figures <- function(copy) {
+    data <- copy$data[copy$data$frequency == frequency, c("date", "value")]
+    data <- data[order(data$date), ]
+    rownames(data) <- NULL
+    data
+  }
+  data   <- figures(best)
+  rivals <- spans$copy[-1L][which(spans$released[-1L] == spans$released[[1L]])]
+  differ <- vapply(copies[rivals], function(copy) {
+    both <- merge(data, figures(copy), by = "date")
+    any(both$value.x != both$value.y)
+  }, NA)
+  if (any(differ)) {
+    others <- vapply(copies[rivals][differ], function(copy) copy$info$dataset, "")
+    cli::cli_warn(c(
+      "{cdid}: {others} came out on the same day as {best$info$dataset} with different figures.",
+      "i" = "These are from {best$info$dataset}. Set {.arg dataset} to choose."
+    ))
+  }
   best$info$frequency <- frequency
   list(info = best$info, data = data)
 }
@@ -282,6 +312,16 @@ say_dataset <- function(info, every) {
   if (length(others) > 0L) {
     when <- if (is.na(info$release_date)) "" else paste0(", released ", info$release_date)
     cli::cli_inform("{info$cdid}: {info$frequency} figures from dataset {info$dataset}{when}. Also in {others}.")
+  }
+}
+
+# Everything the ONS still publishes comes out at least once a year.
+warn_if_old <- function(info) {
+  if (!is.na(info$release_date) && info$release_date < Sys.Date() - 400) {
+    cli::cli_warn(c(
+      "The ONS last updated series {.val {info$cdid}} on {info$release_date}.",
+      "i" = "It may have been replaced. {.fn ons_search} finds others."
+    ))
   }
 }
 

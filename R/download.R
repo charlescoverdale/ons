@@ -81,7 +81,10 @@ ons_request <- function(url) {
             paste("It may have moved. Please report it at", ONS_ISSUES), class = "ons_not_there")
   }
   if (status == 429L) {
-    no_data("there were too many requests (HTTP 429)", "Wait a few minutes and try again.")
+    wait <- httr2::resp_retry_after(resp)
+    no_data("there were too many requests (HTTP 429)",
+            if (isTRUE(wait > 60)) sprintf("The ONS asks you to wait %.0f minutes.", ceiling(wait / 60))
+            else "Wait a few minutes and try again.")
   }
   if (status >= 400L) {
     no_data(paste0("the website answered with an error (HTTP ", status, ")"), "Try again later.")

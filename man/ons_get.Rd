@@ -60,13 +60,16 @@ there is a choice, \code{ons_get()} takes
 \item the highest frequency that is still published: monthly before quarterly
 before annual. One that stopped over 13 months before the newest figures is
 not used, and a message says so.
-\item from the dataset released last, because it has the latest revisions. Of two
-released on the same day, it takes the first in the alphabet.
+\item from the dataset released last, which should have the latest revisions. Of
+several released on the same day, it takes \code{"QNA"}, the quarterly national
+accounts, or else the first in the alphabet. A warning says so if their
+figures differ, as they do for some series on the government's finances.
 }
 
 A message names the dataset it used and the others that have the code. To choose
 yourself, set \code{frequency} or \code{dataset}. Datasets last released over a year before
-the newest one are read only if you name them.
+the newest one are read only if you name them. A warning tells you if the ONS has
+not updated a series for over a year.
 }
 
 \section{If the ONS changes its search}{

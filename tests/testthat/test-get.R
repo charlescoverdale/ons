@@ -33,16 +33,48 @@ test_that("a quarterly code comes back quarterly, though the newest dataset is a
   expect_equal(x$value[1], 468350)
 })
 
+test_that("datasets of the same day with different figures give a warning", {
+  # Three datasets had GDP in current prices on 22 December 2026. EDP, the first in
+  # the alphabet, still had the figures of November
+  for (frequency in list(NULL, "quarterly")) {
+    local_site(real_files("bktl"))
+    expect_warning(x <- quiet(ons_get("BKTL", frequency = frequency)), "BKTL: EDP came out on the same day as QNA with different figures")
+    expect_equal(tail(x$value, 1), 792734)
+  }
+  expect_warning(x <- quiet(ons_get("BKTL", frequency = "annual")), "EDP")
+  expect_equal(x$value, c(11383, 909894, 3048107))
+  expect_equal(expect_no_warning(quiet(ons_get("BKTL", dataset = "EDP")))$value, c(4574, 780518, 793225))
+
+  # Monthly figures settle it, but copies of the same day are still compared
+  site <- function(emp) list(search = search_reply("ABCD", c("LMS", "EMP", "MRET"), c("2026-12-15", "2026-12-15", "2026-12-11")),
+                             "abcd/lms" = ons_csv("ABCD", c("2026 OCT" = "5"), "LMS", "15-12-2026"),
+                             "abcd/emp" = ons_csv("ABCD", c("2026 SEP" = "4", "2026 OCT" = emp), "EMP", "15-12-2026"))
+  asked <- local_site(site("5"))
+  expect_equal(expect_no_warning(quiet(ons_get("ABCD")))$value, c(4, 5))
+  expect_setequal(asked(), c("search", "abcd/emp", "abcd/lms"))
+  local_site(site("6"))
+  expect_warning(quiet(ons_get("ABCD")), "LMS came out on the same day as EMP")
+})
+
 test_that("frequency and dataset can be chosen, and a wrong choice is an error", {
   local_site(real_files("ikbj"))
   x <- quiet(ons_get("ikbj", frequency = "quarterly"))
-  # Three datasets came out on the same day: the first in the alphabet
-  expect_equal(attr(x, "series")$dataset, "PNBP")
+  # Three datasets came out on the same day, with the same figures
+  expect_equal(attr(x, "series")$dataset, "QNA")
   expect_equal(tail(x$value, 1), -13849)
   x <- quiet(ons_get("IKBJ", dataset = "qna"))
   expect_equal(attr(x, "series")[c("dataset", "frequency")], data.frame(dataset = "QNA", frequency = "quarterly"))
   expect_error(quiet(ons_get("IKBJ", dataset = "MM23")), "does not have \"IKBJ\"")
   expect_error(quiet(ons_get("IKBJ", dataset = "qna", frequency = "monthly")), "no monthly figures, only quarterly or annual")
+})
+
+test_that("a series that the ONS has stopped gives a warning", {
+  # The RPIJ, last released on 15 May 2017
+  local_site(list(search = search_reply("KVR8", "MM23", "2017-05-14T23:00:00.000Z"),
+                  "kvr8/mm23" = ons_csv("KVR8", c("2016 DEC" = "244.0", "2017 JAN" = "242.5"), released = "15-05-2017")))
+  expect_warning(x <- quiet(ons_get("KVR8")), "last updated series \"KVR8\" on 2017-05-15")
+  expect_equal(x$value, c(244.0, 242.5))
+  expect_no_warning(quiet(ons_get("KVR8", dataset = "MM23")))
 })
 
 test_that("a frequency that has stopped is not used, and is mentioned", {

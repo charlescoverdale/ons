@@ -31,7 +31,7 @@ library(ons)
 
 CPI has an annual rate for each of its twelve spending groups, and for the
 classes within them. Lay them side by side as a heat map and the 2022
-spike shows its shape: energy first, then food, then almost everything.
+spike shows its shape: energy went up by far the most, but nothing was spared.
 
 
 ``` r
@@ -66,11 +66,10 @@ Gas, electricity and other fuels cost 89.7% more in
 October 2022 than a year earlier. By then inflation had
 already spread: in April 2022 every one of the twelve
 spending groups was rising faster than the 2% target, and
-six of them went on to peak at 10% or more. Food was among
-the last to peak, at 19.1% in
-March 2023, as higher costs worked their way through
-farms, factories and shops. The blue cells in 2024 are energy prices falling back as the price
-cap came down.
+six of them peaked at 10% or more. Food peaked
+five months after energy, at 19.1% in
+March 2023. The dark blue stretch from late 2023 to early
+2025 is energy prices falling back as the price cap came down.
 
 
 ## 2. What drove the 2022 inflation spike
@@ -117,9 +116,10 @@ October 2022, the highest in a series that starts in
 of it: housing, water and fuels, and food and soft drinks. Most of the
 housing group's 3.7 points came from gas, electricity and
 other fuels: their CPI weight times their annual rate gives roughly
-3.2 points, an estimate because the ONS does not publish that
-class's contribution. Fuel pushed up transport, and restaurants
-and hotels passed on their own food and energy costs. As the energy cap
+3.2 points, an estimate because the ONS has no series for that
+class's contribution. For CPIH, in which energy weighs less, the ONS
+[put it at 2.59 points](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022).
+As the energy cap
 fell in 2023 and 2024 the housing bar turned negative and dragged
 inflation down; by November 2026 it was
 3.6%.
@@ -165,7 +165,7 @@ proportion in 2.3 years.
 
 ## 4. GDP and the trend it left behind
 
-`ons_gdp("level")` returns real GDP in pounds per quarter. Fit the
+`ons_gdp("level")` returns real GDP in GBP million a quarter. Fit the
 2010s growth rate and project it forward, and the gap that opened in 2020
 has not closed.
 
@@ -189,16 +189,16 @@ c(trend_growth_pct = round(100 * (exp(coef(fit)[[2]] * 365.25) - 1), 2),
 
 <img src="figures/economy-gdp-chart-1.png" alt="Line chart of UK quarterly real GDP from 2010 to Q3 2026 with the 2010 to 2019 trend of 2.2% a year projected forward. GDP fell 19.9% in the second quarter of 2020, recovered, but has grown more slowly since and is 8.6% below the projected trend in Q3 2026." width="100%" />
 
-The economy grew 2.2% a year through the 2010s. Since the
-end of 2019 it has grown 6.9% in total, or
+The trend of the 2010s is growth of 2.2% a year. Since the
+end of 2019 the economy has grown 6.9% in total, or
 1.0% a year, leaving GDP in Q3 2026
 8.6% below where the old trend would have put it. Spread
 across a growing population the picture is starker: GDP per head, from
 `ons_get("IHXW")`, is only 2.3% above its level at the
 end of 2019. The trend window starts in 2010, once the economy was growing
 again after the financial crisis, and stops before the pandemic, so it
-measures a decade of ordinary growth rather than a slump or a rebound. A
-linear trend is a yardstick, not a forecast: the 2010s were themselves
+measures a decade of ordinary growth rather than a slump or a rebound. It
+is a yardstick, not a forecast: the 2010s were themselves
 slow by earlier standards.
 
 
