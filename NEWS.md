@@ -67,8 +67,8 @@ Results from version 0.1.5 that use any of these should be run again.
   and not a pause that could last an hour.
 * An error page or an empty reply could be saved and read as data. Every download is now
   checked first. Files saved by earlier versions are downloaded again.
-* `ons_get()` and `ons_search()` needed the jsonlite package, and every error message
-  needed rlang, but neither was installed with ons. Both now are.
+* `ons_get()` and `ons_search()` needed the jsonlite package, which was not installed with
+  ons. It now is.
 * The functions for one subject warn when the ONS has not updated a series for over a year,
   and `ons_get()` points out a series that starts with zeros for periods without figures,
   such as GDP a head before 1955.
