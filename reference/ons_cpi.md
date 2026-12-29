@@ -62,9 +62,10 @@ unit, release date, next release and frequency.
 ## Details
 
 The CPI and CPIH indices start in January 1988 and their rates a year
-later. The ONS estimated the CPI for the months before January 1997
-afterwards. The RPI index starts in January 1987 and its rate in June
-1948.
+later. The ONS estimated the first years afterwards. The official CPI
+starts in January 1996 and its rate in January 1997. For CPIH it is
+January 2005 and January 2006. The RPI index starts in January 1987 and
+its rate in June 1948.
 
 ## Series used
 

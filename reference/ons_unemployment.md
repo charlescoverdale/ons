@@ -67,10 +67,6 @@ Other work and pay:
 op <- options(ons.cache_dir = tempdir())
 try(ons_unemployment(from = "2026-01-01"))
 #> Downloading MGSX (LMS) from the ONS.
-#> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■                   
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■          
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #>         date value
 #> 1 2026-01-01   4.9
 #> 2 2026-02-01   5.0
