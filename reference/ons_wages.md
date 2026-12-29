@@ -92,11 +92,6 @@ Other work and pay:
 op <- options(ons.cache_dir = tempdir())
 try(ons_wages("real", from = "2026-01-01"))
 #> Downloading A2F8 (EMP) from the ONS.
-#> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■                      
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■             
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #>          date value
 #> 1  2026-01-01 108.7
 #> 2  2026-02-01 108.7

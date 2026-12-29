@@ -141,14 +141,14 @@ try({
 #> Downloading N3Y7 (QNA) from the ONS.
 #> Downloading N3Y7 (UKEA) from the ONS.
 #> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■                       
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■              
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■     
+#> Waiting 10s for retry backoff ■■■■■■■■                        
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■               
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■      
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #> Downloading N3Y7 (PN2) from the ONS.
-#> Waiting 10s for retry backoff ■■■■■■                          
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
+#> Waiting 10s for retry backoff ■■■■                            
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■                   
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■          
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #> N3Y7: quarterly figures from dataset QNA, released 2026-12-22. Also in UKEA and
 #> PN2.

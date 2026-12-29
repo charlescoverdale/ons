@@ -83,15 +83,9 @@
 <span></span>
 <span><span class="co"># With ons</span></span>
 <span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<ul>
-<li>
-<a href="https://CRAN.R-project.org/package=onsr" class="external-link">onsr</a> by Kostas Vasilopoulos reads tables from the ONS’s newer service for developers, with figures by region, age or product. On 29 December 2026 its version 1.0.2 listed 60 of the 339 tables there, eight of them from the 2021 Census. <code>ons</code> is for single time series by code. Both have functions called <code><a href="reference/ons_get.html">ons_get()</a></code> and <code><a href="reference/ons_search.html">ons_search()</a></code>, so if you load both, write <code><a href="reference/ons_get.html">ons::ons_get()</a></code>
-</li>
-<li>
-<a href="https://CRAN.R-project.org/package=nomisdata" class="external-link">nomisdata</a> by Cheryl Isabella Lim reads Nomis, the ONS’s service for jobs, benefits and the census by local area</li>
-<li>
-<a href="https://CRAN.R-project.org/package=pdfetch" class="external-link">pdfetch</a> by Abiel Reinhart covers eleven sources in several countries. Its function for the ONS, <code>pdfetch_ONS()</code>, returned an error for the example in its own help on 29 December 2026 (version 0.3.3)</li>
-</ul>
+<p>Other packages read other parts of the ONS’s data. <a href="https://CRAN.R-project.org/package=onsr" class="external-link">onsr</a> by Kostas Vasilopoulos reads detailed tables, with figures by region, age or product. <a href="https://CRAN.R-project.org/package=nomisdata" class="external-link">nomisdata</a> by Cheryl Isabella Lim reads Nomis, the ONS’s service for jobs, benefits and the census by local area.</p>
+<p>We built <code>ons</code> for the figures that people need most often: inflation, GDP, jobs, pay and trade. Each of these takes one line, and you don’t have to look up a code. You get the most recent version of the series as a tidy data frame, and the package tells you which dataset it came from.</p>
+<p><code>ons</code> and <code>onsr</code> both have functions called <code><a href="reference/ons_get.html">ons_get()</a></code> and <code><a href="reference/ons_search.html">ons_search()</a></code>. If you load both packages, write <code><a href="reference/ons_get.html">ons::ons_get()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -390,6 +384,7 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
+<li><a href="https://cloud.r-project.org/package=ons" class="external-link">View on CRAN</a></li>
 <li><a href="https://github.com/charlescoverdale/ons/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/charlescoverdale/ons/issues" class="external-link">Report a bug</a></li>
 </ul>
