@@ -1,6 +1,6 @@
 # ons: full API reference
 
-> Provides functions to download and tidy statistical data published by the 'Office for National Statistics'.
+> Downloads time series published by the 'Office for National Statistics' as data frames.
 
 - Version: 0.1.5.9000
 - Install: `install.packages("ons")`
@@ -15,9 +15,9 @@ function with its signature, arguments, return value, and example.
 
 ## `clear_cache()`
 
-**Clear the local download cache**
+**Delete the saved copies of ONS files**
 
-Removes cached data files stored by this package. By default all cached files are deleted. Use `max_age_days` to remove only files older than a given number of days.
+Every download is saved in `tools::R_user_dir("ons", "cache")`, or in the folder set with `options(ons.cache_dir = )`, and used again for a day. For another time, set `options(ons.cache_ttl = )` to a number of hours. In a folder of your own, only files that ons saved are deleted.
 
 **Usage**
 
@@ -27,17 +27,17 @@ clear_cache(max_age_days = NULL)
 
 **Arguments**
 
-- `max_age_days`: Numeric. If supplied, only files older than this many days are removed. If `NULL` (the default), all cached files are removed.
+- `max_age_days`: Delete only copies older than this many days. The default, `NULL`, deletes them all.
 
 **Returns**
 
-Invisibly returns `NULL`. Called for its side effect of deleting cached files.
+`NULL`, invisibly. A message says how many files were deleted.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = file.path(tempdir(), "ons"))
-clear_cache()
+clear_cache(max_age_days = 7)
 options(op)
 ```
 
@@ -45,9 +45,9 @@ options(op)
 
 ## `ons_cpi()`
 
-**Download consumer price inflation**
+**Consumer price inflation: CPI, CPIH and RPI**
 
-Downloads CPI, CPIH, or RPI data from the ONS. Returns either the annual rate of change or the index level. Monthly CPI and CPIH start in 1988 (the rates in 1989), the RPI index in January 1987 and the RPI rate in June 1948.
+The annual rate of inflation, or the price index behind it, for every month. The CPI is the measure the Bank of England's target is set in. CPIH adds the costs of living in your own home and Council Tax. The RPI is older, and the ONS never revises it.
 
 **Usage**
 
@@ -63,26 +63,25 @@ ons_cpi(
 
 **Arguments**
 
-- `measure`: Character. One of `"cpi"` (default), `"cpih"`, or `"rpi"`.
-- `type`: Character. One of `"rate"` (default, annual percentage change) or `"index"` (index level: 2015 = 100 for CPI and CPIH, January 1987 = 100 for RPI).
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `measure`: `"cpi"`, `"cpih"` or `"rpi"`.
+- `type`: `"rate"` for the change in prices over twelve months, in per cent, or `"index"` for the level of prices: 2015 = 100 for the CPI and CPIH, January 1987 = 100 for the RPI.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the month.
-- `value`: Numeric. Inflation rate (percent) or index level.
+- `date`: Date. The first day of the month.
+- `value`: Number. Per cent, or the index.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` is a data frame with the ONS's code, title, dataset, unit, release date, next release and frequency.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_cpi(from = "2020-01-01"))
+try(ons_cpi(from = "2026-01-01"))
 options(op)
 ```
 
@@ -90,9 +89,9 @@ options(op)
 
 ## `ons_employment()`
 
-**Download employment rate**
+**Employment rate**
 
-Downloads the UK employment rate (aged 16 to 64, seasonally adjusted) from the ONS Labour Market Statistics. Available from February 1971.
+The share of people aged 16 to 64 who are in work, from February 1971.
 
 **Usage**
 
@@ -107,25 +106,24 @@ ons_employment(
 
 **Arguments**
 
-- `group`: Character. One of `"total"` (default), `"male"`, or `"female"`.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `group`: `"total"`, `"male"` or `"female"`.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the middle month of the three.
-- `value`: Numeric. Employment rate (percent).
+- `date`: Date. The first day of the middle month of the three.
+- `value`: Number. Per cent.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_employment(from = "2020-01-01"))
+try(ons_employment("female", from = "2026-01-01"))
 options(op)
 ```
 
@@ -133,9 +131,9 @@ options(op)
 
 ## `ons_gdp()`
 
-**Download GDP data**
+**Gross domestic product, by quarter**
 
-Downloads quarterly Gross Domestic Product data from the ONS. Levels start in the first quarter of 1955, growth in the second, and growth on a year earlier in the first quarter of 1956. Annual levels go back to 1948: use `ons_get("ABMI", frequency = "annual")`, or `"YBHA"` for current prices.
+Growth and the level of UK GDP. The ONS publishes a first estimate, and then the quarterly national accounts, which revise it. This reads both datasets and returns the one released last.
 
 **Usage**
 
@@ -150,25 +148,24 @@ ons_gdp(
 
 **Arguments**
 
-- `measure`: Character. One of `"growth"` (default, quarter-on-quarter percentage change), `"yoy"` (percentage change on the same quarter a year earlier), `"level"` (chained volume measure in GBP millions, seasonally adjusted), or `"nominal"` (current price GBP millions, seasonally adjusted). Each series is read from whichever of the first-estimate (PN2) and quarterly national accounts (QNA) datasets the ONS released most recently.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `measure`: `"growth"` on the quarter before, `"yoy"` for growth on the same quarter a year before, `"level"` for GDP after inflation (the ONS calls it a chained volume measure), or `"nominal"` for GDP in the prices of the time.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each quarter and the columns
 
-- `date`: Date. First day of the quarter.
-- `value`: Numeric. GDP value (percent for growth measures, GBP millions for level measures).
+- `date`: Date. The first day of the quarter.
+- `value`: Number. Per cent for growth, GBP million for levels.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_gdp(from = "2020-01-01"))
+try(ons_gdp(from = "2025-01-01"))
 options(op)
 ```
 
@@ -176,9 +173,9 @@ options(op)
 
 ## `ons_get()`
 
-**Download any ONS time series by CDID code**
+**Any ONS time series, by its code**
 
-Fetches time series from the ONS website by their CDID, the short code the ONS gives every series. Codes can be found with `ons_search()` or in the time series explorer at https://www.ons.gov.uk/timeseriestool.
+Every ONS time series has a short code, which the ONS calls a CDID. Give one or more, and get the figures. `ons_search()` finds codes, and so does the ONS website.
 
 **Usage**
 
@@ -195,31 +192,31 @@ ons_get(
 
 **Arguments**
 
-- `cdid`: Character vector. One or more ONS CDID codes (e.g. `"IHYQ"` for quarterly GDP growth), in capitals or not. Maximum 50 codes per call.
-- `from`: Date or character (YYYY-MM-DD). Drops periods that start before this date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). Drops periods that start after this date. Defaults to `NULL` (up to the latest observation).
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `frequency`: `"monthly"`, `"quarterly"` or `"annual"`. The default, `NULL`, is described in Details. Some annual series go back further than the quarterly ones: GDP is annual from 1948, quarterly from 1955.
-- `dataset`: Optional ONS dataset to read, such as `"QNA"`. See `dataset_id` in `ons_search()`.
+- `cdid`: One or more codes, up to 50, such as `"IHYQ"` for growth in GDP. Small letters work too.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `frequency`: `"monthly"`, `"quarterly"` or `"annual"`. Annual figures can go back further: GDP is annual from 1948 and quarterly from 1955.
+- `dataset`: One ONS dataset, such as `"QNA"`: see `dataset_id` in `ons_search()`.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each code and period, and the columns
 
-- `date`: Date. First day of the period. For series that are three-month averages, it is in the month the ONS files them under: the middle month for Labour Force Survey rates, the last for growth in average earnings.
-- `cdid`: Character. The CDID code.
-- `value`: Numeric. Observation value.
+- `date`: Date. The first day of the period. Rates from the Labour Force Survey are averages of three months and carry the middle one. Growth in average earnings carries the last of its three.
+- `cdid`: Text. The code.
+- `value`: Number.
 
-`attr(x, "series")` is a data frame with the title, dataset, unit, frequency and release date of each series.
+`attr(x, "series")` is a data frame with the ONS's title, dataset, unit, release date, next release and the frequency, one row for each code.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
 try({
-  ons_get("IHYQ", from = "2020-01-01")
+  # Growth in GDP a head, and inflation
+  ons_get(c("N3Y7", "D7G7"), from = "2026-01-01")
 
-  # Annual GDP before the quarterly figures start
+  # GDP before the quarterly figures start
   gdp <- ons_get("ABMI", frequency = "annual", to = "1954-12-31")
   gdp
   attr(gdp, "series")
@@ -229,84 +226,11 @@ options(op)
 
 ---
 
-## `ons_house_prices()`
-
-**Download UK house prices**
-
-Downloads UK average house prices from the HM Land Registry UK House Price Index. Available from 1968. Data is jointly produced by the ONS and HM Land Registry.
-
-**Usage**
-
-```r
-ons_house_prices(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `average_price_gbp`: Numeric. Average house price (GBP).
-- `annual_change_pct`: Numeric. Annual percentage change.
-
-**Example**
-
-```r
-op <- options(ons.cache_dir = tempdir())
-try(ons_house_prices(from = "2020-01-01"))
-options(op)
-```
-
----
-
-## `ons_inactivity()`
-
-**Download economic inactivity**
-
-Downloads the number of economically inactive people (aged 16 to 64, seasonally adjusted) from the ONS Labour Market Statistics. Available from February 1971.
-
-**Usage**
-
-```r
-ons_inactivity(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. First day of the middle month of the three.
-- `value`: Numeric. Economically inactive people (thousands).
-
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
-
-**Example**
-
-```r
-op <- options(ons.cache_dir = tempdir())
-try(ons_inactivity(from = "2020-01-01"))
-options(op)
-```
-
----
-
 ## `ons_monthly_gdp()`
 
-**Download monthly GDP estimate**
+**Monthly estimate of GDP**
 
-Downloads the monthly estimate of GDP from the ONS: an index of gross value added in volume terms, seasonally adjusted. Available from January 1997.
+An index of the output of the whole economy after inflation, from January 1997. It comes out sooner than the quarterly figures and moves around more.
 
 **Usage**
 
@@ -316,141 +240,23 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the month.
-- `value`: Numeric. Monthly GDP index (2024 = 100 at the end of 2026; the ONS moves the base year from time to time).
+- `date`: Date. The first day of the month.
+- `value`: Number. An index, with 2024 = 100 in December 2026. The ONS changes the base year from time to time.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_monthly_gdp(from = "2020-01-01"))
-options(op)
-```
-
----
-
-## `ons_population()`
-
-**Download population estimates**
-
-Downloads mid-year population estimates for the United Kingdom from the ONS. Returns annual estimates from 1971.
-
-**Usage**
-
-```r
-ons_population(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. 1 January of the year. The estimate is for 30 June.
-- `value`: Numeric. Population estimate (number of people).
-
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
-
-**Example**
-
-```r
-op <- options(ons.cache_dir = tempdir())
-try(ons_population(from = "2000-01-01"))
-options(op)
-```
-
----
-
-## `ons_productivity()`
-
-**Download labour productivity**
-
-Downloads quarterly labour productivity data from the ONS. Available as output per hour worked or output per worker, for the whole economy, from the first quarter of 1997.
-
-**Usage**
-
-```r
-ons_productivity(
-  measure = c("per_hour", "per_worker"),
-  from = NULL,
-  to = NULL,
-  cache = TRUE
-)
-```
-
-**Arguments**
-
-- `measure`: Character. One of `"per_hour"` (default, output per hour worked) or `"per_worker"` (output per worker). Both are seasonally adjusted indices.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. First day of the quarter.
-- `value`: Numeric. Productivity index (2024 = 100 at the end of 2026; `attr(x, "series")$title` gives the base year).
-
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
-
-**Example**
-
-```r
-op <- options(ons.cache_dir = tempdir())
-try(ons_productivity(from = "2020-01-01"))
-options(op)
-```
-
----
-
-## `ons_public_finances()`
-
-**Download public sector finances**
-
-Downloads public sector net borrowing (excluding public sector banks) from the ONS. Available from April 1997. The figures are not seasonally adjusted, and a negative one is a surplus.
-
-**Usage**
-
-```r
-ons_public_finances(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `value`: Numeric. Public sector net borrowing (GBP millions).
-
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
-
-**Example**
-
-```r
-op <- options(ons.cache_dir = tempdir())
-try(ons_public_finances(from = "2020-01-01"))
+try(ons_monthly_gdp(from = "2026-01-01"))
 options(op)
 ```
 
@@ -458,9 +264,9 @@ options(op)
 
 ## `ons_retail_sales()`
 
-**Download retail sales index**
+**Retail sales**
 
-Downloads the Retail Sales Index for Great Britain from the ONS. Returns volume (quantity) or value (amount spent) indices. Both cover all retailers, including fuel, from January 1996.
+What shops in Great Britain sell, fuel included, as an index from January 1996.
 
 **Usage**
 
@@ -475,25 +281,24 @@ ons_retail_sales(
 
 **Arguments**
 
-- `type`: Character. One of `"volume"` (default, quantity bought, seasonally adjusted) or `"value"` (amount spent, not seasonally adjusted).
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `type`: `"volume"` for the quantity bought, or `"value"` for the money spent.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the month.
-- `value`: Numeric. Retail sales index (2024 = 100 at the end of 2026; the ONS moves the base year from time to time).
+- `date`: Date. The first day of the month.
+- `value`: Number. An index, with 2024 = 100 in December 2026. The ONS changes the base year from time to time.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_retail_sales(from = "2020-01-01"))
+try(ons_retail_sales(from = "2026-01-01"))
 options(op)
 ```
 
@@ -503,7 +308,7 @@ options(op)
 
 **Search for ONS time series**
 
-Searches the ONS catalogue for time series matching a keyword or phrase. Returns CDID codes, titles, and dataset information that can be used with `ons_get()`. A series that is in several datasets has a row for each.
+Finds time series by the words in their titles, and gives the codes to use in `ons_get()`. A series that is in several datasets has a row for each.
 
 **Usage**
 
@@ -513,23 +318,23 @@ ons_search(query, limit = 10L)
 
 **Arguments**
 
-- `query`: Character. Search term (e.g. `"GDP growth"`, `"unemployment"`).
-- `limit`: Integer. Maximum number of results to return (default 10, maximum 50).
+- `query`: What to look for, such as `"GDP growth"`, or a code.
+- `limit`: The most rows to return, from 1 to 1000. A message says how many there are in all.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each series and dataset, and the columns
 
-- `cdid`: Character. The CDID code.
-- `dataset_id`: Character. The ONS dataset that holds it. Pass it to `ons_get()` as `dataset` to read that copy.
-- `title`: Character. Description of the series.
-- `release_date`: Character. Date of the most recent release, as YYYY-MM-DD.
+- `cdid`: Text. The code, to give to `ons_get()`.
+- `dataset_id`: Text. The dataset it is in, which `ons_get()` takes as `dataset`.
+- `title`: Text. What the ONS calls the series.
+- `release_date`: Text. The day the dataset last came out, as `"2026-12-31"`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_search("GDP growth"))
+try(ons_search("GDP per head", limit = 5))
 options(op)
 ```
 
@@ -537,9 +342,9 @@ options(op)
 
 ## `ons_trade()`
 
-**Download UK trade data**
+**Trade with the rest of the world**
 
-Downloads monthly UK trade in goods and services from the ONS. Available from January 1997. Quarterly figures go back to 1955 and annual ones to 1948: use `ons_get()` with the codes `"IKBJ"` (balance), `"IKBH"` (exports) or `"IKBI"` (imports) and `frequency`.
+Exports and imports of goods and services together, for every month from January 1997, in the prices of the time.
 
 **Usage**
 
@@ -554,25 +359,24 @@ ons_trade(
 
 **Arguments**
 
-- `measure`: Character. One of `"balance"` (default, trade balance), `"exports"` (total exports), or `"imports"` (total imports). All in GBP millions, current prices, seasonally adjusted.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `measure`: `"balance"` for exports less imports, which is negative when the UK buys more than it sells, or `"exports"` or `"imports"`.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the month.
-- `value`: Numeric. Trade value (GBP millions).
+- `date`: Date. The first day of the month.
+- `value`: Number. GBP million.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_trade(from = "2020-01-01"))
+try(ons_trade(from = "2026-01-01"))
 options(op)
 ```
 
@@ -580,9 +384,9 @@ options(op)
 
 ## `ons_unemployment()`
 
-**Download unemployment rate**
+**Unemployment rate**
 
-Downloads the UK unemployment rate (aged 16 and over, seasonally adjusted) from the ONS Labour Market Statistics. Available from February 1971.
+The share of people aged 16 and over in the labour force who are out of work and looking for it, from February 1971.
 
 **Usage**
 
@@ -592,24 +396,23 @@ ons_unemployment(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the middle month of the three.
-- `value`: Numeric. Unemployment rate (percent).
+- `date`: Date. The first day of the middle month of the three.
+- `value`: Number. Per cent.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_unemployment(from = "2020-01-01"))
+try(ons_unemployment(from = "2026-01-01"))
 options(op)
 ```
 
@@ -617,9 +420,9 @@ options(op)
 
 ## `ons_wages()`
 
-**Download average weekly earnings**
+**Average weekly earnings**
 
-Downloads average weekly earnings (AWE) for the whole economy in Great Britain from the ONS. All measures are seasonally adjusted. Available from January 2000 (growth from March 2001).
+Average pay before tax for employees in Great Britain, from January 2000 (growth from March 2001).
 
 **Usage**
 
@@ -634,25 +437,24 @@ ons_wages(
 
 **Arguments**
 
-- `measure`: Character. One of `"level"` (default, total pay in GBP per week), `"growth"` (total pay, average of three months on the same three a year earlier, percent), or `"real"` (index of regular pay after inflation, 2015 = 100).
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all available data).
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `measure`: `"level"` for total pay in GBP a week, `"growth"` for total pay over three months compared with the same three a year before, in per cent, or `"real"` for an index of regular pay after inflation, with 2015 = 100.
+- `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
-- `date`: Date. First day of the month. For growth, the last month of the three.
-- `value`: Numeric. Earnings level (GBP), growth rate (percent), or real index.
+- `date`: Date. The first day of the month. For growth, that is the last month of the three.
+- `value`: Number. GBP a week, per cent, or the index.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset, unit, frequency and release date.
+`attr(x, "series")` describes the series, as in `ons_cpi()`.
 
 **Example**
 
 ```r
 op <- options(ons.cache_dir = tempdir())
-try(ons_wages(from = "2020-01-01"))
+try(ons_wages("real", from = "2026-01-01"))
 options(op)
 ```
 

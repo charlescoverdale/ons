@@ -507,7 +507,7 @@ slow by earlier standards.
 
 People aged 16 to 64 who neither have a job nor are looking for one are
 economically inactive, and the Labour Force Survey asks them why.
-`ons_inactivity()` returns the total; the reasons each have a code.
+The total and each reason have a code.
 
 ```{r inact-data}
 reasons <- c(LF69 = "Long-term sick", LF63 = "Students",
@@ -532,7 +532,7 @@ top <- names(wide)[-1][apply(wide[, -1], 1, which.max)]
 runs <- rle(top)
 stopifnot(runs$values[length(runs$values)] == "value.Long-term sick")
 top_since <- wide$date[nrow(wide) - runs$lengths[length(runs$lengths)] + 1]
-total <- ons_inactivity(from = "2026-01-01")
+total <- ons_get("LF2M", from = "2026-01-01")
 lts_share <- 100 * lts_last$value / total$value[total$date == lts_last$date]
 lfs_period <- function(d) {
   before <- seq(d, by = "-1 month", length.out = 2)[2]
@@ -583,7 +583,6 @@ rose to `r pct(lts_peak$value / 1000, 2)` million in
 `r lfs_period(lts_peak$date)` and stood at
 `r pct(lts_last$value / 1000, 2)` million in `r lfs_period(lts_last$date)`:
 `r round(lts_share)`% of all inactive people of working age, and the most
-common reason in every three-month period since `r lfs_period(top_since)`. The Labour Force
-Survey has struggled with falling response rates since 2023 and was
-reweighted in 2024, so treat its recent levels as approximate; the size of
-the rise since 2019 is not in doubt.
+common reason in every three-month period since `r lfs_period(top_since)`. The ONS warns
+that its Labour Force Survey figures are still volatile, above all for mid-2023
+and 2024, and advises looking at long-term movements.

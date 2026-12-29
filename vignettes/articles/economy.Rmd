@@ -18,7 +18,7 @@ reaches the rest with `ons_get()`, which takes any code that
 This article tells five stories with them. Each starts from the ons calls
 that fetch its data. The chart styling is left out to keep the page
 readable; the [full source](https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig)
-has every line. The data were downloaded from the ONS on 26 December 2026.
+has every line. The data were downloaded from the ONS on 29 December 2026.
 ONS series are revised with each release, so later downloads may differ
 slightly.
 
@@ -206,7 +206,7 @@ slow by earlier standards.
 
 People aged 16 to 64 who neither have a job nor are looking for one are
 economically inactive, and the Labour Force Survey asks them why.
-`ons_inactivity()` returns the total; the reasons each have a code.
+The total and each reason have a code.
 
 
 ``` r
@@ -236,7 +236,6 @@ rose to 2.85 million in
 September to November 2023 and stood at
 2.70 million in August to October 2026:
 30% of all inactive people of working age, and the most
-common reason in every three-month period since July to September 2021. The Labour Force
-Survey has struggled with falling response rates since 2023 and was
-reweighted in 2024, so treat its recent levels as approximate; the size of
-the rise since 2019 is not in doubt.
+common reason in every three-month period since July to September 2021. The ONS warns
+that its Labour Force Survey figures are still volatile, above all for mid-2023
+and 2024, and advises looking at long-term movements.

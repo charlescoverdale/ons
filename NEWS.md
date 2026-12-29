@@ -1,73 +1,90 @@
 # ons (development version)
 
-Every function was compared with the file it reads on the ONS website, over
-the whole length of each series. The numbers themselves were right. These
-faults were in which file was read, how dates were handled and what the help
-said.
+## Cut to eleven functions
 
-## Changes to results
+The package had 16 functions. The five that went each returned one or two series, which
+`ons_get()` returns too, with the same dates and figures. What stays is easier to keep
+right when the ONS moves a series, because every code is now in one table.
 
-* `ons_get()` could return a series at the wrong frequency. Many codes are in
-  several ONS datasets, and it used whichever was released last. After the
-  quarterly national accounts came out, `ons_get("IKBJ")`, the monthly trade
-  balance, returned quarterly figures. It now returns the highest frequency
-  that is still published, from the latest release that has it, and a message
-  names the dataset when there is a choice.
-* `ons_retail_sales("value")` left out fuel, while `"volume"` included it. Both
-  now cover all retailers including fuel. The value of sales fell 2.6% in 2020
-  on this basis, where the old series showed a rise of 0.5%. For the old
-  series use `ons_get("J43S")`.
-* `ons_house_prices()` missed the newest file on the last day of some months.
-* `ons_gdp()` returned superseded figures, without a warning, if the
-  download of the latest dataset failed. A failed download is now an error.
+| Removed | Use instead |
+|---|---|
+| `ons_inactivity()` | `ons_get("LF2M")` |
+| `ons_population()` | `ons_get("UKPOP")` |
+| `ons_productivity()` | `ons_get("LZVB")` for output an hour, `ons_get("A4YM")` for output a worker |
+| `ons_public_finances()` | `ons_get("DZLS")` |
+| `ons_house_prices()` | `ukh_hpi("united-kingdom")` in the ukhousing package: the ONS has no code for it |
 
-## New features
+## If you used a removed function
 
-* `ons_get()` has two new arguments. `frequency` picks monthly, quarterly or
-  annual figures: annual GDP goes back to 1948 and quarterly GDP to 1955.
-  `dataset` picks the ONS dataset.
-* Results carry the ONS title, dataset, unit, frequency and release date in
-  `attr(x, "series")`.
+These faults are in version 0.1.5:
 
-## Bug fixes
+* `ons_house_prices()` missed the newest file when it was run on the last day of some
+  months.
+* The help for `ons_population()` said thousands. The figures are people.
+* The help for `ons_inactivity()` said that a figure is dated by the first of its three
+  months. It is dated by the middle one.
+* The help gave the wrong first year for `ons_public_finances()`. The figures start in
+  April 1997, not 1993.
+* Dates written day first were misread, as described below.
 
-* Dates such as `"01/02/2024"` were read as the year 1, so a `from` was ignored
-  and a `to` returned nothing. Dates must now be written YYYY-MM-DD, and
-  anything else is an error, as is a `from` later than `to`. Dates outside a
-  series give a warning that says when it runs.
-* With no connection, most functions said that the ONS had discontinued the
-  series. They now say what went wrong: no connection, too many requests, an
-  error at the ONS, or a series that is no longer there.
-* Requests are spaced out and repeated when the ONS says there were too many. If
-  it asks for a wait of over 20 seconds, that is an error and not a pause that
-  could last an hour. ons now needs httr2 1.2.2 or later.
-* An error page or an empty reply is no longer stored in the cache and read as
-  data. Files stored by earlier versions are downloaded again.
-* Series with a pound sign in their title no longer give warnings about text
-  that cannot be translated.
-* `ons_search()` gives release dates in London time. Those in summer were a day
-  early.
-* `clear_cache()` deletes only files that ons downloaded. If you had pointed
-  `options(ons.cache_dir = )` at a folder that held your own work, it
-  deleted every file in it. The default cache folder was never affected. The
-  package's tests no longer clear your own cache.
-* HTTP requests had no timeout, so a server that accepted the connection and
-  then stopped sending hung the R session. Requests now stop if the connection
-  takes over 20 seconds to open or the transfer stalls for 60 seconds. Set
-  `options(ons.timeout = <seconds>)` for a hard cap on each request.
+## Corrections: results change
 
-## Documentation
+Results from version 0.1.5 that use any of these should be run again.
 
-* Unemployment, employment and inactivity are averages of three months, dated by
-  the middle month. The help said the first. Growth in earnings is dated by the
-  last of its three months.
-* `ons_population()` is in people, not thousands. `ons_monthly_gdp()` is an index
-  with 2024 = 100, not 2019. `ons_wages()` gives total pay for the level and the
-  growth rate, and regular pay for the real index.
-* The first dates of GDP, trade, public finances, productivity, retail sales and
-  the CPI are corrected.
-* The article "The UK economy in five charts" gave the wrong months for its
-  survey figures on long-term sickness.
+* `ons_get()` could return a series at the wrong frequency. Many codes are in several ONS
+  datasets, and it used the one released last. After the quarterly national accounts came
+  out, `ons_get("IKBJ")`, the monthly trade balance, returned quarterly figures. It now
+  returns the highest frequency that is still published, from the latest release that has
+  it. A message names the dataset when there is a choice.
+* `ons_retail_sales("value")` left out fuel, while `"volume"` included it. Both now cover
+  all retailers, fuel included. The value of sales fell 2.6% in 2020 on this basis, where
+  the old series showed a rise of 0.5%. For the old series use `ons_get("J43S")`.
+* `ons_gdp()` returned figures that had been revised, without a warning, if the download
+  of the latest dataset failed. That is now an error.
+* Dates such as `"01/02/2024"` were read as the year 1, so a `from` was ignored and a `to`
+  returned nothing. Dates must now be written like `"2024-01-31"`. Anything else is an
+  error, and so is a `from` after `to`.
+* `ons_search()` returned at most 50 rows, whatever `limit` said. It now returns up to
+  1000, and says how many there are in all. Release dates in summer were a day early.
+
+## New
+
+* `ons_get()` has two new arguments. `frequency` picks monthly, quarterly or annual
+  figures: annual GDP goes back to 1948 and quarterly GDP to 1955. `dataset` picks the ONS
+  dataset.
+* `attr(x, "series")` gives the ONS's title, dataset, unit, frequency and release dates.
+* The help page of each function lists the codes it uses.
+
+## Fixes
+
+* With no connection, most functions said that the ONS had discontinued the series. They
+  now say what went wrong: no connection, too many requests, an error at the ONS, a web
+  page in place of data, or a series that is no longer there.
+* When the ONS cannot be reached, the saved copy is used, with a warning that gives its
+  date. It used to be an error.
+* Requests are spaced out and tried again when the ONS is busy. A request that hangs is
+  given up after a minute. If the ONS asks for a wait of over 20 seconds, you get a message
+  and not a pause that could last an hour.
+* An error page or an empty reply could be saved and read as data. Every download is now
+  checked first. Files saved by earlier versions are downloaded again.
+* `ons_get()` and `ons_search()` needed the jsonlite package, and every error message
+  needed rlang, but neither was installed with ons. Both now are.
+* The functions for one subject warn when the ONS has not updated a series for over a year,
+  and `ons_get()` points out a series that starts with zeros for periods without figures,
+  such as GDP a head before 1955.
+* Dates outside a series give a warning that says when it runs.
+* A wrong choice, such as `ons_cpi("ppi")`, gives a message that names the argument.
+* `clear_cache()` deletes only files that ons saved. If you had pointed
+  `options(ons.cache_dir = )` at a folder with your own work, it deleted every file in it.
+  The default folder was never affected.
+* Series with a pound sign in the title no longer give warnings about text that cannot be
+  translated.
+* Unemployment and employment rates are averages of three months, dated by the middle one.
+  The help said the first. Growth in pay is dated by the last of its three months.
+* The help now has the right base year for `ons_monthly_gdp()` (2024 = 100, not 2019), and
+  the right first dates for GDP, trade, retail sales and the CPI. It also says that
+  `ons_wages()` gives total pay for the level and its growth, and regular pay for the real
+  index.
 
 # ons 0.1.5
 

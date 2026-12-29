@@ -1,6 +1,6 @@
 # ons
 
-> Provides functions to download and tidy statistical data published by the 'Office for National Statistics'. Install with `install.packages("ons")`.
+> Downloads time series published by the 'Office for National Statistics' (https://www.ons.gov.uk) as data frames. Has a function for each of the best known: consumer price inflation (CPI, CPIH and RPI), quarterly and monthly GDP, unemployment, employment, average earnings, retail sales and trade. Fetches any other series by its code, chooses between the datasets that hold it, and searches for codes by keyword. Downloads are saved and used again. Install with `install.packages("ons")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ons/main/llms-full.txt
 
@@ -8,26 +8,20 @@ Version: 0.1.5.9000. License: MIT.
 
 ## Functions
 
-- [`clear_cache()`](https://charlescoverdale.github.io/ons/reference/clear_cache.html): Clear the local download cache
-- [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.html): Download consumer price inflation
-- [`ons_employment()`](https://charlescoverdale.github.io/ons/reference/ons_employment.html): Download employment rate
-- [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.html): Download GDP data
-- [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.html): Download any ONS time series by CDID code, at a chosen frequency or from a chosen dataset
-- [`ons_house_prices()`](https://charlescoverdale.github.io/ons/reference/ons_house_prices.html): Download UK house prices
-- [`ons_inactivity()`](https://charlescoverdale.github.io/ons/reference/ons_inactivity.html): Download economic inactivity
-- [`ons_monthly_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_monthly_gdp.html): Download monthly GDP estimate
-- [`ons_population()`](https://charlescoverdale.github.io/ons/reference/ons_population.html): Download population estimates
-- [`ons_productivity()`](https://charlescoverdale.github.io/ons/reference/ons_productivity.html): Download labour productivity
-- [`ons_public_finances()`](https://charlescoverdale.github.io/ons/reference/ons_public_finances.html): Download public sector finances
-- [`ons_retail_sales()`](https://charlescoverdale.github.io/ons/reference/ons_retail_sales.html): Download retail sales index
+- [`clear_cache()`](https://charlescoverdale.github.io/ons/reference/clear_cache.html): Delete the saved copies of ONS files
+- [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.html): Consumer price inflation: CPI, CPIH and RPI
+- [`ons_employment()`](https://charlescoverdale.github.io/ons/reference/ons_employment.html): Employment rate
+- [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.html): Gross domestic product, by quarter
+- [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.html): Any ONS time series, by its code
+- [`ons_monthly_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_monthly_gdp.html): Monthly estimate of GDP
+- [`ons_retail_sales()`](https://charlescoverdale.github.io/ons/reference/ons_retail_sales.html): Retail sales
 - [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.html): Search for ONS time series
-- [`ons_trade()`](https://charlescoverdale.github.io/ons/reference/ons_trade.html): Download UK trade data
-- [`ons_unemployment()`](https://charlescoverdale.github.io/ons/reference/ons_unemployment.html): Download unemployment rate
-- [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.html): Download average weekly earnings
+- [`ons_trade()`](https://charlescoverdale.github.io/ons/reference/ons_trade.html): Trade with the rest of the world
+- [`ons_unemployment()`](https://charlescoverdale.github.io/ons/reference/ons_unemployment.html): Unemployment rate
+- [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.html): Average weekly earnings
 
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/ons/reference/)
 - [GitHub](https://github.com/charlescoverdale/ons)
 - [CRAN](https://CRAN.R-project.org/package=ons)
-
