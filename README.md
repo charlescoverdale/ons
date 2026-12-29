@@ -8,20 +8,19 @@
 [![CRAN status](https://www.r-pkg.org/badges/version/ons)](https://CRAN.R-project.org/package=ons) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ons)](https://cran.r-project.org/package=ons) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ons)](https://CRAN.R-project.org/package=ons) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Download UK inflation, GDP, jobs, pay, trade and any other time series from the Office for National Statistics (ONS) into R.
+Download UK economic statistics from the Office for National Statistics (ONS) into R: inflation, GDP, jobs, pay, trade, and any other time series by its code.
 
-## The UK's numbers are free. Finding the right one is the hard part.
+## About the data
 
-Is inflation falling? Is pay keeping up? Is the economy growing? In the UK the answers come from the ONS, the national statistical institute. Its figures are used for the Bank of England's inflation target, and to raise state pensions and benefits.
+The ONS is the UK's national statistical institute. Its figures are used for the Bank of England's inflation target, and to raise state pensions and benefits. Anybody can download them for free.
 
-Anybody can download them. But the website was made for looking up one number, and its search has 58,816 entries for time series:
+`ons` has a function for each of the best known series, such as `ons_cpi()` and `ons_gdp()`. For any other series, pass its code to `ons_get()`. The package handles these steps:
 
-- **Series go by code.** The inflation rate is `D7G7`. Growth in GDP is `IHYQ`
-- **One code can be in several places.** The trade balance, `IKBJ`, is in six datasets. Only one has monthly figures that are up to date, four have quarterly ones, and one stopped in 2021. They come out on different days, with different revisions
-- **One file mixes everything.** Years, quarters and months follow each other in the same column, under a few lines of description
-- **Dates mean different things.** Unemployment for August to October is filed under September. Growth in pay for the same three months is filed under October
+- One series can be in several datasets, and some are out of date. It picks the most frequent and most recent figures, and tells you which dataset they came from
+- The files mix years, quarters and months in one column. It returns one of them at a time
+- Text dates become R dates
 
-`ons` has a function for each of the best known series. For the rest, give it the code: it finds the datasets, picks the most frequent and most recent figures, tells you which it used, and returns a data frame.
+Every function returns a data frame.
 
 ## How is this different from what already exists?
 
@@ -67,23 +66,15 @@ library(ons)
 
 cpi <- ons_cpi(from = "2015-01-01")
 
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(cpi$date, cpi$value, type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(-1, 12), yaxs = "i", xlab = "", ylab = "Per cent")
-abline(h = 2, lty = 2, col = "#c0504d")
-text(as.Date("2021-10-01"), 1.4, "Target: 2 per cent", adj = 0, col = "#c0504d")
-title("Consumer price inflation (CPI), change on a year before", adj = 0, font.main = 1)
+index <- ons_cpi(type = "index", from = "2019-12-01")
+tail(index$value, 1) / index$value[1]
+#> [1] 1.331797
 ```
 
 
 <img src="man/figures/README-prices-1.png" alt="Line chart of the UK's annual CPI inflation rate since 2015, with a dashed line at the 2 per cent target" width="100%" />
 
-``` r
-
-index <- ons_cpi(type = "index", from = "2019-12-01")
-tail(index$value, 1) / index$value[1]
-#> [1] 1.331797
-```
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ons/blob/main/README.Rmd).</sub>
 
 
 
@@ -117,13 +108,6 @@ gdp  <- ons_gdp("level", from = "2015-01-01")
 head <- ons_get("IHXW", from = "2015-01-01")
 
 rebase <- function(x) 100 * x$value / x$value[x$date == as.Date("2019-10-01")]
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(gdp$date, rebase(gdp), type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(75, 110), yaxs = "i", xlab = "", ylab = "Last quarter of 2019 = 100")
-lines(head$date, rebase(head), lwd = 2, col = "#c0504d")
-legend("bottomright", c("GDP", "GDP a head"), lwd = 2, col = c("#1f4e79", "#c0504d"), bty = "n")
-title("GDP after inflation", adj = 0, font.main = 1)
 ```
 
 

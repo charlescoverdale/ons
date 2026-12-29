@@ -3,22 +3,24 @@
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE, error = FALSE,
                       fig.path = "man/figures/README-", fig.width = 8, fig.height = 4.2, dpi = 150)
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 knitr::knit_hooks$set(plot = function(x, options) {
   sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x, options$fig.alt)
 })
 options(width = 100, httr2_progress = FALSE)
 library(ons)
 one <- function(x) formatC(x, format = "f", digits = 1)
-big <- function(x) formatC(x, format = "d", big.mark = ",")
 month <- function(d) format(d, "%B %Y")
 quarter <- function(d) paste0(c("first", "second", "third", "fourth")[(as.integer(format(d, "%m")) + 2) / 3],
                               " quarter of ", format(d, "%Y"))
 number <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 
-all <- ons:::search_ons("limit=1", cache = FALSE)$count
+# The trade balance is in several datasets
 trade <- ons:::ons_find("IKBJ", NULL, TRUE)$every
 invisible(ons_get("IKBJ"))
-stopifnot(all > 50000, length(trade) == 6, c("MRET", "QNA") %in% trade)
+stopifnot(length(trade) == 6, c("MRET", "QNA") %in% trade)
 ```
 
 # ons
@@ -27,20 +29,19 @@ stopifnot(all > 50000, length(trade) == 6, c("MRET", "QNA") %in% trade)
 [![CRAN status](https://www.r-pkg.org/badges/version/ons)](https://CRAN.R-project.org/package=ons) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ons)](https://cran.r-project.org/package=ons) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ons)](https://CRAN.R-project.org/package=ons) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Download UK inflation, GDP, jobs, pay, trade and any other time series from the Office for National Statistics (ONS) into R.
+Download UK economic statistics from the Office for National Statistics (ONS) into R: inflation, GDP, jobs, pay, trade, and any other time series by its code.
 
-## The UK's numbers are free. Finding the right one is the hard part.
+## About the data
 
-Is inflation falling? Is pay keeping up? Is the economy growing? In the UK the answers come from the ONS, the national statistical institute. Its figures are used for the Bank of England's inflation target, and to raise state pensions and benefits.
+The ONS is the UK's national statistical institute. Its figures are used for the Bank of England's inflation target, and to raise state pensions and benefits. Anybody can download them for free.
 
-Anybody can download them. But the website was made for looking up one number, and its search has `r big(all)` entries for time series:
+`ons` has a function for each of the best known series, such as `ons_cpi()` and `ons_gdp()`. For any other series, pass its code to `ons_get()`. The package handles these steps:
 
-- **Series go by code.** The inflation rate is `D7G7`. Growth in GDP is `IHYQ`
-- **One code can be in several places.** The trade balance, `IKBJ`, is in `r number[length(trade)]` datasets. Only one has monthly figures that are up to date, four have quarterly ones, and one stopped in 2021. They come out on different days, with different revisions
-- **One file mixes everything.** Years, quarters and months follow each other in the same column, under a few lines of description
-- **Dates mean different things.** Unemployment for August to October is filed under September. Growth in pay for the same three months is filed under October
+- One series can be in several datasets, and some are out of date. It picks the most frequent and most recent figures, and tells you which dataset they came from
+- The files mix years, quarters and months in one column. It returns one of them at a time
+- Text dates become R dates
 
-`ons` has a function for each of the best known series. For the rest, give it the code: it finds the datasets, picks the most frequent and most recent figures, tells you which it used, and returns a data frame.
+Every function returns a data frame.
 
 ## How is this different from what already exists?
 
@@ -79,21 +80,39 @@ Are people in the UK better off than before the pandemic? Each example adds a pi
 
 ### 1. How much have prices gone up?
 
-```{r prices, fig.alt = "Line chart of the UK's annual CPI inflation rate since 2015, with a dashed line at the 2 per cent target"}
+```{r}
 library(ons)
 
 cpi <- ons_cpi(from = "2015-01-01")
 
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(cpi$date, cpi$value, type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(-1, 12), yaxs = "i", xlab = "", ylab = "Per cent")
-abline(h = 2, lty = 2, col = "#c0504d")
-text(as.Date("2021-10-01"), 1.4, "Target: 2 per cent", adj = 0, col = "#c0504d")
-title("Consumer price inflation (CPI), change on a year before", adj = 0, font.main = 1)
-
 index <- ons_cpi(type = "index", from = "2019-12-01")
 tail(index$value, 1) / index$value[1]
 ```
+
+```{r prices, echo = FALSE, fig.cap = "", fig.alt = "Line chart of the UK's annual CPI inflation rate since 2015, with a dashed line at the 2 per cent target"}
+local({
+  stopifnot(max(cpi$value) == 11.1, tail(cpi$value, 1) > 2)
+  top <- cpi[which.max(cpi$value), ]
+  now <- cpi[nrow(cpi), ]
+  ggplot(cpi, aes(date, value)) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_hline(yintercept = 2, colour = red, linewidth = 0.5, linetype = "42") +
+    geom_line(colour = blue, linewidth = 1) +
+    geom_point(data = rbind(top, now), colour = blue, size = 2.4) +
+    tag(top$date, top$value + 0.7, paste0(top$value, "% in ", format(top$date, "%B %Y")), blue, hjust = 0.5) +
+    tag(now$date, now$value + 0.7, paste0(now$value, "%"), blue, hjust = 0.5) +
+    tag(as.Date("2024-01-01"), 1.35, "Target: 2%", red) +
+    scale_y_continuous(breaks = seq(0, 12, 2), limits = c(-0.5, 12.2), expand = c(0, 0)) +
+    scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+    coord_cartesian(clip = "off") +
+    words("UK inflation peaked at 11.1% and is still above target",
+          "Consumer prices index (CPI), per cent change on a year before",
+          "Office for National Statistics, series D7G7") +
+    theme_readme(right = 26)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ons/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 top   <- cpi[which.max(cpi$value), ]
@@ -132,18 +151,33 @@ Just about. The average weekly pay packet is `r round(paid)` per cent bigger, bu
 
 GDP has its own function. GDP a head does not, so use its code, `IHXW`:
 
-```{r gdp, fig.alt = "Line chart of UK GDP and GDP a head after inflation, with the end of 2019 set to 100"}
+```{r}
 gdp  <- ons_gdp("level", from = "2015-01-01")
 head <- ons_get("IHXW", from = "2015-01-01")
 
 rebase <- function(x) 100 * x$value / x$value[x$date == as.Date("2019-10-01")]
+```
 
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(gdp$date, rebase(gdp), type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(75, 110), yaxs = "i", xlab = "", ylab = "Last quarter of 2019 = 100")
-lines(head$date, rebase(head), lwd = 2, col = "#c0504d")
-legend("bottomright", c("GDP", "GDP a head"), lwd = 2, col = c("#1f4e79", "#c0504d"), bty = "n")
-title("GDP after inflation", adj = 0, font.main = 1)
+```{r gdp, echo = FALSE, fig.cap = "", fig.alt = "Line chart of UK GDP and GDP a head after inflation, with the end of 2019 set to 100"}
+local({
+  both <- rbind(data.frame(date = gdp$date, index = rebase(gdp), what = "GDP"),
+                data.frame(date = head$date, index = rebase(head), what = "GDP a head"))
+  end <- both[both$date == max(both$date), ]
+  stopifnot(end$index > 100, end$index[1] - 100 > 2 * (end$index[2] - 100))
+  ggplot(both, aes(date, index, colour = what)) +
+    geom_hline(yintercept = 100, colour = ink, linewidth = 0.4) +
+    geom_line(linewidth = 1) +
+    tag(end$date + 60, end$index, paste0(end$what, "\n", ifelse(end$index > 100, "+", ""), sprintf("%.1f%%", end$index - 100)),
+        c(blue, red)[match(end$what, c("GDP", "GDP a head"))]) +
+    scale_colour_manual(values = c("GDP" = blue, "GDP a head" = red)) +
+    scale_y_continuous(breaks = seq(75, 110, 5), limits = c(75, 110), expand = c(0, 0)) +
+    scale_x_date(date_breaks = "2 years", date_labels = "%Y", expand = expansion(c(0.02, 0.01))) +
+    coord_cartesian(clip = "off") +
+    words("UK GDP has grown since 2019, but much less for each person",
+          "GDP after inflation, last quarter of 2019 = 100",
+          "Office for National Statistics, series ABMI and IHXW") +
+    theme_readme(right = 92)
+})
 ```
 
 ```{r, include = FALSE}
