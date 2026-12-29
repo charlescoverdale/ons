@@ -38,9 +38,11 @@ raw$value <- as.numeric(raw$V2)
 cpi <- ons_cpi()
 ```
 
-- [onsr](https://CRAN.R-project.org/package=onsr) by Kostas Vasilopoulos reads tables from the ONS's newer service for developers, with figures by region, age or product. On 29 December 2026 its version 1.0.2 listed 60 of the 339 tables there, eight of them from the 2021 Census. `ons` is for single time series by code. Both have functions called `ons_get()` and `ons_search()`, so if you load both, write `ons::ons_get()`
-- [nomisdata](https://CRAN.R-project.org/package=nomisdata) by Cheryl Isabella Lim reads Nomis, the ONS's service for jobs, benefits and the census by local area
-- [pdfetch](https://CRAN.R-project.org/package=pdfetch) by Abiel Reinhart covers eleven sources in several countries. Its function for the ONS, `pdfetch_ONS()`, returned an error for the example in its own help on 29 December 2026 (version 0.3.3)
+Other packages read other parts of the ONS's data. [onsr](https://CRAN.R-project.org/package=onsr) by Kostas Vasilopoulos reads detailed tables, with figures by region, age or product. [nomisdata](https://CRAN.R-project.org/package=nomisdata) by Cheryl Isabella Lim reads Nomis, the ONS's service for jobs, benefits and the census by local area.
+
+We built `ons` for the figures that people need most often: inflation, GDP, jobs, pay and trade. Each of these takes one line, and you don't have to look up a code. You get the most recent version of the series as a tidy data frame, and the package tells you which dataset it came from.
+
+`ons` and `onsr` both have functions called `ons_get()` and `ons_search()`. If you load both packages, write `ons::ons_get()`.
 
 ## Installation
 
