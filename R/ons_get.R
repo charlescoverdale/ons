@@ -212,9 +212,10 @@ ons_find <- function(cdid, dataset, cache) {
 ons_copies <- function(cdid, uris, cache, enough = function(copy) FALSE) {
   copies <- list()
   for (uri in uris) {
+    what <- paste0(cdid, " (", toupper(basename(uri)), ")")
     text <- tryCatch(
       ons_download(paste0("https://www.ons.gov.uk/generator?format=csv&uri=", uri),
-                   is_ons_csv, cdid, cache),
+                   is_ons_csv, what, cache),
       ons_not_there = function(e) NULL
     )
     if (is.null(text)) next

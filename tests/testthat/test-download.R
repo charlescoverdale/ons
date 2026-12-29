@@ -10,7 +10,7 @@ test_that("each kind of failure is named for what it is, and nothing is saved", 
   down <- fail(simpleError("Could not resolve host: www.ons.gov.uk"))
   expect_match(down, "could not be reached (Could not resolve host", fixed = TRUE)
   expect_match(down, "internet connection")
-  expect_match(down, "Could not get D7G7 from the ONS: .*/economy/inflationandpriceindices/timeseries/d7g7/mm23")
+  expect_match(down, "Could not get D7G7 \\(MM23\\) from the ONS: .*/economy/inflationandpriceindices/timeseries/d7g7/mm23")
   # Only a 404 means that the series has gone
   expect_no_match(down, "no longer|discontinued|moved")
   expect_match(fail(404L), "no longer has series")
