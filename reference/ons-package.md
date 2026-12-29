@@ -1,13 +1,12 @@
 # ons: Download Data from the 'Office for National Statistics'
 
-Provides functions to download and tidy statistical data published by
-the 'Office for National Statistics' <https://www.ons.gov.uk>. Covers
-GDP, inflation (CPI, CPIH, RPI), unemployment, employment, wages, trade,
-retail sales, house prices, productivity, population, and public sector
-finances. Most series are fetched from the 'ONS' website using its CSV
-time series endpoint. House price data is sourced from 'HM Land
-Registry' <https://www.gov.uk/government/organisations/land-registry>.
-Data is cached locally between sessions.
+Downloads time series published by the 'Office for National Statistics'
+<https://www.ons.gov.uk> as data frames. Has a function for each of the
+best known: consumer price inflation (CPI, CPIH and RPI), quarterly and
+monthly GDP, unemployment, employment, average earnings, retail sales
+and trade. Fetches any other series by its code, chooses between the
+datasets that hold it, and searches for codes by keyword. Downloads are
+saved and used again.
 
 ## See also
 

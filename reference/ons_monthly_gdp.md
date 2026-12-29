@@ -1,8 +1,8 @@
-# Download monthly GDP estimate
+# Monthly estimate of GDP
 
-Downloads the monthly estimate of GDP from the ONS: an index of gross
-value added in volume terms, seasonally adjusted. Available from January
-1997.
+An index of the output of the whole economy after inflation, from
+January 1997. It comes out sooner than the quarterly figures and moves
+around more.
 
 ## Usage
 
@@ -12,139 +12,68 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 
 ## Source
 
-<https://www.ons.gov.uk>
+<https://www.ons.gov.uk/economy/grossdomesticproductgdp>
 
 ## Arguments
 
-- from:
+- from, to:
 
-  Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all
-  available data).
-
-- to:
-
-  Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
+  First and last date to keep, as a `Date` or as text such as
+  `"2020-01-31"`. A period is kept if its first day is between them. The
+  default, `NULL`, keeps everything.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  `TRUE` uses a saved copy that is under a day old, if there is one.
+  `FALSE` downloads again.
 
 ## Value
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
 - date:
 
-  Date. First day of the month.
+  Date. The first day of the month.
 
 - value:
 
-  Numeric. Monthly GDP index (2024 = 100 at the end of 2026; the ONS
-  moves the base year from time to time).
+  Number. An index, with 2024 = 100 in December 2026. The ONS changes
+  the base year from time to time.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
-unit, frequency and release date.
+`attr(x, "series")` describes the series, as in
+[`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md).
+
+## Series used
+
+- ECY2, from dataset MGDP, seasonally adjusted. The ONS calls it "Gross
+  Value Added - Monthly".
 
 ## See also
 
-Other economic indicators:
+Other prices, output and trade:
 [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md),
 [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.md),
-[`ons_population()`](https://charlescoverdale.github.io/ons/reference/ons_population.md),
-[`ons_productivity()`](https://charlescoverdale.github.io/ons/reference/ons_productivity.md)
+[`ons_retail_sales()`](https://charlescoverdale.github.io/ons/reference/ons_retail_sales.md),
+[`ons_trade()`](https://charlescoverdale.github.io/ons/reference/ons_trade.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
-try(ons_monthly_gdp(from = "2020-01-01"))
-#> ℹ Fetching monthly GDP
-#> ✔ Fetching monthly GDP [205ms]
-#> 
+try(ons_monthly_gdp(from = "2026-01-01"))
+#> Downloading ECY2 (MGDP) from the ONS.
 #>          date value
-#> 1  2020-01-01  96.0
-#> 2  2020-02-01  96.1
-#> 3  2020-03-01  89.0
-#> 4  2020-04-01  71.8
-#> 5  2020-05-01  73.4
-#> 6  2020-06-01  80.1
-#> 7  2020-07-01  85.7
-#> 8  2020-08-01  88.4
-#> 9  2020-09-01  89.6
-#> 10 2020-10-01  89.8
-#> 11 2020-11-01  88.1
-#> 12 2020-12-01  89.6
-#> 13 2021-01-01  86.6
-#> 14 2021-02-01  87.8
-#> 15 2021-03-01  90.4
-#> 16 2021-04-01  93.3
-#> 17 2021-05-01  94.6
-#> 18 2021-06-01  95.4
-#> 19 2021-07-01  95.1
-#> 20 2021-08-01  96.0
-#> 21 2021-09-01  96.7
-#> 22 2021-10-01  96.7
-#> 23 2021-11-01  97.4
-#> 24 2021-12-01  97.3
-#> 25 2022-01-01  97.6
-#> 26 2022-02-01  98.0
-#> 27 2022-03-01  98.0
-#> 28 2022-04-01  98.2
-#> 29 2022-05-01  98.7
-#> 30 2022-06-01  98.0
-#> 31 2022-07-01  98.5
-#> 32 2022-08-01  98.5
-#> 33 2022-09-01  98.0
-#> 34 2022-10-01  98.8
-#> 35 2022-11-01  98.8
-#> 36 2022-12-01  98.4
-#> 37 2023-01-01  98.8
-#> 38 2023-02-01  99.0
-#> 39 2023-03-01  98.9
-#> 40 2023-04-01  98.9
-#> 41 2023-05-01  98.7
-#> 42 2023-06-01  99.3
-#> 43 2023-07-01  99.0
-#> 44 2023-08-01  98.8
-#> 45 2023-09-01  98.9
-#> 46 2023-10-01  98.4
-#> 47 2023-11-01  98.9
-#> 48 2023-12-01  99.0
-#> 49 2024-01-01  98.8
-#> 50 2024-02-01  99.5
-#> 51 2024-03-01 100.0
-#> 52 2024-04-01  99.8
-#> 53 2024-05-01 100.2
-#> 54 2024-06-01 100.0
-#> 55 2024-07-01  99.9
-#> 56 2024-08-01 100.2
-#> 57 2024-09-01 100.3
-#> 58 2024-10-01 100.3
-#> 59 2024-11-01 100.3
-#> 60 2024-12-01 100.7
-#> 61 2025-01-01 100.7
-#> 62 2025-02-01 101.1
-#> 63 2025-03-01 101.2
-#> 64 2025-04-01 101.0
-#> 65 2025-05-01 100.8
-#> 66 2025-06-01 101.2
-#> 67 2025-07-01 101.2
-#> 68 2025-08-01 101.1
-#> 69 2025-09-01 101.2
-#> 70 2025-10-01 101.0
-#> 71 2025-11-01 101.1
-#> 72 2025-12-01 101.3
-#> 73 2026-01-01 101.3
-#> 74 2026-02-01 101.8
-#> 75 2026-03-01 102.3
-#> 76 2026-04-01 102.2
-#> 77 2026-05-01 102.2
-#> 78 2026-06-01 102.6
-#> 79 2026-07-01 103.0
-#> 80 2026-08-01 103.0
-#> 81 2026-09-01 103.3
-#> 82 2026-10-01 103.3
+#> 1  2026-01-01 101.3
+#> 2  2026-02-01 101.8
+#> 3  2026-03-01 102.3
+#> 4  2026-04-01 102.2
+#> 5  2026-05-01 102.2
+#> 6  2026-06-01 102.6
+#> 7  2026-07-01 103.0
+#> 8  2026-08-01 103.0
+#> 9  2026-09-01 103.3
+#> 10 2026-10-01 103.3
 options(op)
 # }
 ```

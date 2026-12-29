@@ -1,10 +1,10 @@
-# Download any ONS time series by CDID code
+# Any ONS time series, by its code
 
-Fetches time series from the ONS website by their CDID, the short code
-the ONS gives every series. Codes can be found with
+Every ONS time series has a short code, which the ONS calls a CDID. Give
+one or more, and get the figures.
 [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
-or in the time series explorer at
-<https://www.ons.gov.uk/timeseriestool>.
+finds codes, and so does the [ONS
+website](https://www.ons.gov.uk/timeseriestool).
 
 ## Usage
 
@@ -27,73 +27,90 @@ ons_get(
 
 - cdid:
 
-  Character vector. One or more ONS CDID codes (e.g. `"IHYQ"` for
-  quarterly GDP growth), in capitals or not. Maximum 50 codes per call.
+  One or more codes, up to 50, such as `"IHYQ"` for growth in GDP. Small
+  letters work too.
 
-- from:
+- from, to:
 
-  Date or character (YYYY-MM-DD). Drops periods that start before this
-  date. Defaults to `NULL` (all available data).
-
-- to:
-
-  Date or character (YYYY-MM-DD). Drops periods that start after this
-  date. Defaults to `NULL` (up to the latest observation).
+  First and last date to keep, as a `Date` or as text such as
+  `"2020-01-31"`. A period is kept if its first day is between them. The
+  default, `NULL`, keeps everything.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  `TRUE` uses a saved copy that is under a day old, if there is one.
+  `FALSE` downloads again.
 
 - frequency:
 
-  `"monthly"`, `"quarterly"` or `"annual"`. The default, `NULL`, is
-  described in Details. Some annual series go back further than the
-  quarterly ones: GDP is annual from 1948, quarterly from 1955.
+  `"monthly"`, `"quarterly"` or `"annual"`. Annual figures can go back
+  further: GDP is annual from 1948 and quarterly from 1955.
 
 - dataset:
 
-  Optional ONS dataset to read, such as `"QNA"`. See `dataset_id` in
+  One ONS dataset, such as `"QNA"`: see `dataset_id` in
   [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md).
 
 ## Value
 
-A data frame with columns:
+A data frame with one row for each code and period, and the columns
 
 - date:
 
-  Date. First day of the period. For series that are three-month
-  averages, it is in the month the ONS files them under: the middle
-  month for Labour Force Survey rates, the last for growth in average
-  earnings.
+  Date. The first day of the period. Rates from the Labour Force Survey
+  are averages of three months and carry the middle one. Growth in
+  average earnings carries the last of its three.
 
 - cdid:
 
-  Character. The CDID code.
+  Text. The code.
 
 - value:
 
-  Numeric. Observation value.
+  Number.
 
-`attr(x, "series")` is a data frame with the title, dataset, unit,
-frequency and release date of each series.
+`attr(x, "series")` is a data frame with the ONS's title, dataset, unit,
+release date, next release and the frequency, one row for each code.
 
-## Details
+## Which figures you get
 
-Many codes are in several ONS datasets, which are released on different
-days and hold different frequencies. The trade balance, `"IKBJ"`, is
-monthly in the trade release (`"MRET"`) and quarterly in the national
-accounts (`"QNA"`). `ons_get()` uses the highest frequency that is still
-being published, from the dataset released last. A message says which
-dataset that was when there is a choice. Use `frequency` or `dataset` to
-choose for yourself. Datasets last released over a year before the
-newest one are not looked at unless you name them.
+The same code can be in several ONS datasets, which come out on
+different days and hold different frequencies. The trade balance,
+`"IKBJ"`, is monthly in the trade release (`"MRET"`) and quarterly in
+the national accounts (`"QNA"`). When there is a choice, `ons_get()`
+takes
 
-Different codes in one call can have different frequencies.
+1.  the highest frequency that is still published: monthly before
+    quarterly before annual. One that stopped over 13 months before the
+    newest figures is not used, and a message says so.
+
+2.  from the dataset released last, which should have the latest
+    revisions. Of several released on the same day, it takes `"QNA"`,
+    the quarterly national accounts, or else the first in the alphabet.
+    A warning says so if their figures differ, as they do for some
+    series on the government's finances.
+
+A message names the dataset it used and the others that have the code.
+To choose yourself, set `frequency` or `dataset`. Datasets last released
+over a year before the newest one are read only if you name them. A
+warning tells you if the ONS has not updated a series for over a year.
+
+## If the ONS changes its search
+
+`ons_get()` and
+[`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
+ask the ONS search service, at `api.beta.ons.gov.uk`, where a code is.
+The ONS says that this service "is currently in Beta and still being
+developed" and that "there may occasionally be breaking changes"
+(<https://developer.ons.gov.uk/>, read on 28 December 2026). If that
+happens you get an error, not wrong figures. The functions for one
+subject, such as
+[`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md),
+do not use the search.
 
 ## See also
 
-Other data access:
-[`clear_cache()`](https://charlescoverdale.github.io/ons/reference/clear_cache.md),
+Other any series:
 [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
 
 ## Examples
@@ -102,34 +119,40 @@ Other data access:
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
 try({
-  ons_get("IHYQ", from = "2020-01-01")
+  # Growth in GDP a head, and inflation
+  ons_get(c("N3Y7", "D7G7"), from = "2026-01-01")
 
-  # Annual GDP before the quarterly figures start
+  # GDP before the quarterly figures start
   gdp <- ons_get("ABMI", frequency = "annual", to = "1954-12-31")
   gdp
   attr(gdp, "series")
 })
-#> ℹ Fetching "IHYQ"
-#> ✔ Fetching "IHYQ" [328ms]
-#> 
-#> ℹ IHYQ: quarterly values from dataset UKEA, released 2026-12-22. Also in QNA,
-#>   PN2, and PGDP.
-#> ℹ Fetching "ABMI"
+#> Downloading a list of series from the ONS.
+#> Downloading N3Y7 (QNA) from the ONS.
+#> Downloading N3Y7 (UKEA) from the ONS.
 #> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■                     
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   
+#> Waiting 10s for retry backoff ■■■■■■                          
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■                 
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
-#> ℹ Fetching "ABMI"
-
-#> ✔ Fetching "ABMI" [10.3s]
-#> 
-#> ℹ ABMI: annual values from dataset UKEA, released 2026-12-22. Also in QNA, PN2,
-#>   BB, and PGDP.
+#> Downloading N3Y7 (PN2) from the ONS.
+#> N3Y7: quarterly figures from dataset QNA, released 2026-12-22. Also in UKEA and
+#> PN2.
+#> Downloading a list of series from the ONS.
+#> Downloading a list of series from the ONS.
+#> Downloading ABMI (QNA) from the ONS.
+#> Downloading ABMI (UKEA) from the ONS.
+#> Waiting 10s for retry backoff ■■■■                            
+#> Waiting 10s for retry backoff ■■■■■■■■■■                      
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■             
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> ABMI: annual figures from dataset QNA, released 2026-12-22. Also in UKEA, PN2,
+#> BB, and PGDP.
 #>   cdid                                                                   title
 #> 1 ABMI Gross Domestic Product: chained volume measures: Seasonally adjusted £m
-#>   dataset unit release_date  next_release frequency
-#> 1    UKEA  £ m   2026-12-22 25 March 2027    annual
+#>   dataset unit release_date     next_release frequency
+#> 1     QNA  £ m   2026-12-22 12 February 2027    annual
 options(op)
 # }
 ```

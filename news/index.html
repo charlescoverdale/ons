@@ -16,11 +16,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/economy.html">The UK economy in five charts</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons"><span class="fa fa-github"></span></a></li>
       </ul></div>
 
 
@@ -35,44 +38,71 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ons-development-version">ons (development version)<a class="anchor" aria-label="anchor" href="#ons-development-version"></a></h2>
-<p>Every function was compared with the file it reads on the ONS website, over the whole length of each series. The numbers themselves were right. These faults were in which file was read, how dates were handled and what the help said.</p>
 <div class="section level3">
-<h3 id="changes-to-results-development-version">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-development-version"></a></h3>
+<h3 id="cut-to-eleven-functions-development-version">Cut to eleven functions<a class="anchor" aria-label="anchor" href="#cut-to-eleven-functions-development-version"></a></h3>
+<p>The package had 16 functions. The five that went each returned one or two series. <code><a href="../reference/ons_get.html">ons_get()</a></code> returns four of them with the same dates and figures, and the ukhousing package has the fifth. What stays is easier to keep right when the ONS moves a series, because every code is now in one table.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>ons_inactivity()</code></td>
+<td><code>ons_get("LF2M")</code></td>
+</tr><tr><td><code>ons_population()</code></td>
+<td><code>ons_get("UKPOP")</code></td>
+</tr><tr><td><code>ons_productivity()</code></td>
+<td>
+<code>ons_get("LZVB")</code> for output an hour, <code>ons_get("A4YM")</code> for output a worker</td>
+</tr><tr><td><code>ons_public_finances()</code></td>
+<td><code>ons_get("DZLS")</code></td>
+</tr><tr><td><code>ons_house_prices()</code></td>
+<td>
+<code>ukh_hpi("united-kingdom", from = "1968-04-01")</code> in the ukhousing package: the ONS has no code for it</td>
+</tr></tbody></table></div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.1.5:</p>
 <ul><li>
-<code><a href="../reference/ons_get.html">ons_get()</a></code> could return a series at the wrong frequency. Many codes are in several ONS datasets, and it used whichever was released last. After the quarterly national accounts came out, <code>ons_get("IKBJ")</code>, the monthly trade balance, returned quarterly figures. It now returns the highest frequency that is still published, from the latest release that has it, and a message names the dataset when there is a choice.</li>
-<li>
-<code>ons_retail_sales("value")</code> left out fuel, while <code>"volume"</code> included it. Both now cover all retailers including fuel. The value of sales fell 2.6% in 2020 on this basis, where the old series showed a rise of 0.5%. For the old series use <code>ons_get("J43S")</code>.</li>
-<li>
-<code><a href="../reference/ons_house_prices.html">ons_house_prices()</a></code> missed the newest file on the last day of some months.</li>
-<li>
-<code><a href="../reference/ons_gdp.html">ons_gdp()</a></code> returned superseded figures, without a warning, if the download of the latest dataset failed. A failed download is now an error.</li>
+<code>ons_house_prices()</code> missed the newest file when it was run on the last day of some months.</li>
+<li>The help for <code>ons_population()</code> said thousands. The figures are people.</li>
+<li>The help for <code>ons_inactivity()</code> said that a figure is dated by the first day of its period. It covers three months and is dated by the middle one.</li>
+<li>The help gave the wrong first year for <code>ons_public_finances()</code>. The figures start in April 1997, not 1993.</li>
+<li>Dates written day first were misread, as described below.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<h3 id="corrections-results-change-development-version">Corrections: results change<a class="anchor" aria-label="anchor" href="#corrections-results-change-development-version"></a></h3>
+<p>Results from version 0.1.5 that use any of these should be run again.</p>
+<ul><li>
+<code><a href="../reference/ons_get.html">ons_get()</a></code> could return a series at the wrong frequency. Many codes are in several ONS datasets, and it used the one released last. After the quarterly national accounts came out, <code>ons_get("IKBJ")</code>, the monthly trade balance, returned quarterly figures. It now returns the highest frequency that is still published, from the latest release that has it. A message names the dataset when there is a choice, and a warning says so if two datasets of the same day have different figures.</li>
+<li>
+<code>ons_retail_sales("value")</code> left out fuel, while <code>"volume"</code> included it. Both now cover all retailers, fuel included. In the ONS’s annual figures the value of sales fell 2.6% in 2020 on this basis, where the old series rose 0.5%. For the old series use <code>ons_get("J43S")</code>.</li>
+<li>
+<code><a href="../reference/ons_gdp.html">ons_gdp()</a></code> returned figures that had been revised, without a warning, if the download of the latest dataset failed. That is now an error.</li>
+<li>Dates such as <code>"01/02/2024"</code> were read as the year 1, so a <code>from</code> was ignored and a <code>to</code> returned nothing. Dates must now be written like <code>"2024-01-31"</code>. Anything else is an error, and so is a <code>from</code> after <code>to</code>.</li>
+<li>
+<code><a href="../reference/ons_search.html">ons_search()</a></code> returned at most 50 rows, whatever <code>limit</code> said. It now returns up to 1000, and says how many there are in all. Release dates in summer were a day early.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/ons_get.html">ons_get()</a></code> has two new arguments. <code>frequency</code> picks monthly, quarterly or annual figures: annual GDP goes back to 1948 and quarterly GDP to 1955. <code>dataset</code> picks the ONS dataset.</li>
-<li>Results carry the ONS title, dataset, unit, frequency and release date in <code>attr(x, "series")</code>.</li>
+<li>
+<code>attr(x, "series")</code> gives the ONS’s title, dataset, unit, frequency and release dates.</li>
+<li>The help page of each function lists the codes it uses.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>Dates such as <code>"01/02/2024"</code> were read as the year 1, so a <code>from</code> was ignored and a <code>to</code> returned nothing. Dates must now be written YYYY-MM-DD, and anything else is an error, as is a <code>from</code> later than <code>to</code>. Dates outside a series give a warning that says when it runs.</li>
-<li>With no connection, most functions said that the ONS had discontinued the series. They now say what went wrong: no connection, too many requests, an error at the ONS, or a series that is no longer there.</li>
-<li>Requests are spaced out and repeated when the ONS says there were too many. If it asks for a wait of over 20 seconds, that is an error and not a pause that could last an hour. ons now needs httr2 1.2.2 or later.</li>
-<li>An error page or an empty reply is no longer stored in the cache and read as data. Files stored by earlier versions are downloaded again.</li>
-<li>Series with a pound sign in their title no longer give warnings about text that cannot be translated.</li>
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li>With no connection, most functions said that the ONS may have moved or discontinued the series. They now say what went wrong: no connection, too many requests, an error at the ONS, a web page in place of data, or a series that is no longer there.</li>
+<li>When the ONS cannot be reached, the saved copy is used, with a warning that gives its date. It used to be an error.</li>
+<li>Requests are spaced out and tried again when the ONS is busy. A request that hangs is given up after a minute, and tried four times at most. If the ONS asks for a wait of over 20 seconds, you get a message and not a pause that could last an hour.</li>
+<li>A web page sent in place of data was saved, so the same call went on failing for a day. Every download is now checked first. Files saved by earlier versions are downloaded again.</li>
 <li>
-<code><a href="../reference/ons_search.html">ons_search()</a></code> gives release dates in London time. Those in summer were a day early.</li>
+<code><a href="../reference/ons_get.html">ons_get()</a></code> and <code><a href="../reference/ons_search.html">ons_search()</a></code> needed the jsonlite package, which was not installed with ons. It now is.</li>
+<li>A warning says when the ONS has not updated a series for over a year, and <code><a href="../reference/ons_get.html">ons_get()</a></code> points out a series that starts with zeros for periods without figures, such as GDP a head before 1955.</li>
+<li>Dates outside a series give a warning that says when it runs.</li>
+<li>A wrong choice, such as <code>ons_cpi("ppi")</code>, gives a message that names the argument.</li>
 <li>
-<code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that ons downloaded. If you had pointed <code>options(ons.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default cache folder was never affected. The package’s tests no longer clear your own cache.</li>
-<li>HTTP requests had no timeout, so a server that accepted the connection and then stopped sending hung the R session. Requests now stop if the connection takes over 20 seconds to open or the transfer stalls for 60 seconds. Set <code>options(ons.timeout = &lt;seconds&gt;)</code> for a hard cap on each request.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
-<ul><li>Unemployment, employment and inactivity are averages of three months, dated by the middle month. The help said the first. Growth in earnings is dated by the last of its three months.</li>
-<li>
-<code><a href="../reference/ons_population.html">ons_population()</a></code> is in people, not thousands. <code><a href="../reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code> is an index with 2024 = 100, not 2019. <code><a href="../reference/ons_wages.html">ons_wages()</a></code> gives total pay for the level and the growth rate, and regular pay for the real index.</li>
-<li>The first dates of GDP, trade, public finances, productivity, retail sales and the CPI are corrected.</li>
-<li>The article “The UK economy in five charts” gave the wrong months for its survey figures on long-term sickness.</li>
+<code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that ons saved. If you had pointed <code>options(ons.cache_dir = )</code> at a folder with your own work, it deleted every file in it. The default folder was never affected.</li>
+<li>Series with a pound sign in the title no longer give warnings about text that cannot be translated.</li>
+<li>Unemployment and employment rates are averages of three months, dated by the middle one. The help said the first day of the period. Growth in pay is dated by the last of its three months.</li>
+<li>The help and the README now have the right base year for <code><a href="../reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code> (2024 = 100, not 2019), and the right first dates for GDP, trade, retail sales and the CPI. The help also says that <code><a href="../reference/ons_wages.html">ons_wages()</a></code> gives total pay for the level and its growth, and regular pay for the real index, and that <code><a href="../reference/ons_trade.html">ons_trade()</a></code> includes gold.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -106,7 +136,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="ons-010">ons 0.1.0<a class="anchor" aria-label="anchor" href="#ons-010"></a></h2><p class="text-muted">CRAN release: 2026-03-12</p>
 <ul><li>Initial release.</li>
-<li>Data functions: <code><a href="../reference/ons_gdp.html">ons_gdp()</a></code>, <code><a href="../reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code>, <code><a href="../reference/ons_cpi.html">ons_cpi()</a></code>, <code><a href="../reference/ons_unemployment.html">ons_unemployment()</a></code>, <code><a href="../reference/ons_employment.html">ons_employment()</a></code>, <code><a href="../reference/ons_inactivity.html">ons_inactivity()</a></code>, <code><a href="../reference/ons_wages.html">ons_wages()</a></code>, <code><a href="../reference/ons_trade.html">ons_trade()</a></code>, <code><a href="../reference/ons_retail_sales.html">ons_retail_sales()</a></code>, <code><a href="../reference/ons_house_prices.html">ons_house_prices()</a></code>, <code><a href="../reference/ons_productivity.html">ons_productivity()</a></code>, <code><a href="../reference/ons_population.html">ons_population()</a></code>, <code><a href="../reference/ons_public_finances.html">ons_public_finances()</a></code>.</li>
+<li>Data functions: <code><a href="../reference/ons_gdp.html">ons_gdp()</a></code>, <code><a href="../reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code>, <code><a href="../reference/ons_cpi.html">ons_cpi()</a></code>, <code><a href="../reference/ons_unemployment.html">ons_unemployment()</a></code>, <code><a href="../reference/ons_employment.html">ons_employment()</a></code>, <code>ons_inactivity()</code>, <code><a href="../reference/ons_wages.html">ons_wages()</a></code>, <code><a href="../reference/ons_trade.html">ons_trade()</a></code>, <code><a href="../reference/ons_retail_sales.html">ons_retail_sales()</a></code>, <code>ons_house_prices()</code>, <code>ons_productivity()</code>, <code>ons_population()</code>, <code>ons_public_finances()</code>.</li>
 <li>Generic fetch: <code><a href="../reference/ons_get.html">ons_get()</a></code> fetches any series by CDID code.</li>
 <li>Discovery: <code><a href="../reference/ons_search.html">ons_search()</a></code> searches the ONS catalogue by keyword.</li>
 <li>Caching: <code><a href="../reference/clear_cache.html">clear_cache()</a></code> manages locally cached data.</li>

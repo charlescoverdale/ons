@@ -1,8 +1,7 @@
 # Search for ONS time series
 
-Searches the ONS catalogue for time series matching a keyword or phrase.
-Returns CDID codes, titles, and dataset information that can be used
-with
+Finds time series by the words in their titles, and gives the codes to
+use in
 [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md).
 A series that is in several datasets has a row for each.
 
@@ -14,44 +13,57 @@ ons_search(query, limit = 10L)
 
 ## Source
 
-<https://www.ons.gov.uk>
+<https://developer.ons.gov.uk/search/>
 
 ## Arguments
 
 - query:
 
-  Character. Search term (e.g. `"GDP growth"`, `"unemployment"`).
+  What to look for, such as `"GDP growth"`, or a code.
 
 - limit:
 
-  Integer. Maximum number of results to return (default 10, maximum 50).
+  The most rows to return, from 1 to 1000. A message says how many there
+  are in all.
 
 ## Value
 
-A data frame with columns:
+A data frame with one row for each series and dataset, and the columns
 
 - cdid:
 
-  Character. The CDID code.
+  Text. The code, to give to
+  [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md).
 
 - dataset_id:
 
-  Character. The ONS dataset that holds it. Pass it to
+  Text. The dataset it is in, which
   [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
-  as `dataset` to read that copy.
+  takes as `dataset`.
 
 - title:
 
-  Character. Description of the series.
+  Text. What the ONS calls the series.
 
 - release_date:
 
-  Character. Date of the most recent release, as YYYY-MM-DD.
+  Text. The day the dataset last came out, as `"2026-12-31"`.
+
+## If the ONS changes its search
+
+[`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
+and `ons_search()` ask the ONS search service, at `api.beta.ons.gov.uk`,
+where a code is. The ONS says that this service "is currently in Beta
+and still being developed" and that "there may occasionally be breaking
+changes" (<https://developer.ons.gov.uk/>, read on 28 December 2026). If
+that happens you get an error, not wrong figures. The functions for one
+subject, such as
+[`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md),
+do not use the search.
 
 ## See also
 
-Other data access:
-[`clear_cache()`](https://charlescoverdale.github.io/ons/reference/clear_cache.md),
+Other any series:
 [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
 
 ## Examples
@@ -59,18 +71,21 @@ Other data access:
 ``` r
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
-try(ons_search("GDP growth"))
-#>    cdid dataset_id                                         title release_date
-#> 1  KB82        PN2                 Revisions to GDP CVM growth %   2026-02-12
-#> 2  KB82        QNA                 Revisions to GDP CVM growth %   2026-12-22
-#> 3  MNF4        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
-#> 4  IHYT        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
-#> 5  IHYT        QNA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
-#> 6  IHYS       UKEA       GDP Deflator: Year on Year growth: SA %   2026-12-22
-#> 7  IHYS        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
-#> 8  MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12
-#> 9  MNF3        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22
-#> 10 IHYT       UKEA GDP Deflator: Quarter on quarter growth: SA %   2026-12-22
+try(ons_search("GDP per head", limit = 5))
+#> Downloading a list of series from the ONS.
+#> The first 5 of 1437. Set `limit` for more.
+#>   cdid dataset_id                                                     title
+#> 1 N3Y8        QNA      GDP (Average) per head, q-on-q4 growth rate CVM SA %
+#> 2 N3Y8       UKEA      GDP (Average) per head, q-on-q4 growth rate CVM SA %
+#> 3 N3Y7        QNA       GDP (Average) per head, q-on-q growth rate CVM SA %
+#> 4 N3Y6       UKEA GDP (Average) per head, year on year growth rate CVM SA %
+#> 5 N3Y8        PN2      GDP (Average) per head, q-on-q4 growth rate CVM SA %
+#>   release_date
+#> 1   2026-12-22
+#> 2   2026-12-22
+#> 3   2026-12-22
+#> 4   2026-12-22
+#> 5   2026-11-12
 options(op)
 # }
 ```

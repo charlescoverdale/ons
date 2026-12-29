@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Download Data from the Office for National Statistics">
-<meta name="description" content="Provides functions to download and tidy statistical data published by the Office for National Statistics &lt;https://www.ons.gov.uk&gt;. Covers GDP, inflation (CPI, CPIH, RPI), unemployment, employment, wages, trade, retail sales, house prices, productivity, population, and public sector finances. Most series are fetched from the ONS website using its CSV time series endpoint. House price data is sourced from HM Land Registry &lt;https://www.gov.uk/government/organisations/land-registry&gt;. Data is cached locally between sessions.">
-<meta property="og:description" content="Provides functions to download and tidy statistical data published by the Office for National Statistics &lt;https://www.ons.gov.uk&gt;. Covers GDP, inflation (CPI, CPIH, RPI), unemployment, employment, wages, trade, retail sales, house prices, productivity, population, and public sector finances. Most series are fetched from the ONS website using its CSV time series endpoint. House price data is sourced from HM Land Registry &lt;https://www.gov.uk/government/organisations/land-registry&gt;. Data is cached locally between sessions.">
+<meta name="description" content="Downloads time series published by the Office for National Statistics &lt;https://www.ons.gov.uk&gt; as data frames. Has a function for each of the best known: consumer price inflation (CPI, CPIH and RPI), quarterly and monthly GDP, unemployment, employment, average earnings, retail sales and trade. Fetches any other series by its code, chooses between the datasets that hold it, and searches for codes by keyword. Downloads are saved and used again.">
+<meta property="og:description" content="Downloads time series published by the Office for National Statistics &lt;https://www.ons.gov.uk&gt; as data frames. Has a function for each of the best known: consumer price inflation (CPI, CPIH and RPI), quarterly and monthly GDP, unemployment, employment, average earnings, retail sales and trade. Fetches any other series by its code, chooses between the datasets that hold it, and searches for codes by keyword. Downloads are saved and used again.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -31,14 +31,19 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/economy.html">The UK economy in five charts</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons"><span class="fa fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -49,38 +54,50 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="ons">ons<a class="anchor" aria-label="anchor" href="#ons"></a>
 </h1></div>
-<p><a href="https://CRAN.R-project.org/package=ons" class="external-link"><img src="https://www.r-pkg.org/badges/version/ons" alt="CRAN status"></a> <a href="https://cran.r-project.org/package=ons" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/ons" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=ons" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ons" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
-<p>An R package for downloading data from the <a href="https://www.ons.gov.uk" class="external-link">Office for National Statistics</a>.</p>
+<!-- badges: start -->
+
+<p>Download UK inflation, GDP, jobs, pay, trade and any other time series from the Office for National Statistics (ONS) into R.</p>
 <div class="section level2">
-<h2 id="what-is-the-ons">What is the ONS?<a class="anchor" aria-label="anchor" href="#what-is-the-ons"></a>
+<h2 id="the-uks-numbers-are-free-finding-the-right-one-is-the-hard-part">The UK’s numbers are free. Finding the right one is the hard part.<a class="anchor" aria-label="anchor" href="#the-uks-numbers-are-free-finding-the-right-one-is-the-hard-part"></a>
 </h2>
-<p>The Office for National Statistics is the UK’s national statistical authority. It produces the headline economic data that drives policy and markets: GDP, inflation, unemployment, wages, trade, house prices, retail sales, and population estimates. Its releases move sterling, set the agenda for the Bank of England’s Monetary Policy Committee, and underpin economic research across the UK.</p>
-<p>The ONS publishes thousands of time series through its <a href="https://www.ons.gov.uk" class="external-link">website</a>, each identified by a short CDID code. The data is freely available, but using it programmatically requires knowing these codes, constructing download URLs with topic paths and dataset identifiers, parsing CSV files with metadata headers, and handling mixed-frequency data where annual, quarterly, and monthly observations appear in a single file.</p>
-<p>This package replaces all of that with named functions that return clean data frames.</p>
+<p>Is inflation falling? Is pay keeping up? Is the economy growing? In the UK the answers come from the ONS, the national statistical institute. Its figures are used for the Bank of England’s inflation target, and to raise state pensions and benefits.</p>
+<p>Anybody can download them. But the website was made for looking up one number, and its search has 58,816 entries for time series:</p>
+<ul>
+<li>
+<strong>Series go by code.</strong> The inflation rate is <code>D7G7</code>. Growth in GDP is <code>IHYQ</code>
+</li>
+<li>
+<strong>One code can be in several places.</strong> The trade balance, <code>IKBJ</code>, is in six datasets. Only one has monthly figures that are up to date, four have quarterly ones, and one stopped in 2021. They come out on different days, with different revisions</li>
+<li>
+<strong>One file mixes everything.</strong> Years, quarters and months follow each other in the same column, under a few lines of description</li>
+<li>
+<strong>Dates mean different things.</strong> Unemployment for August to October is filed under September. Growth in pay for the same three months is filed under October</li>
+</ul>
+<p><code>ons</code> has a function for each of the best known series. For the rest, give it the code: it finds the datasets, picks the most frequent and most recent figures, tells you which it used, and returns a data frame.</p>
 </div>
 <div class="section level2">
-<h2 id="how-is-this-different-from-existing-packages">How is this different from existing packages?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-existing-packages"></a>
+<h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
 </h2>
-<p>The <a href="https://cran.r-project.org/package=onsr" class="external-link"><code>onsr</code></a> package on CRAN wraps the ONS Beta API, which serves census data and regional breakdowns but few of the headline economic time series.</p>
-<p>This package takes a different approach. It fetches data directly from the ONS website’s CSV time series endpoint, which covers every published CDID. Named functions such as <code><a href="reference/ons_gdp.html">ons_gdp()</a></code>, <code><a href="reference/ons_cpi.html">ons_cpi()</a></code> and <code><a href="reference/ons_unemployment.html">ons_unemployment()</a></code> handle series codes, URL construction, frequencies and caching.</p>
-</div>
-<div class="section level2">
-<h2 id="why-does-this-package-exist">Why does this package exist?<a class="anchor" aria-label="anchor" href="#why-does-this-package-exist"></a>
-</h2>
-<p>The data is freely available, but using it programmatically requires knowing obscure CDID codes (GDP growth is <code>IHYQ</code>, the CPI annual rate is <code>D7G7</code>), constructing URLs with topic paths and dataset identifiers, parsing CSV files that mix metadata headers with data rows, and filtering out duplicate observations where annual, quarterly, and monthly data appear in the same file. Every analyst who works with ONS data writes the same boilerplate.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Without this package</span></span>
-<span><span class="va">url</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>  <span class="st">"https://www.ons.gov.uk/generator?format=csv"</span>,</span>
-<span>  <span class="st">"&amp;uri=/economy/grossdomesticproductgdp/timeseries/ihyq/pn2"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">url</span><span class="op">)</span></span>
-<span><span class="co"># ... skip metadata rows, parse periods, filter frequency, handle errors ...</span></span>
+<code class="sourceCode R"><span><span class="co"># Without ons</span></span>
+<span><span class="va">url</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"https://www.ons.gov.uk/generator?format=csv&amp;uri="</span>,</span>
+<span>              <span class="st">"/economy/inflationandpriceindices/timeseries/d7g7/mm23"</span><span class="op">)</span></span>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">url</span>, header <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="va">raw</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^[0-9]{4} [A-Z]{3}$"</span>, <span class="va">raw</span><span class="op">$</span><span class="va">V1</span><span class="op">)</span>, <span class="op">]</span>    <span class="co"># keep the months, drop years and quarters</span></span>
+<span><span class="va">raw</span><span class="op">$</span><span class="va">date</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="va">raw</span><span class="op">$</span><span class="va">V1</span><span class="op">)</span>, <span class="st">"%d %Y %b"</span><span class="op">)</span>  <span class="co"># fails if R is not in English</span></span>
+<span><span class="va">raw</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">raw</span><span class="op">$</span><span class="va">V2</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># With this package</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ons/">ons</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># With ons</span></span>
+<span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>
+<a href="https://CRAN.R-project.org/package=onsr" class="external-link">onsr</a> by Kostas Vasilopoulos reads tables from the ONS’s newer service for developers, with figures by region, age or product. On 29 December 2026 its version 1.0.2 listed 60 of the 339 tables there, eight of them from the 2021 Census. <code>ons</code> is for single time series by code. Both have functions called <code><a href="reference/ons_get.html">ons_get()</a></code> and <code><a href="reference/ons_search.html">ons_search()</a></code>, so if you load both, write <code><a href="reference/ons_get.html">ons::ons_get()</a></code>
+</li>
+<li>
+<a href="https://CRAN.R-project.org/package=nomisdata" class="external-link">nomisdata</a> by Cheryl Isabella Lim reads Nomis, the ONS’s service for jobs, benefits and the census by local area</li>
+<li>
+<a href="https://CRAN.R-project.org/package=pdfetch" class="external-link">pdfetch</a> by Abiel Reinhart covers eleven sources in several countries. Its function for the ONS, <code>pdfetch_ONS()</code>, returned an error for the example in its own help on 29 December 2026 (version 0.3.3)</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -91,11 +108,109 @@
 <span><span class="co"># Or install the development version from GitHub</span></span>
 <span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/ons"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<p>This page describes the development version. The <a href="https://charlescoverdale.github.io/ons/news/">change log</a> lists what differs from the version on CRAN, where <code><a href="reference/ons_get.html">ons_get()</a></code> can return quarterly figures for a monthly series.</p>
+</div>
+<div class="section level2">
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
+</h2>
+<p>Are people in the UK better off than before the pandemic? Each example adds a piece to the answer.</p>
+<div class="section level3">
+<h3 id="id_1-how-much-have-prices-gone-up">1. How much have prices gone up?<a class="anchor" aria-label="anchor" href="#id_1-how-much-have-prices-gone-up"></a>
+</h3>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ons/">ons</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cpi</span><span class="op">$</span><span class="va">date</span>, <span class="va">cpi</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
+<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2021-10-01"</span><span class="op">)</span>, <span class="fl">1.4</span>, <span class="st">"Target: 2 per cent"</span>, adj <span class="op">=</span> <span class="fl">0</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Consumer price inflation (CPI), change on a year before"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-prices-1.png" alt="Line chart of the UK's annual CPI inflation rate since 2015, with a dashed line at the 2 per cent target" width="100%"></p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"index"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">index</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">index</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 1.331797</span></span></code></pre></div>
+<p>Inflation peaked at 11.1 per cent in October 2022, the highest since this series began in 1989. The rate has come down, but prices have not: in November 2026 they were 33 per cent higher than in December 2019.</p>
+</div>
+<div class="section level3">
+<h3 id="id_2-has-pay-kept-up">2. Has pay kept up?<a class="anchor" aria-label="anchor" href="#id_2-has-pay-kept-up"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pay</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span><span class="st">"level"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span>   <span class="co"># GBP a week, with bonuses</span></span>
+<span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span><span class="st">"real"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span>    <span class="co"># after inflation, without bonuses</span></span>
+<span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">pay</span>, <span class="va">real</span>, by <span class="op">=</span> <span class="st">"date"</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_gbp"</span>, <span class="st">"_real"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">both</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;          date value_gbp value_real</span></span>
+<span><span class="co">#&gt; 1  2019-12-01       542      104.0</span></span>
+<span><span class="co">#&gt; 83 2026-10-01       762      108.6</span></span></code></pre></div>
+<p>Just about. The average weekly pay packet is 41 per cent bigger, but after inflation regular pay is up by only 4.4 per cent in almost seven years. Look back further and it is worse: real pay is 4.1 per cent above its peak in 2007 and 2008.</p>
+</div>
+<div class="section level3">
+<h3 id="id_3-has-the-economy-grown">3. Has the economy grown?<a class="anchor" aria-label="anchor" href="#id_3-has-the-economy-grown"></a>
+</h3>
+<p>GDP has its own function. GDP a head does not, so use its code, <code>IHXW</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gdp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span><span class="st">"level"</span>, from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
+<span><span class="va">head</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="st">"IHXW"</span>, from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">rebase</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-10-01"</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">gdp</span><span class="op">$</span><span class="va">date</span>, <span class="fu">rebase</span><span class="op">(</span><span class="va">gdp</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
+<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">75</span>, <span class="fl">110</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Last quarter of 2019 = 100"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">head</span><span class="op">$</span><span class="va">date</span>, <span class="fu">rebase</span><span class="op">(</span><span class="va">head</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GDP"</span>, <span class="st">"GDP a head"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#c0504d"</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"GDP after inflation"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-gdp-1.png" alt="Line chart of UK GDP and GDP a head after inflation, with the end of 2019 set to 100" width="100%"></p>
+<p>Yes, but there are more people to share it. By the third quarter of 2026 GDP was 6.9 per cent above its level at the end of 2019, and GDP a head only 2.3 per cent.</p>
+</div>
+<div class="section level3">
+<h3 id="id_4-are-people-still-in-work">4. Are people still in work?<a class="anchor" aria-label="anchor" href="#id_4-are-people-still-in-work"></a>
+</h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">work</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="fu"><a href="reference/ons_employment.html">ons_employment</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="reference/ons_unemployment.html">ons_unemployment</a></span><span class="op">(</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"date"</span>,</span>
+<span>              suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_employed"</span>, <span class="st">"_unemployed"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">work</span><span class="op">[</span><span class="va">work</span><span class="op">$</span><span class="va">date</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-11-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">work</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;           date value_employed value_unemployed</span></span>
+<span><span class="co">#&gt; 586 2019-11-01           76.4              3.7</span></span>
+<span><span class="co">#&gt; 668 2026-09-01           75.3              4.7</span></span></code></pre></div>
+<p>Slightly fewer. The share of people aged 16 to 64 with a job went from 76.4 to 75.3 per cent, and unemployment from 3.7 to 4.7 per cent. Each figure is an average of three months, dated by the middle one: 2019-11-01 is October to December 2019.</p>
+</div>
+<div class="section level3">
+<h3 id="id_5-what-about-everything-else">5. What about everything else?<a class="anchor" aria-label="anchor" href="#id_5-what-about-everything-else"></a>
+</h3>
+<p>Search for words, then ask for the code. A message says which dataset the figures are from:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/ons_search.html">ons_search</a></span><span class="op">(</span><span class="st">"total trade balance"</span>, limit <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Downloading a list of series from the ONS.</span></span>
+<span><span class="co">#&gt; The first 4 of 19091. Set `limit` for more.</span></span>
+<span><span class="co">#&gt;   cdid dataset_id                                       title release_date</span></span>
+<span><span class="co">#&gt; 1 IKBJ       PNBP  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-12-22</span></span>
+<span><span class="co">#&gt; 2 IKBM        QNA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22</span></span>
+<span><span class="co">#&gt; 3 IKBM        PN2 Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-11-12</span></span>
+<span><span class="co">#&gt; 4 IKBJ        PN2  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-11-12</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="st">"IKBJ"</span>, from <span class="op">=</span> <span class="st">"2026-08-01"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; IKBJ: monthly figures from dataset MRET, released 2026-12-11. Also in PNBP, QNA, UKEA, PN2, and</span></span>
+<span><span class="co">#&gt; DIOP.</span></span>
+<span><span class="co">#&gt;         date cdid value</span></span>
+<span><span class="co">#&gt; 1 2026-08-01 IKBJ -2567</span></span>
+<span><span class="co">#&gt; 2 2026-09-01 IKBJ -5134</span></span>
+<span><span class="co">#&gt; 3 2026-10-01 IKBJ -5427</span></span></code></pre></div>
+<p>For another choice, set <code>frequency</code> or <code>dataset</code>. <code>attr(x, "series")</code> has the ONS’s title, the unit, and the dates of this release and the next. A longer guide shows more: <a href="https://charlescoverdale.github.io/ons/articles/economy.html">the UK economy in five charts</a>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
+<div class="section level3">
+<h3 id="prices-output-and-trade">Prices, output and trade<a class="anchor" aria-label="anchor" href="#prices-output-and-trade"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -104,279 +219,129 @@
 </colgroup>
 <thead><tr>
 <th>Function</th>
-<th>Description</th>
+<th>What you get</th>
 <th>From</th>
 </tr></thead>
 <tbody>
 <tr>
+<td><code><a href="reference/ons_cpi.html">ons_cpi()</a></code></td>
+<td>Inflation or the price index: CPI, CPIH or RPI, by month</td>
+<td>1988 (RPI: 1948)</td>
+</tr>
+<tr>
 <td><code><a href="reference/ons_gdp.html">ons_gdp()</a></code></td>
-<td>Quarterly GDP (growth, YoY, level, nominal)</td>
+<td>GDP by quarter: growth, growth on a year before, the level after inflation, or in the prices of the time</td>
 <td>1955</td>
 </tr>
 <tr>
 <td><code><a href="reference/ons_monthly_gdp.html">ons_monthly_gdp()</a></code></td>
-<td>Monthly GDP index</td>
-<td>1997</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_cpi.html">ons_cpi()</a></code></td>
-<td>Consumer price inflation (CPI, CPIH, RPI; rate or index)</td>
-<td>1988 (RPI 1948)</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_unemployment.html">ons_unemployment()</a></code></td>
-<td>Unemployment rate (16+, seasonally adjusted)</td>
-<td>1971</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_employment.html">ons_employment()</a></code></td>
-<td>Employment rate (total, male, female)</td>
-<td>1971</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_inactivity.html">ons_inactivity()</a></code></td>
-<td>Economic inactivity (thousands)</td>
-<td>1971</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_wages.html">ons_wages()</a></code></td>
-<td>Average weekly earnings (level, growth, real)</td>
-<td>2000</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_trade.html">ons_trade()</a></code></td>
-<td>Monthly trade balance, exports, imports (GBP millions)</td>
+<td>GDP by month, as an index</td>
 <td>1997</td>
 </tr>
 <tr>
 <td><code><a href="reference/ons_retail_sales.html">ons_retail_sales()</a></code></td>
-<td>Retail sales index including fuel (volume or value)</td>
+<td>Volume or value of retail sales in Great Britain, as an index, by month</td>
 <td>1996</td>
 </tr>
 <tr>
-<td><code><a href="reference/ons_house_prices.html">ons_house_prices()</a></code></td>
-<td>UK average house price (GBP)</td>
-<td>1968</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_productivity.html">ons_productivity()</a></code></td>
-<td>Quarterly output per hour or per worker (index)</td>
+<td><code><a href="reference/ons_trade.html">ons_trade()</a></code></td>
+<td>Exports, imports and the balance of goods and services, by month</td>
 <td>1997</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_population.html">ons_population()</a></code></td>
-<td>Mid-year population estimates (people)</td>
-<td>1971</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_public_finances.html">ons_public_finances()</a></code></td>
-<td>Monthly public sector net borrowing (GBP millions)</td>
-<td>1997</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_get.html">ons_get()</a></code></td>
-<td>Fetch any series by CDID code</td>
-<td>Any</td>
-</tr>
-<tr>
-<td><code><a href="reference/ons_search.html">ons_search()</a></code></td>
-<td>Search the ONS catalogue by keyword</td>
-<td></td>
-</tr>
-<tr>
-<td><code><a href="reference/clear_cache.html">clear_cache()</a></code></td>
-<td>Delete locally cached data files</td>
-<td></td>
 </tr>
 </tbody>
 </table>
-<p>The result of each function carries the ONS title, dataset, unit and release date: see <code>attr(x, "series")</code>. Unemployment, employment and inactivity are three-month averages, which the ONS files under the middle month. Pay growth is also a three-month average but is filed under the last month, so the rate for August to October is dated September and the pay growth for the same months October.</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
-</h2>
-<div class="section level3">
-<h3 id="how-fast-is-the-uk-economy-growing">How fast is the UK economy growing?<a class="anchor" aria-label="anchor" href="#how-fast-is-the-uk-economy-growing"></a>
-</h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ons/">ons</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Quarterly GDP growth</span></span>
-<span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2000-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">gdp</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;           date value</span></span>
-<span><span class="co">#&gt; 102 2025-04-01   0.0</span></span>
-<span><span class="co">#&gt; 103 2025-07-01   0.2</span></span>
-<span><span class="co">#&gt; 104 2025-10-01   0.1</span></span>
-<span><span class="co">#&gt; 105 2026-01-01   0.6</span></span>
-<span><span class="co">#&gt; 106 2026-04-01   0.5</span></span>
-<span><span class="co">#&gt; 107 2026-07-01   0.6</span></span></code></pre></div>
-<hr>
 </div>
 <div class="section level3">
-<h3 id="how-has-inflation-changed-over-time">How has inflation changed over time?<a class="anchor" aria-label="anchor" href="#how-has-inflation-changed-over-time"></a>
+<h3 id="work-and-pay">Work and pay<a class="anchor" aria-label="anchor" href="#work-and-pay"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># CPI annual rate</span></span>
-<span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">cpi</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          date value</span></span>
-<span><span class="co">#&gt; 30 2026-06-01   2.6</span></span>
-<span><span class="co">#&gt; 31 2026-07-01   2.9</span></span>
-<span><span class="co">#&gt; 32 2026-08-01   3.1</span></span>
-<span><span class="co">#&gt; 33 2026-09-01   3.5</span></span>
-<span><span class="co">#&gt; 34 2026-10-01   3.6</span></span>
-<span><span class="co">#&gt; 35 2026-11-01   3.6</span></span>
-<span></span>
-<span><span class="co"># CPIH or RPI</span></span>
-<span><span class="va">cpih</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"cpih"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="va">rpi</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"rpi"</span>, type <span class="op">=</span> <span class="st">"index"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>What you get</th>
+<th>From</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/ons_unemployment.html">ons_unemployment()</a></code></td>
+<td>Unemployment rate, aged 16 and over</td>
+<td>1971</td>
+</tr>
+<tr>
+<td><code><a href="reference/ons_employment.html">ons_employment()</a></code></td>
+<td>Employment rate, aged 16 to 64: all, men or women</td>
+<td>1971</td>
+</tr>
+<tr>
+<td><code><a href="reference/ons_wages.html">ons_wages()</a></code></td>
+<td>Average weekly earnings in Great Britain: GBP a week, growth, or after inflation</td>
+<td>2000</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level3">
-<h3 id="what-is-the-uk-unemployment-rate">What is the UK unemployment rate?<a class="anchor" aria-label="anchor" href="#what-is-the-uk-unemployment-rate"></a>
+<h3 id="any-series-and-saved-files">Any series, and saved files<a class="anchor" aria-label="anchor" href="#any-series-and-saved-files"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Unemployment rate (16+, SA)</span></span>
-<span><span class="va">unemp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_unemployment.html">ons_unemployment</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">unemp</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          date value</span></span>
-<span><span class="co">#&gt; 76 2026-04-01   4.9</span></span>
-<span><span class="co">#&gt; 77 2026-05-01   4.9</span></span>
-<span><span class="co">#&gt; 78 2026-06-01   4.9</span></span>
-<span><span class="co">#&gt; 79 2026-07-01   4.7</span></span>
-<span><span class="co">#&gt; 80 2026-08-01   4.6</span></span>
-<span><span class="co">#&gt; 81 2026-09-01   4.7</span></span></code></pre></div>
-<hr>
+<table class="table">
+<thead><tr>
+<th>Function</th>
+<th>What you get</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/ons_get.html">ons_get()</a></code></td>
+<td>Any ONS time series, by its code</td>
+</tr>
+<tr>
+<td><code><a href="reference/ons_search.html">ons_search()</a></code></td>
+<td>Codes, by the words in the title</td>
+</tr>
+<tr>
+<td><code><a href="reference/clear_cache.html">clear_cache()</a></code></td>
+<td>Deletes the files the package has saved</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level3">
-<h3 id="how-have-wages-changed-over-time">How have wages changed over time?<a class="anchor" aria-label="anchor" href="#how-have-wages-changed-over-time"></a>
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
 </h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Average weekly earnings (GBP)</span></span>
-<span><span class="va">wages</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">wages</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          date value</span></span>
-<span><span class="co">#&gt; 29 2026-05-01   751</span></span>
-<span><span class="co">#&gt; 30 2026-06-01   756</span></span>
-<span><span class="co">#&gt; 31 2026-07-01   757</span></span>
-<span><span class="co">#&gt; 32 2026-08-01   758</span></span>
-<span><span class="co">#&gt; 33 2026-09-01   761</span></span>
-<span><span class="co">#&gt; 34 2026-10-01   762</span></span>
-<span></span>
-<span><span class="co"># Year-on-year growth or real terms</span></span>
-<span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"growth"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="va">real</span>   <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"real"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="what-is-the-average-uk-house-price">What is the average UK house price?<a class="anchor" aria-label="anchor" href="#what-is-the-average-uk-house-price"></a>
-</h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># UK average house price</span></span>
-<span><span class="va">hp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_house_prices.html">ons_house_prices</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">hp</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          date average_price_gbp annual_change_pct</span></span>
-<span><span class="co">#&gt; 29 2026-05-01            271618               2.9</span></span>
-<span><span class="co">#&gt; 30 2026-06-01            271224               1.7</span></span>
-<span><span class="co">#&gt; 31 2026-07-01            274114               2.0</span></span>
-<span><span class="co">#&gt; 32 2026-08-01            274460               1.4</span></span>
-<span><span class="co">#&gt; 33 2026-09-01            273367               1.4</span></span>
-<span><span class="co">#&gt; 34 2026-10-01            272566               1.1</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="what-is-the-uks-trade-balance">What is the UK’s trade balance?<a class="anchor" aria-label="anchor" href="#what-is-the-uks-trade-balance"></a>
-</h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Trade balance (GBP millions, negative = deficit)</span></span>
-<span><span class="va">trade</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_trade.html">ons_trade</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">trade</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          date value</span></span>
-<span><span class="co">#&gt; 29 2026-05-01 -2494</span></span>
-<span><span class="co">#&gt; 30 2026-06-01 -4221</span></span>
-<span><span class="co">#&gt; 31 2026-07-01 -2802</span></span>
-<span><span class="co">#&gt; 32 2026-08-01 -2567</span></span>
-<span><span class="co">#&gt; 33 2026-09-01 -5134</span></span>
-<span><span class="co">#&gt; 34 2026-10-01 -5427</span></span>
-<span></span>
-<span><span class="co"># Exports or imports separately</span></span>
-<span><span class="va">exports</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_trade.html">ons_trade</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"exports"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="how-much-is-the-uk-government-borrowing">How much is the UK government borrowing?<a class="anchor" aria-label="anchor" href="#how-much-is-the-uk-government-borrowing"></a>
-</h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Public sector net borrowing (GBP millions)</span></span>
-<span><span class="va">pf</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_public_finances.html">ons_public_finances</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">pf</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          date value</span></span>
-<span><span class="co">#&gt; 30 2026-06-01 12712</span></span>
-<span><span class="co">#&gt; 31 2026-07-01  -473</span></span>
-<span><span class="co">#&gt; 32 2026-08-01 16057</span></span>
-<span><span class="co">#&gt; 33 2026-09-01 22132</span></span>
-<span><span class="co">#&gt; 34 2026-10-01 16378</span></span>
-<span><span class="co">#&gt; 35 2026-11-01  8675</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="fetching-any-series-by-cdid-code">Fetching any series by CDID code<a class="anchor" aria-label="anchor" href="#fetching-any-series-by-cdid-code"></a>
-</h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># If you know the ONS CDID code, use ons_get() directly</span></span>
-<span><span class="co"># Find codes at https://www.ons.gov.uk/timeseriestool</span></span>
-<span></span>
-<span><span class="co"># GDP growth vs CPI inflation</span></span>
-<span><span class="fu"><a href="reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IHYQ"</span>, <span class="st">"D7G7"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span>, to <span class="op">=</span> <span class="st">"2024-06-30"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date cdid value</span></span>
-<span><span class="co">#&gt; 1 2024-01-01 IHYQ   0.7</span></span>
-<span><span class="co">#&gt; 2 2024-04-01 IHYQ   0.6</span></span>
-<span><span class="co">#&gt; 3 2024-01-01 D7G7   4.0</span></span>
-<span><span class="co">#&gt; 4 2024-02-01 D7G7   3.4</span></span>
-<span><span class="co">#&gt; 5 2024-03-01 D7G7   3.2</span></span>
-<span><span class="co">#&gt; 6 2024-04-01 D7G7   2.3</span></span>
-<span><span class="co">#&gt; 7 2024-05-01 D7G7   2.0</span></span>
-<span><span class="co">#&gt; 8 2024-06-01 D7G7   2.0</span></span>
-<span></span>
-<span><span class="co"># Search for series by keyword</span></span>
-<span><span class="fu"><a href="reference/ons_search.html">ons_search</a></span><span class="op">(</span><span class="st">"GDP growth"</span>, limit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   cdid dataset_id                                         title release_date</span></span>
-<span><span class="co">#&gt; 1 KB82        QNA                 Revisions to GDP CVM growth %   2026-12-22</span></span>
-<span><span class="co">#&gt; 2 KB82        PN2                 Revisions to GDP CVM growth %   2026-02-12</span></span>
-<span><span class="co">#&gt; 3 MNF3        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22</span></span>
-<span><span class="co">#&gt; 4 IHYS        QNA       GDP Deflator: Year on Year growth: SA %   2026-12-22</span></span>
-<span><span class="co">#&gt; 5 MNF4        PN2 GDP Deflator: Quarter on quarter growth: SA %   2026-11-12</span></span></code></pre></div>
-<p>Many codes are in several ONS datasets. <code><a href="reference/ons_get.html">ons_get()</a></code> returns the highest frequency that is still published, from the dataset released last, and says which one it used. Set <code>frequency</code> or <code>dataset</code> to choose.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Annual GDP goes back further than quarterly GDP</span></span>
-<span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="st">"ABMI"</span>, frequency <span class="op">=</span> <span class="st">"annual"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">gdp</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date cdid  value</span></span>
-<span><span class="co">#&gt; 1 1948-01-01 ABMI 468350</span></span>
-<span><span class="co">#&gt; 2 1949-01-01 ABMI 483721</span></span>
-<span><span class="co">#&gt; 3 1950-01-01 ABMI 499756</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">gdp</span>, <span class="st">"series"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"dataset"</span>, <span class="st">"unit"</span>, <span class="st">"release_date"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                                                                     title dataset unit release_date</span></span>
-<span><span class="co">#&gt; 1 Gross Domestic Product: chained volume measures: Seasonally adjusted £m    UKEA  £ m   2026-12-22</span></span></code></pre></div>
-<hr>
+<ul>
+<li>
+<strong>Figures change.</strong> The ONS revises GDP and other figures as more data come in. <code>cache = FALSE</code> gets the latest. The RPI is never revised, and the CPI only in rare cases</li>
+<li>
+<strong>Seasons.</strong> The value of retail sales and the CPI, CPIH and RPI here are not adjusted for the time of year. Everything else that has its own function is</li>
+<li>
+<strong>The RPI</strong> does not meet the standard for accredited official statistics. It is here because pensions, government bonds and contracts still use it</li>
+<li>
+<strong>Trade</strong> includes gold and other precious metals. The headline balance in the ONS’s bulletin leaves them out, because they swing a lot. For that one, use <code>ons_get("FSID")</code>
+</li>
+<li>
+<strong>Jobs figures</strong> come from the Labour Force Survey. The ONS says some volatility remains, above all for mid-2023 and 2024, and advises looking at long-term movements</li>
+<li>
+<strong>Zeros.</strong> A few files have zeros for years without figures, such as GDP a head before 1955. <code><a href="reference/ons_get.html">ons_get()</a></code> points them out</li>
+<li>
+<strong>Saved files.</strong> Downloads are kept for a day in <code>tools::R_user_dir("ons", "cache")</code>. <code>options(ons.cache_ttl = 168)</code> keeps them for a week, and <code>options(ons.cache_dir = "path")</code> keeps them elsewhere</li>
+<li>
+<strong>When the ONS is down,</strong> you get the saved copy and a warning with its date, or an error if there is none</li>
+<li>
+<strong>The search is a beta service.</strong> <code><a href="reference/ons_get.html">ons_get()</a></code> and <code><a href="reference/ons_search.html">ons_search()</a></code> need it, and the ONS <a href="https://developer.ons.gov.uk/" class="external-link">says</a> that it may occasionally change in ways that break programs. The other functions do not use it</li>
+</ul>
 </div>
 </div>
 <div class="section level2">
-<h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
-<p>All downloads are cached locally in your user cache directory. Calls within 24 hours return the cached copy without a network request; after that the series is fetched again, so new releases and revisions come through. Set <code>options(ons.cache_ttl = 168)</code> to keep cached data for a week, or any other number of hours.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Force a fresh download</span></span>
-<span><span class="fu"><a href="reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Remove files older than 7 days</span></span>
-<span><span class="fu"><a href="reference/clear_cache.html">clear_cache</a></span><span class="op">(</span>max_age_days <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Remove all cached files</span></span>
-<span><span class="fu"><a href="reference/clear_cache.html">clear_cache</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<ul>
+<li>Blundell, R., Crawford, C. and Jin, W. (2014). What can wages and employment tell us about the UK’s productivity puzzle? <em>The Economic Journal</em>, 124(576), 377-407. <a href="https://doi.org/10.1111/ecoj.12138" class="external-link">doi:10.1111/ecoj.12138</a>. Finds that real wages fell within jobs after the Great Recession, and that a change in who was working does not explain it. Background for <code>ons_wages("real")</code>.</li>
+<li>Galvão, A. B. and Mitchell, J. (2023). Real-time perceptions of historical GDP data uncertainty. <em>Oxford Bulletin of Economics and Statistics</em>, 85(3), 457-481. <a href="https://doi.org/10.1111/obes.12542" class="external-link">doi:10.1111/obes.12542</a>. Shows that past revisions measure well how uncertain GDP figures are. Read it before you make much of the latest quarter.</li>
+<li>Levell, P. (2015). Is the Carli index flawed? Assessing the case for the new retail price index RPIJ. <em>Journal of the Royal Statistical Society Series A</em>, 178(2), 303-336. <a href="https://doi.org/10.1111/rssa.12061" class="external-link">doi:10.1111/rssa.12061</a>. Makes the case against the Carli formula, which the ONS replaced in a new version of the RPI. Helps to explain why the RPI and the CPI differ.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
@@ -388,70 +353,57 @@
 </colgroup>
 <thead><tr>
 <th>Package</th>
-<th>Description</th>
+<th>What it adds</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/charlescoverdale/boe" class="external-link"><code>boe</code></a></td>
-<td>Bank of England data (rates, monetary policy, financial markets)</td>
+<td><a href="https://github.com/charlescoverdale/boe" class="external-link">boe</a></td>
+<td>Interest rates, exchange rates and forecasts from the Bank of England</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/hmrc" class="external-link"><code>hmrc</code></a></td>
-<td>HM Revenue &amp; Customs tax data</td>
+<td><a href="https://github.com/charlescoverdale/obr" class="external-link">obr</a></td>
+<td>Official forecasts for the economy and public finances</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/obr" class="external-link"><code>obr</code></a></td>
-<td>Office for Budget Responsibility fiscal forecasts</td>
+<td><a href="https://github.com/charlescoverdale/hmrc" class="external-link">hmrc</a></td>
+<td>Tax receipts from HM Revenue and Customs</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/ukhousing" class="external-link"><code>ukhousing</code></a></td>
-<td>UK Land Registry and planning data</td>
+<td><a href="https://github.com/charlescoverdale/ukhousing" class="external-link">ukhousing</a></td>
+<td>House prices, sales and rents</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/fred" class="external-link"><code>fred</code></a></td>
-<td>US Federal Reserve (FRED) data</td>
+<td><a href="https://github.com/charlescoverdale/inflateR" class="external-link">inflateR</a></td>
+<td>Convert amounts of money between years</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/readecb" class="external-link"><code>readecb</code></a></td>
-<td>European Central Bank data</td>
+<td><a href="https://github.com/charlescoverdale/readoecd" class="external-link">readoecd</a></td>
+<td>GDP, prices, unemployment and tax for the 38 members of the OECD</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/readoecd" class="external-link"><code>readoecd</code></a></td>
-<td>OECD international data</td>
+<td><a href="https://CRAN.R-project.org/package=onsr" class="external-link">onsr</a></td>
+<td>Figures by region, age or product from the ONS</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/inflateR" class="external-link"><code>inflateR</code></a></td>
-<td>Inflation adjustment for UK price series</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/inflationkit" class="external-link"><code>inflationkit</code></a></td>
-<td>Inflation analysis (decomposition, persistence, Phillips curve)</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/nowcast" class="external-link"><code>nowcast</code></a></td>
-<td>Economic nowcasting (bridge equations)</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/debtkit" class="external-link"><code>debtkit</code></a></td>
-<td>Debt sustainability analysis</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/inequality" class="external-link"><code>inequality</code></a></td>
-<td>Inequality and poverty measurement</td>
+<td><a href="https://CRAN.R-project.org/package=nomisdata" class="external-link">nomisdata</a></td>
+<td>Jobs, benefits and the census by local area</td>
 </tr>
 </tbody>
 </table>
-<hr>
 </div>
 <div class="section level2">
-<h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>Please report bugs or requests at <a href="https://github.com/charlescoverdale/ons/issues" class="external-link uri">https://github.com/charlescoverdale/ons/issues</a>.</p>
+<p>The package is under the MIT licence. ONS statistics are Crown copyright and published under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" class="external-link">Open Government Licence v3.0</a>. If you publish them, say where they came from:</p>
+<blockquote>
+<p>Source: Office for National Statistics. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+</blockquote>
+<p>This package is not made or endorsed by the ONS. Please report problems at <a href="https://github.com/charlescoverdale/ons/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
 </h2>
-<p>UK economic data, Office for National Statistics, ONS, GDP, CPI, inflation, unemployment, employment, wages, trade, retail sales, house prices, productivity, population, public finances, R package, open data</p>
+<p>Office for National Statistics, ONS, UK economy, CDID, GDP, GDP per head, CPI, CPIH, RPI, inflation, unemployment, employment, average weekly earnings, real wages, retail sales, trade balance, time series</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -487,7 +439,16 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=ons" class="external-link"><img src="https://www.r-pkg.org/badges/version/ons" alt="CRAN status"></a></li>
+<li><a href="https://cran.r-project.org/package=ons" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/ons" alt="CRAN downloads"></a></li>
+<li><a href="https://CRAN.R-project.org/package=ons" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ons" alt="Total Downloads"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>
+<li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>

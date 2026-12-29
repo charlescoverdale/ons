@@ -1,6 +1,6 @@
 # Articles
 
-### Showcase
+### Guides
 
 - [The UK economy in five
   charts](https://charlescoverdale.github.io/ons/articles/economy.md):

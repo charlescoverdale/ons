@@ -2,85 +2,122 @@
 
 ## ons (development version)
 
-Every function was compared with the file it reads on the ONS website,
-over the whole length of each series. The numbers themselves were right.
-These faults were in which file was read, how dates were handled and
-what the help said.
+### Cut to eleven functions
 
-### Changes to results
+The package had 16 functions. The five that went each returned one or
+two series.
+[`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
+returns four of them with the same dates and figures, and the ukhousing
+package has the fifth. What stays is easier to keep right when the ONS
+moves a series, because every code is now in one table.
+
+| Removed | Use instead |
+|----|----|
+| `ons_inactivity()` | `ons_get("LF2M")` |
+| `ons_population()` | `ons_get("UKPOP")` |
+| `ons_productivity()` | `ons_get("LZVB")` for output an hour, `ons_get("A4YM")` for output a worker |
+| `ons_public_finances()` | `ons_get("DZLS")` |
+| `ons_house_prices()` | `ukh_hpi("united-kingdom", from = "1968-04-01")` in the ukhousing package: the ONS has no code for it |
+
+### If you used a removed function
+
+These faults are in version 0.1.5:
+
+- `ons_house_prices()` missed the newest file when it was run on the
+  last day of some months.
+- The help for `ons_population()` said thousands. The figures are
+  people.
+- The help for `ons_inactivity()` said that a figure is dated by the
+  first day of its period. It covers three months and is dated by the
+  middle one.
+- The help gave the wrong first year for `ons_public_finances()`. The
+  figures start in April 1997, not 1993.
+- Dates written day first were misread, as described below.
+
+### Corrections: results change
+
+Results from version 0.1.5 that use any of these should be run again.
 
 - [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
   could return a series at the wrong frequency. Many codes are in
-  several ONS datasets, and it used whichever was released last. After
-  the quarterly national accounts came out, `ons_get("IKBJ")`, the
-  monthly trade balance, returned quarterly figures. It now returns the
-  highest frequency that is still published, from the latest release
-  that has it, and a message names the dataset when there is a choice.
+  several ONS datasets, and it used the one released last. After the
+  quarterly national accounts came out, `ons_get("IKBJ")`, the monthly
+  trade balance, returned quarterly figures. It now returns the highest
+  frequency that is still published, from the latest release that has
+  it. A message names the dataset when there is a choice, and a warning
+  says so if two datasets of the same day have different figures.
 - `ons_retail_sales("value")` left out fuel, while `"volume"` included
-  it. Both now cover all retailers including fuel. The value of sales
-  fell 2.6% in 2020 on this basis, where the old series showed a rise of
-  0.5%. For the old series use `ons_get("J43S")`.
-- [`ons_house_prices()`](https://charlescoverdale.github.io/ons/reference/ons_house_prices.md)
-  missed the newest file on the last day of some months.
+  it. Both now cover all retailers, fuel included. In the ONS’s annual
+  figures the value of sales fell 2.6% in 2020 on this basis, where the
+  old series rose 0.5%. For the old series use `ons_get("J43S")`.
 - [`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.md)
-  returned superseded figures, without a warning, if the download of the
-  latest dataset failed. A failed download is now an error.
+  returned figures that had been revised, without a warning, if the
+  download of the latest dataset failed. That is now an error.
+- Dates such as `"01/02/2024"` were read as the year 1, so a `from` was
+  ignored and a `to` returned nothing. Dates must now be written like
+  `"2024-01-31"`. Anything else is an error, and so is a `from` after
+  `to`.
+- [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
+  returned at most 50 rows, whatever `limit` said. It now returns up to
+  1000, and says how many there are in all. Release dates in summer were
+  a day early.
 
-### New features
+### New
 
 - [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
   has two new arguments. `frequency` picks monthly, quarterly or annual
   figures: annual GDP goes back to 1948 and quarterly GDP to 1955.
   `dataset` picks the ONS dataset.
-- Results carry the ONS title, dataset, unit, frequency and release date
-  in `attr(x, "series")`.
+- `attr(x, "series")` gives the ONS’s title, dataset, unit, frequency
+  and release dates.
+- The help page of each function lists the codes it uses.
 
-### Bug fixes
+### Fixes
 
-- Dates such as `"01/02/2024"` were read as the year 1, so a `from` was
-  ignored and a `to` returned nothing. Dates must now be written
-  YYYY-MM-DD, and anything else is an error, as is a `from` later than
-  `to`. Dates outside a series give a warning that says when it runs.
-- With no connection, most functions said that the ONS had discontinued
-  the series. They now say what went wrong: no connection, too many
-  requests, an error at the ONS, or a series that is no longer there.
-- Requests are spaced out and repeated when the ONS says there were too
-  many. If it asks for a wait of over 20 seconds, that is an error and
-  not a pause that could last an hour. ons now needs httr2 1.2.2 or
-  later.
-- An error page or an empty reply is no longer stored in the cache and
-  read as data. Files stored by earlier versions are downloaded again.
-- Series with a pound sign in their title no longer give warnings about
-  text that cannot be translated.
-- [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
-  gives release dates in London time. Those in summer were a day early.
+- With no connection, most functions said that the ONS may have moved or
+  discontinued the series. They now say what went wrong: no connection,
+  too many requests, an error at the ONS, a web page in place of data,
+  or a series that is no longer there.
+- When the ONS cannot be reached, the saved copy is used, with a warning
+  that gives its date. It used to be an error.
+- Requests are spaced out and tried again when the ONS is busy. A
+  request that hangs is given up after a minute, and tried four times at
+  most. If the ONS asks for a wait of over 20 seconds, you get a message
+  and not a pause that could last an hour.
+- A web page sent in place of data was saved, so the same call went on
+  failing for a day. Every download is now checked first. Files saved by
+  earlier versions are downloaded again.
+- [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
+  and
+  [`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
+  needed the jsonlite package, which was not installed with ons. It now
+  is.
+- A warning says when the ONS has not updated a series for over a year,
+  and
+  [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
+  points out a series that starts with zeros for periods without
+  figures, such as GDP a head before 1955.
+- Dates outside a series give a warning that says when it runs.
+- A wrong choice, such as `ons_cpi("ppi")`, gives a message that names
+  the argument.
 - [`clear_cache()`](https://charlescoverdale.github.io/ons/reference/clear_cache.md)
-  deletes only files that ons downloaded. If you had pointed
-  `options(ons.cache_dir = )` at a folder that held your own work, it
-  deleted every file in it. The default cache folder was never affected.
-  The package’s tests no longer clear your own cache.
-- HTTP requests had no timeout, so a server that accepted the connection
-  and then stopped sending hung the R session. Requests now stop if the
-  connection takes over 20 seconds to open or the transfer stalls for 60
-  seconds. Set `options(ons.timeout = <seconds>)` for a hard cap on each
-  request.
-
-### Documentation
-
-- Unemployment, employment and inactivity are averages of three months,
-  dated by the middle month. The help said the first. Growth in earnings
-  is dated by the last of its three months.
-- [`ons_population()`](https://charlescoverdale.github.io/ons/reference/ons_population.md)
-  is in people, not thousands.
+  deletes only files that ons saved. If you had pointed
+  `options(ons.cache_dir = )` at a folder with your own work, it deleted
+  every file in it. The default folder was never affected.
+- Series with a pound sign in the title no longer give warnings about
+  text that cannot be translated.
+- Unemployment and employment rates are averages of three months, dated
+  by the middle one. The help said the first day of the period. Growth
+  in pay is dated by the last of its three months.
+- The help and the README now have the right base year for
   [`ons_monthly_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_monthly_gdp.md)
-  is an index with 2024 = 100, not 2019.
+  (2024 = 100, not 2019), and the right first dates for GDP, trade,
+  retail sales and the CPI. The help also says that
   [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.md)
-  gives total pay for the level and the growth rate, and regular pay for
-  the real index.
-- The first dates of GDP, trade, public finances, productivity, retail
-  sales and the CPI are corrected.
-- The article “The UK economy in five charts” gave the wrong months for
-  its survey figures on long-term sickness.
+  gives total pay for the level and its growth, and regular pay for the
+  real index, and that
+  [`ons_trade()`](https://charlescoverdale.github.io/ons/reference/ons_trade.md)
+  includes gold.
 
 ## ons 0.1.5
 
@@ -147,14 +184,12 @@ CRAN release: 2026-03-12
   [`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md),
   [`ons_unemployment()`](https://charlescoverdale.github.io/ons/reference/ons_unemployment.md),
   [`ons_employment()`](https://charlescoverdale.github.io/ons/reference/ons_employment.md),
-  [`ons_inactivity()`](https://charlescoverdale.github.io/ons/reference/ons_inactivity.md),
+  `ons_inactivity()`,
   [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.md),
   [`ons_trade()`](https://charlescoverdale.github.io/ons/reference/ons_trade.md),
   [`ons_retail_sales()`](https://charlescoverdale.github.io/ons/reference/ons_retail_sales.md),
-  [`ons_house_prices()`](https://charlescoverdale.github.io/ons/reference/ons_house_prices.md),
-  [`ons_productivity()`](https://charlescoverdale.github.io/ons/reference/ons_productivity.md),
-  [`ons_population()`](https://charlescoverdale.github.io/ons/reference/ons_population.md),
-  [`ons_public_finances()`](https://charlescoverdale.github.io/ons/reference/ons_public_finances.md).
+  `ons_house_prices()`, `ons_productivity()`, `ons_population()`,
+  `ons_public_finances()`.
 - Generic fetch:
   [`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md)
   fetches any series by CDID code.

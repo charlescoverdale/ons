@@ -17,7 +17,7 @@ This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the [full
 source](https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig)
-has every line. The data were downloaded from the ONS on 26 December
+has every line. The data were downloaded from the ONS on 29 December
 2026. ONS series are revised with each release, so later downloads may
 differ slightly.
 
@@ -30,8 +30,8 @@ library(ons)
 
 CPI has an annual rate for each of its twelve spending groups, and for
 the classes within them. Lay them side by side as a heat map and the
-2022 spike shows its shape: energy first, then food, then almost
-everything.
+2022 spike shows its shape: energy went up by far the most, but nothing
+was spared.
 
 ``` r
 
@@ -68,10 +68,9 @@ the 2% target.](figures/economy-heat-chart-1.png)
 Gas, electricity and other fuels cost 89.7% more in October 2022 than a
 year earlier. By then inflation had already spread: in April 2022 every
 one of the twelve spending groups was rising faster than the 2% target,
-and six of them went on to peak at 10% or more. Food was among the last
-to peak, at 19.1% in March 2023, as higher costs worked their way
-through farms, factories and shops. The blue cells in 2024 are energy
-prices falling back as the price cap came down.
+and six of them peaked at 10% or more. Food peaked five months after
+energy, at 19.1% in March 2023. The dark blue stretch from late 2023 to
+early 2025 is energy prices falling back as the price cap came down.
 
 ## 2. What drove the 2022 inflation spike
 
@@ -117,11 +116,12 @@ at 11.1% in October 2022, the highest in a series that starts in 1989.
 Two groups together contributed 50% of it: housing, water and fuels, and
 food and soft drinks. Most of the housing group’s 3.7 points came from
 gas, electricity and other fuels: their CPI weight times their annual
-rate gives roughly 3.2 points, an estimate because the ONS does not
-publish that class’s contribution. Fuel pushed up transport, and
-restaurants and hotels passed on their own food and energy costs. As the
-energy cap fell in 2023 and 2024 the housing bar turned negative and
-dragged inflation down; by November 2026 it was 3.6%.
+rate gives roughly 3.2 points, an estimate because the ONS has no series
+for that class’s contribution. For CPIH, in which energy weighs less,
+the ONS [put it at 2.59
+points](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022).
+As the energy cap fell in 2023 and 2024 the housing bar turned negative
+and dragged inflation down; by November 2026 it was 3.6%.
 
 ## 3. Real pay is barely above its 2008 peak
 
@@ -161,9 +161,9 @@ pay rose by the same proportion in 2.3 years.
 
 ## 4. GDP and the trend it left behind
 
-`ons_gdp("level")` returns real GDP in pounds per quarter. Fit the 2010s
-growth rate and project it forward, and the gap that opened in 2020 has
-not closed.
+`ons_gdp("level")` returns real GDP in GBP million a quarter. Fit the
+2010s growth rate and project it forward, and the gap that opened in
+2020 has not closed.
 
 ``` r
 
@@ -186,22 +186,22 @@ second quarter of 2020, recovered, but has grown more slowly since and
 is 8.6% below the projected trend in Q3
 2026.](figures/economy-gdp-chart-1.png)
 
-The economy grew 2.2% a year through the 2010s. Since the end of 2019 it
-has grown 6.9% in total, or 1.0% a year, leaving GDP in Q3 2026 8.6%
-below where the old trend would have put it. Spread across a growing
-population the picture is starker: GDP per head, from `ons_get("IHXW")`,
-is only 2.3% above its level at the end of 2019. The trend window starts
-in 2010, once the economy was growing again after the financial crisis,
-and stops before the pandemic, so it measures a decade of ordinary
-growth rather than a slump or a rebound. A linear trend is a yardstick,
-not a forecast: the 2010s were themselves slow by earlier standards.
+The trend of the 2010s is growth of 2.2% a year. Since the end of 2019
+the economy has grown 6.9% in total, or 1.0% a year, leaving GDP in Q3
+2026 8.6% below where the old trend would have put it. Spread across a
+growing population the picture is starker: GDP per head, from
+`ons_get("IHXW")`, is only 2.3% above its level at the end of 2019. The
+trend window starts in 2010, once the economy was growing again after
+the financial crisis, and stops before the pandemic, so it measures a
+decade of ordinary growth rather than a slump or a rebound. It is a
+yardstick, not a forecast: the 2010s were themselves slow by earlier
+standards.
 
 ## 5. Long-term sickness keeps millions out of the workforce
 
 People aged 16 to 64 who neither have a job nor are looking for one are
-economically inactive, and the Labour Force Survey asks them why.
-[`ons_inactivity()`](https://charlescoverdale.github.io/ons/reference/ons_inactivity.md)
-returns the total; the reasons each have a code.
+economically inactive, and the Labour Force Survey asks them why. The
+total and each reason have a code.
 
 ``` r
 
@@ -233,7 +233,6 @@ of the workforce because of long-term sickness. That rose to 2.85
 million in September to November 2023 and stood at 2.70 million in
 August to October 2026: 30% of all inactive people of working age, and
 the most common reason in every three-month period since July to
-September 2021. The Labour Force Survey has struggled with falling
-response rates since 2023 and was reweighted in 2024, so treat its
-recent levels as approximate; the size of the rise since 2019 is not in
-doubt.
+September 2021. The ONS warns that its Labour Force Survey figures are
+still volatile, above all for mid-2023 and 2024, and advises looking at
+long-term movements.

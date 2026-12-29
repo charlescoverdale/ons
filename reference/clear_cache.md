@@ -1,8 +1,9 @@
-# Clear the local download cache
+# Delete the saved copies of ONS files
 
-Removes cached data files stored by this package. By default all cached
-files are deleted. Use `max_age_days` to remove only files older than a
-given number of days.
+Every download is saved in `tools::R_user_dir("ons", "cache")`, or in
+the folder set with `options(ons.cache_dir = )`, and used again for a
+day. For another time, set `options(ons.cache_ttl = )` to a number of
+hours. In a folder of your own, only files that ons saved are deleted.
 
 ## Usage
 
@@ -14,32 +15,18 @@ clear_cache(max_age_days = NULL)
 
 - max_age_days:
 
-  Numeric. If supplied, only files older than this many days are
-  removed. If `NULL` (the default), all cached files are removed.
+  Delete only copies older than this many days. The default, `NULL`,
+  deletes them all.
 
 ## Value
 
-Invisibly returns `NULL`. Called for its side effect of deleting cached
-files.
-
-## Details
-
-In a folder set with `options(ons.cache_dir = )`, only files that ons
-downloaded are deleted. Anything else there is left alone.
-
-## See also
-
-Other data access:
-[`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md),
-[`ons_search()`](https://charlescoverdale.github.io/ons/reference/ons_search.md)
+`NULL`, invisibly. A message says how many files were deleted.
 
 ## Examples
 
 ``` r
-# \donttest{
 op <- options(ons.cache_dir = file.path(tempdir(), "ons"))
-clear_cache()
-#> ℹ No cache directory found.
+clear_cache(max_age_days = 7)
+#> Deleted 0 saved files from /tmp/RtmpR6WBGe/ons.
 options(op)
-# }
 ```

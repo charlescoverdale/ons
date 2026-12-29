@@ -31,14 +31,19 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/economy.html">The UK economy in five charts</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons"><span class="fa fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -70,7 +75,7 @@ and <code><a href="../reference/ons_wages.html">ons_wages()</a></code>, and reac
 <p>This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the <a href="https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig" class="external-link">full
-source</a> has every line. The data were downloaded from the ONS on 26
+source</a> has every line. The data were downloaded from the ONS on 29
 December 2026. ONS series are revised with each release, so later
 downloads may differ slightly.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -80,8 +85,8 @@ downloads may differ slightly.</p>
 </h2>
 <p>CPI has an annual rate for each of its twelve spending groups, and
 for the classes within them. Lay them side by side as a heat map and the
-2022 spike shows its shape: energy first, then food, then almost
-everything.</p>
+2022 spike shows its shape: energy went up by far the most, but nothing
+was spared.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  D7G8 <span class="op">=</span> <span class="st">"Food and soft drinks"</span>, D7G9 <span class="op">=</span> <span class="st">"Alcohol and tobacco"</span>,</span>
@@ -107,10 +112,10 @@ everything.</p>
 <p>Gas, electricity and other fuels cost 89.7% more in October 2022 than
 a year earlier. By then inflation had already spread: in April 2022
 every one of the twelve spending groups was rising faster than the 2%
-target, and six of them went on to peak at 10% or more. Food was among
-the last to peak, at 19.1% in March 2023, as higher costs worked their
-way through farms, factories and shops. The blue cells in 2024 are
-energy prices falling back as the price cap came down.</p>
+target, and six of them peaked at 10% or more. Food peaked five months
+after energy, at 19.1% in March 2023. The dark blue stretch from late
+2023 to early 2025 is energy prices falling back as the price cap came
+down.</p>
 </div>
 <div class="section level2">
 <h2 id="what-drove-the-2022-inflation-spike">2. What drove the 2022 inflation spike<a class="anchor" aria-label="anchor" href="#what-drove-the-2022-inflation-spike"></a>
@@ -148,11 +153,12 @@ peaked at 11.1% in October 2022, the highest in a series that starts in
 1989. Two groups together contributed 50% of it: housing, water and
 fuels, and food and soft drinks. Most of the housing group’s 3.7 points
 came from gas, electricity and other fuels: their CPI weight times their
-annual rate gives roughly 3.2 points, an estimate because the ONS does
-not publish that class’s contribution. Fuel pushed up transport, and
-restaurants and hotels passed on their own food and energy costs. As the
-energy cap fell in 2023 and 2024 the housing bar turned negative and
-dragged inflation down; by November 2026 it was 3.6%.</p>
+annual rate gives roughly 3.2 points, an estimate because the ONS has no
+series for that class’s contribution. For CPIH, in which energy weighs
+less, the ONS <a href="https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022" class="external-link">put
+it at 2.59 points</a>. As the energy cap fell in 2023 and 2024 the
+housing bar turned negative and dragged inflation down; by November 2026
+it was 3.6%.</p>
 </div>
 <div class="section level2">
 <h2 id="real-pay-is-barely-above-its-2008-peak">3. Real pay is barely above its 2008 peak<a class="anchor" aria-label="anchor" href="#real-pay-is-barely-above-its-2008-peak"></a>
@@ -184,9 +190,9 @@ pay rose by the same proportion in 2.3 years.</p>
 <div class="section level2">
 <h2 id="gdp-and-the-trend-it-left-behind">4. GDP and the trend it left behind<a class="anchor" aria-label="anchor" href="#gdp-and-the-trend-it-left-behind"></a>
 </h2>
-<p><code>ons_gdp("level")</code> returns real GDP in pounds per quarter.
-Fit the 2010s growth rate and project it forward, and the gap that
-opened in 2020 has not closed.</p>
+<p><code>ons_gdp("level")</code> returns real GDP in GBP million a
+quarter. Fit the 2010s growth rate and project it forward, and the gap
+that opened in 2020 has not closed.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span><span class="st">"level"</span>, from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
 <span></span>
@@ -200,24 +206,23 @@ opened in 2020 has not closed.</p>
 <span><span class="co">#&gt; trend_growth_pct          gap_pct </span></span>
 <span><span class="co">#&gt;             2.23            -8.60</span></span></code></pre></div>
 <p><img src="figures/economy-gdp-chart-1.png" alt="Line chart of UK quarterly real GDP from 2010 to Q3 2026 with the 2010 to 2019 trend of 2.2% a year projected forward. GDP fell 19.9% in the second quarter of 2020, recovered, but has grown more slowly since and is 8.6% below the projected trend in Q3 2026." width="100%"></p>
-<p>The economy grew 2.2% a year through the 2010s. Since the end of 2019
-it has grown 6.9% in total, or 1.0% a year, leaving GDP in Q3 2026 8.6%
-below where the old trend would have put it. Spread across a growing
-population the picture is starker: GDP per head, from
+<p>The trend of the 2010s is growth of 2.2% a year. Since the end of
+2019 the economy has grown 6.9% in total, or 1.0% a year, leaving GDP in
+Q3 2026 8.6% below where the old trend would have put it. Spread across
+a growing population the picture is starker: GDP per head, from
 <code>ons_get("IHXW")</code>, is only 2.3% above its level at the end of
 2019. The trend window starts in 2010, once the economy was growing
 again after the financial crisis, and stops before the pandemic, so it
-measures a decade of ordinary growth rather than a slump or a rebound. A
-linear trend is a yardstick, not a forecast: the 2010s were themselves
-slow by earlier standards.</p>
+measures a decade of ordinary growth rather than a slump or a rebound.
+It is a yardstick, not a forecast: the 2010s were themselves slow by
+earlier standards.</p>
 </div>
 <div class="section level2">
 <h2 id="long-term-sickness-keeps-millions-out-of-the-workforce">5. Long-term sickness keeps millions out of the workforce<a class="anchor" aria-label="anchor" href="#long-term-sickness-keeps-millions-out-of-the-workforce"></a>
 </h2>
 <p>People aged 16 to 64 who neither have a job nor are looking for one
 are economically inactive, and the Labour Force Survey asks them why.
-<code><a href="../reference/ons_inactivity.html">ons_inactivity()</a></code> returns the total; the reasons each have a
-code.</p>
+The total and each reason have a code.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reasons</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>LF69 <span class="op">=</span> <span class="st">"Long-term sick"</span>, LF63 <span class="op">=</span> <span class="st">"Students"</span>,</span>
 <span>             LF65 <span class="op">=</span> <span class="st">"Family or home"</span>, LF6B <span class="op">=</span> <span class="st">"Retired"</span>,</span>
@@ -238,10 +243,9 @@ out of the workforce because of long-term sickness. That rose to 2.85
 million in September to November 2023 and stood at 2.70 million in
 August to October 2026: 30% of all inactive people of working age, and
 the most common reason in every three-month period since July to
-September 2021. The Labour Force Survey has struggled with falling
-response rates since 2023 and was reweighted in 2024, so treat its
-recent levels as approximate; the size of the rise since 2019 is not in
-doubt.</p>
+September 2021. The ONS warns that its Labour Force Survey figures are
+still volatile, above all for mid-2023 and 2024, and advises looking at
+long-term movements.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

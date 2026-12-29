@@ -1,8 +1,7 @@
-# Download average weekly earnings
+# Average weekly earnings
 
-Downloads average weekly earnings (AWE) for the whole economy in Great
-Britain from the ONS. All measures are seasonally adjusted. Available
-from January 2000 (growth from March 2001).
+Average pay before tax for employees in Great Britain, from January 2000
+(growth from March 2001).
 
 ## Usage
 
@@ -17,56 +16,73 @@ ons_wages(
 
 ## Source
 
-<https://www.ons.gov.uk>
+<https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours>
 
 ## Arguments
 
 - measure:
 
-  Character. One of `"level"` (default, total pay in GBP per week),
-  `"growth"` (total pay, average of three months on the same three a
-  year earlier, percent), or `"real"` (index of regular pay after
-  inflation, 2015 = 100).
+  `"level"` for total pay in GBP a week, `"growth"` for total pay over
+  three months compared with the same three a year before, in per cent,
+  or `"real"` for an index of regular pay after inflation, with 2015 =
+  100.
 
-- from:
+- from, to:
 
-  Date or character (YYYY-MM-DD). Start date. Defaults to `NULL` (all
-  available data).
-
-- to:
-
-  Date or character (YYYY-MM-DD). End date. Defaults to `NULL`.
+  First and last date to keep, as a `Date` or as text such as
+  `"2020-01-31"`. A period is kept if its first day is between them. The
+  default, `NULL`, keeps everything.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  `TRUE` uses a saved copy that is under a day old, if there is one.
+  `FALSE` downloads again.
 
 ## Value
 
-A data frame with columns:
+A data frame with one row for each month and the columns
 
 - date:
 
-  Date. First day of the month. For growth, the last month of the three.
+  Date. The first day of the month. For growth, that is the last month
+  of the three.
 
 - value:
 
-  Numeric. Earnings level (GBP), growth rate (percent), or real index.
+  Number. GBP a week, per cent, or the index.
 
-`attr(x, "series")` is a one-row data frame with the ONS title, dataset,
-unit, frequency and release date.
+`attr(x, "series")` describes the series, as in
+[`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md).
 
 ## Details
 
-The level and the growth rate are for total pay, which includes bonuses.
-The real index is for regular pay, which does not, so its growth is not
-the growth rate less inflation.
+The level and its growth are for total pay, which includes bonuses but
+not backdated pay. The real index is for regular pay, without bonuses,
+and takes out inflation as measured by CPIH. So its growth is not the
+growth of total pay less the CPI. For real total pay, use
+`ons_get("A2FD")`.
+
+On 15 December 2026 the ONS said that a fault in the tax data behind its
+register of businesses may have made growth in pay about 0.2 percentage
+points too low during 2026.
+
+## Series used
+
+- `"level"`: KAB9, from dataset LMS, seasonally adjusted. The ONS calls
+  it "AWE: Whole Economy Level (GBP): Seasonally Adjusted Total Pay".
+
+- `"growth"`: KAC3, from dataset LMS, seasonally adjusted. The ONS calls
+  it "AWE: Whole Economy Year on Year Three Month Average Growth (%):
+  Seasonally Adjusted Total Pay".
+
+- `"real"`: A2F8, from dataset EMP, seasonally adjusted. The ONS calls
+  it "AWE: Whole Economy Real Terms Index: Seasonally Adjusted Regular
+  Pay".
 
 ## See also
 
-Other labour market:
+Other work and pay:
 [`ons_employment()`](https://charlescoverdale.github.io/ons/reference/ons_employment.md),
-[`ons_inactivity()`](https://charlescoverdale.github.io/ons/reference/ons_inactivity.md),
 [`ons_unemployment()`](https://charlescoverdale.github.io/ons/reference/ons_unemployment.md)
 
 ## Examples
@@ -74,93 +90,19 @@ Other labour market:
 ``` r
 # \donttest{
 op <- options(ons.cache_dir = tempdir())
-try(ons_wages(from = "2020-01-01"))
-#> ℹ Fetching average weekly earnings (level)
-#> ✔ Fetching average weekly earnings (level) [56ms]
-#> 
+try(ons_wages("real", from = "2026-01-01"))
+#> Downloading A2F8 (EMP) from the ONS.
 #>          date value
-#> 1  2020-01-01   546
-#> 2  2020-02-01   547
-#> 3  2020-03-01   529
-#> 4  2020-04-01   529
-#> 5  2020-05-01   531
-#> 6  2020-06-01   532
-#> 7  2020-07-01   541
-#> 8  2020-08-01   552
-#> 9  2020-09-01   558
-#> 10 2020-10-01   563
-#> 11 2020-11-01   569
-#> 12 2020-12-01   570
-#> 13 2021-01-01   570
-#> 14 2021-02-01   569
-#> 15 2021-03-01   551
-#> 16 2021-04-01   576
-#> 17 2021-05-01   581
-#> 18 2021-06-01   578
-#> 19 2021-07-01   581
-#> 20 2021-08-01   584
-#> 21 2021-09-01   585
-#> 22 2021-10-01   589
-#> 23 2021-11-01   591
-#> 24 2021-12-01   606
-#> 25 2022-01-01   602
-#> 26 2022-02-01   603
-#> 27 2022-03-01   608
-#> 28 2022-04-01   606
-#> 29 2022-05-01   606
-#> 30 2022-06-01   614
-#> 31 2022-07-01   615
-#> 32 2022-08-01   620
-#> 33 2022-09-01   620
-#> 34 2022-10-01   627
-#> 35 2022-11-01   634
-#> 36 2022-12-01   635
-#> 37 2023-01-01   639
-#> 38 2023-02-01   643
-#> 39 2023-03-01   643
-#> 40 2023-04-01   652
-#> 41 2023-05-01   655
-#> 42 2023-06-01   671
-#> 43 2023-07-01   665
-#> 44 2023-08-01   665
-#> 45 2023-09-01   671
-#> 46 2023-10-01   663
-#> 47 2023-11-01   670
-#> 48 2023-12-01   672
-#> 49 2024-01-01   675
-#> 50 2024-02-01   679
-#> 51 2024-03-01   683
-#> 52 2024-04-01   688
-#> 53 2024-05-01   692
-#> 54 2024-06-01   692
-#> 55 2024-07-01   694
-#> 56 2024-08-01   697
-#> 57 2024-09-01   703
-#> 58 2024-10-01   705
-#> 59 2024-11-01   707
-#> 60 2024-12-01   715
-#> 61 2025-01-01   710
-#> 62 2025-02-01   718
-#> 63 2025-03-01   722
-#> 64 2025-04-01   720
-#> 65 2025-05-01   724
-#> 66 2025-06-01   725
-#> 67 2025-07-01   729
-#> 68 2025-08-01   734
-#> 69 2025-09-01   734
-#> 70 2025-10-01   740
-#> 71 2025-11-01   739
-#> 72 2025-12-01   738
-#> 73 2026-01-01   743
-#> 74 2026-02-01   746
-#> 75 2026-03-01   756
-#> 76 2026-04-01   753
-#> 77 2026-05-01   751
-#> 78 2026-06-01   756
-#> 79 2026-07-01   757
-#> 80 2026-08-01   758
-#> 81 2026-09-01   761
-#> 82 2026-10-01   762
+#> 1  2026-01-01 108.7
+#> 2  2026-02-01 108.7
+#> 3  2026-03-01 108.4
+#> 4  2026-04-01 108.9
+#> 5  2026-05-01 109.1
+#> 6  2026-06-01 109.4
+#> 7  2026-07-01 109.1
+#> 8  2026-08-01 109.0
+#> 9  2026-09-01 108.5
+#> 10 2026-10-01 108.6
 options(op)
 # }
 ```

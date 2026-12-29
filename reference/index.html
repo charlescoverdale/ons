@@ -16,11 +16,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/economy.html">The UK economy in five charts</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ons"><span class="fa fa-github"></span></a></li>
       </ul></div>
 
 
@@ -33,9 +36,9 @@
     </div>
 
     <div class="section level2">
-      <h2 id="economic-indicators">Economic Indicators<a class="anchor" aria-label="anchor" href="#economic-indicators"></a></h2>
+      <h2 id="prices-output-and-trade">Prices, output and trade<a class="anchor" aria-label="anchor" href="#prices-output-and-trade"></a></h2>
 
-      <div class="section-desc"><p>GDP, inflation, productivity, and population</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -44,42 +47,42 @@
 
       <dl><dt>
 
+          <code><a href="ons_cpi.html">ons_cpi()</a></code>
+
+        </dt>
+        <dd>Consumer price inflation: CPI, CPIH and RPI</dd>
+
+        <dt>
+
           <code><a href="ons_gdp.html">ons_gdp()</a></code>
 
         </dt>
-        <dd>Download GDP data</dd>
+        <dd>Gross domestic product, by quarter</dd>
 
         <dt>
 
           <code><a href="ons_monthly_gdp.html">ons_monthly_gdp()</a></code>
 
         </dt>
-        <dd>Download monthly GDP estimate</dd>
+        <dd>Monthly estimate of GDP</dd>
 
         <dt>
 
-          <code><a href="ons_cpi.html">ons_cpi()</a></code>
+          <code><a href="ons_retail_sales.html">ons_retail_sales()</a></code>
 
         </dt>
-        <dd>Download consumer price inflation</dd>
+        <dd>Retail sales</dd>
 
         <dt>
 
-          <code><a href="ons_productivity.html">ons_productivity()</a></code>
+          <code><a href="ons_trade.html">ons_trade()</a></code>
 
         </dt>
-        <dd>Download labour productivity</dd>
-
-        <dt>
-
-          <code><a href="ons_population.html">ons_population()</a></code>
-
-        </dt>
-        <dd>Download population estimates</dd>
+        <dd>Trade with the rest of the world</dd>
       </dl></div><div class="section level2">
-      <h2 id="labour-market">Labour Market<a class="anchor" aria-label="anchor" href="#labour-market"></a></h2>
+      <h2 id="work-and-pay">Work and pay<a class="anchor" aria-label="anchor" href="#work-and-pay"></a></h2>
 
-      <div class="section-desc"><p>Employment, unemployment, inactivity, and wages</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -91,78 +94,25 @@
           <code><a href="ons_unemployment.html">ons_unemployment()</a></code>
 
         </dt>
-        <dd>Download unemployment rate</dd>
+        <dd>Unemployment rate</dd>
 
         <dt>
 
           <code><a href="ons_employment.html">ons_employment()</a></code>
 
         </dt>
-        <dd>Download employment rate</dd>
-
-        <dt>
-
-          <code><a href="ons_inactivity.html">ons_inactivity()</a></code>
-
-        </dt>
-        <dd>Download economic inactivity</dd>
+        <dd>Employment rate</dd>
 
         <dt>
 
           <code><a href="ons_wages.html">ons_wages()</a></code>
 
         </dt>
-        <dd>Download average weekly earnings</dd>
+        <dd>Average weekly earnings</dd>
       </dl></div><div class="section level2">
-      <h2 id="trade-retail">Trade &amp; Retail<a class="anchor" aria-label="anchor" href="#trade-retail"></a></h2>
-
-      <div class="section-desc"><p>International trade and retail sales</p></div>
-
-      <dl></dl></div><div class="section level2">
+      <h2 id="any-series">Any series<a class="anchor" aria-label="anchor" href="#any-series"></a></h2>
 
 
-
-
-      <dl><dt>
-
-          <code><a href="ons_trade.html">ons_trade()</a></code>
-
-        </dt>
-        <dd>Download UK trade data</dd>
-
-        <dt>
-
-          <code><a href="ons_retail_sales.html">ons_retail_sales()</a></code>
-
-        </dt>
-        <dd>Download retail sales index</dd>
-      </dl></div><div class="section level2">
-      <h2 id="housing-public-finances">Housing &amp; Public Finances<a class="anchor" aria-label="anchor" href="#housing-public-finances"></a></h2>
-
-      <div class="section-desc"><p>House prices and government borrowing</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="ons_house_prices.html">ons_house_prices()</a></code>
-
-        </dt>
-        <dd>Download UK house prices</dd>
-
-        <dt>
-
-          <code><a href="ons_public_finances.html">ons_public_finances()</a></code>
-
-        </dt>
-        <dd>Download public sector finances</dd>
-      </dl></div><div class="section level2">
-      <h2 id="general">General<a class="anchor" aria-label="anchor" href="#general"></a></h2>
-
-      <div class="section-desc"><p>Fetch any series or search the ONS catalogue</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -174,7 +124,7 @@
           <code><a href="ons_get.html">ons_get()</a></code>
 
         </dt>
-        <dd>Download any ONS time series by CDID code</dd>
+        <dd>Any ONS time series, by its code</dd>
 
         <dt>
 
@@ -183,9 +133,9 @@
         </dt>
         <dd>Search for ONS time series</dd>
       </dl></div><div class="section level2">
-      <h2 id="utilities">Utilities<a class="anchor" aria-label="anchor" href="#utilities"></a></h2>
+      <h2 id="saved-files">Saved files<a class="anchor" aria-label="anchor" href="#saved-files"></a></h2>
 
-      <div class="section-desc"><p>Cache management</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -197,23 +147,7 @@
           <code><a href="clear_cache.html">clear_cache()</a></code>
 
         </dt>
-        <dd>Clear the local download cache</dd>
-      </dl></div><div class="section level2">
-      <h2 id="package">Package<a class="anchor" aria-label="anchor" href="#package"></a></h2>
-
-
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="ons-package.html">ons</a></code> <code><a href="ons-package.html">ons-package</a></code>
-
-        </dt>
-        <dd>ons: Download Data from the 'Office for National Statistics'</dd>
+        <dd>Delete the saved copies of ONS files</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
