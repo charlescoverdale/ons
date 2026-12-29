@@ -66,7 +66,7 @@ ons_cpi(
 - `measure`: `"cpi"`, `"cpih"` or `"rpi"`.
 - `type`: `"rate"` for the change in prices over twelve months, in per cent, or `"index"` for the level of prices: 2015 = 100 for the CPI and CPIH, January 1987 = 100 for the RPI.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -108,7 +108,7 @@ ons_employment(
 
 - `group`: `"total"`, `"male"` or `"female"`.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -150,7 +150,7 @@ ons_gdp(
 
 - `measure`: `"growth"` on the quarter before, `"yoy"` for growth on the same quarter a year before, `"level"` for GDP after inflation (the ONS calls it a chained volume measure), or `"nominal"` for GDP in the prices of the time.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -194,7 +194,7 @@ ons_get(
 
 - `cdid`: One or more codes, up to 50, such as `"IHYQ"` for growth in GDP. Small letters work too.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 - `frequency`: `"monthly"`, `"quarterly"` or `"annual"`. Annual figures can go back further: GDP is annual from 1948 and quarterly from 1955.
 - `dataset`: One ONS dataset, such as `"QNA"`: see `dataset_id` in `ons_search()`.
 
@@ -241,7 +241,7 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 **Arguments**
 
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -283,7 +283,7 @@ ons_retail_sales(
 
 - `type`: `"volume"` for the quantity bought, or `"value"` for the money spent.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -361,7 +361,7 @@ ons_trade(
 
 - `measure`: `"balance"` for exports less imports, which is negative when the UK buys more than it sells, or `"exports"` or `"imports"`.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -397,7 +397,7 @@ ons_unemployment(from = NULL, to = NULL, cache = TRUE)
 **Arguments**
 
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 
@@ -439,7 +439,7 @@ ons_wages(
 
 - `measure`: `"level"` for total pay in GBP a week, `"growth"` for total pay over three months compared with the same three a year before, in per cent, or `"real"` for an index of regular pay after inflation, with 2015 = 100.
 - `from, to`: First and last date to keep, as a `Date` or as text such as `"2020-01-31"`. A period is kept if its first day is between them. The default, `NULL`, keeps everything.
-- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one. `FALSE` downloads again.
+- `cache`: `TRUE` uses a saved copy that is under a day old, if there is one, unless new figures were due since. `FALSE` downloads again.
 
 **Returns**
 

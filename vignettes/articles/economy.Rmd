@@ -29,8 +29,8 @@ library(ons)
 
 ## 1. How inflation spread in 2022
 
-CPI has an annual rate for each of its twelve spending groups, and for the
-classes within them. Lay them side by side as a heat map and the 2022
+CPI has an annual rate for each of its twelve divisions of spending, and for the
+groups within them. Lay them side by side as a heat map and the 2022
 spike shows its shape: energy went up by far the most, but nothing was spared.
 
 
@@ -42,7 +42,7 @@ groups <- c(
   D7GF = "Communication", D7GG = "Recreation and culture",
   D7GH = "Education", D7GI = "Restaurants and hotels",
   D7GJ = "Other goods and services",
-  D7GT = "Gas, electricity and fuels"   # a class within housing
+  D7GT = "Gas, electricity and fuels"   # a group within housing
 )
 rates <- ons_get(names(groups), from = "2019-01-01")
 rates$group <- groups[rates$cdid]
@@ -60,7 +60,7 @@ head(peaks[order(-peaks$value), c("group", "date", "value")], 4)
 
 
 
-<img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to November 2026: the headline rate, the twelve spending groups and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve groups was above the 2% target." width="100%" />
+<img src="figures/economy-heat-chart-1.png" alt="Heat map of 12-month CPI inflation in the UK from January 2019 to November 2026: the headline rate, the twelve divisions of spending and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at 89.7% in October 2022 and food at 19.1% in March 2023. In April 2022 every one of the twelve divisions was above the 2% target." width="100%" />
 
 Gas, electricity and other fuels cost 89.7% more in
 October 2022 than a year earlier. By then inflation had
@@ -117,7 +117,7 @@ of it: housing, water and fuels, and food and soft drinks. Most of the
 housing group's 3.7 points came from gas, electricity and
 other fuels: their CPI weight times their annual rate gives roughly
 3.2 points, an estimate because the ONS has no series for that
-class's contribution. For CPIH, in which energy weighs less, the ONS
+group's contribution. For CPIH, in which energy weighs less, the ONS
 [put it at 2.59 points](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022).
 As the energy cap
 fell in 2023 and 2024 the housing bar turned negative and dragged

@@ -27,6 +27,15 @@ ONS_FREQUENCIES <- c("monthly", "quarterly", "annual")
 #' the newest one are read only if you name them. A warning tells you if the ONS has
 #' not updated a series for over a year.
 #'
+#' @section Signs and frequencies:
+#' The figures are as the ONS publishes them. A few codes have the opposite sign to
+#' their title: `"J5II"`, "Net Borrowing", is negative when the government borrows.
+#' `"DZLS"` is the same with the usual sign.
+#'
+#' If you ask for codes of different frequencies at once, a quarter carries the date
+#' of its first month, as that month does. `attr(x, "series")` has the frequency of
+#' each code.
+#'
 #' @section If the ONS changes its search:
 #' `ons_get()` and [ons_search()] ask the ONS search service, at
 #' `api.beta.ons.gov.uk`, where a code is. The ONS says that this service "is
@@ -40,8 +49,8 @@ ONS_FREQUENCIES <- c("monthly", "quarterly", "annual")
 #' @param from,to First and last date to keep, as a `Date` or as text such as
 #'   `"2020-01-31"`. A period is kept if its first day is between them. The
 #'   default, `NULL`, keeps everything.
-#' @param cache `TRUE` uses a saved copy that is under a day old, if there is one.
-#'   `FALSE` downloads again.
+#' @param cache `TRUE` uses a saved copy that is under a day old, if there is one,
+#'   unless new figures were due since. `FALSE` downloads again.
 #' @param frequency `"monthly"`, `"quarterly"` or `"annual"`. Annual figures can
 #'   go back further: GDP is annual from 1948 and quarterly from 1955.
 #' @param dataset One ONS dataset, such as `"QNA"`: see `dataset_id` in

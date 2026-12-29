@@ -21,8 +21,8 @@ ons_employment(
 \code{"2020-01-31"}. A period is kept if its first day is between them. The
 default, \code{NULL}, keeps everything.}
 
-\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one.
-\code{FALSE} downloads again.}
+\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one,
+unless new figures were due since. \code{FALSE} downloads again.}
 }
 \value{
 A data frame with one row for each month and the columns

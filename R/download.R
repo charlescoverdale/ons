@@ -16,7 +16,8 @@ ons_download <- function(url, check, what, cache = TRUE) {
   saved <- read_saved(file, url)
   day   <- if (!is.null(saved)) format(file.mtime(file), "%Y-%m-%d")
   if (cache && !is.null(saved) &&
-      difftime(Sys.time(), file.mtime(file), units = "hours") < ons_cache_ttl()) {
+      difftime(Sys.time(), file.mtime(file), units = "hours") < ons_cache_ttl() &&
+      !release_due(saved, file.mtime(file))) {
     return(saved)
   }
 
@@ -43,6 +44,18 @@ ons_download <- function(url, check, what, cache = TRUE) {
     "x" = "{reason}", "i" = "{problem$advice}",
     "i" = if (!is.null(saved)) "There is a copy saved on {day}: use it with {.code cache = TRUE}."
   ), class = intersect(class(problem), c("ons_failed", "ons_not_there")), call = NULL)
+}
+
+# Were new figures due between the day this copy was saved and today? Each file gives
+# the date of its next release, but not the hour, so on the day itself the package
+# asks again each time until the date moves on.
+release_due <- function(text, saved_at, now = Sys.time()) {
+  found <- regmatches(text, regexec("\"Next release\",\"([0-9]{1,2}) ([A-Za-z]+) ([0-9]{4})\"", text))[[1L]]
+  if (length(found) == 0L) return(FALSE)
+  due <- as.Date(sprintf("%s-%02d-%02d", found[[4L]], match(found[[3L]], month.name), as.integer(found[[2L]])),
+                 optional = TRUE)
+  day <- function(time) as.Date(format(time, "%Y-%m-%d", tz = "Europe/London"))
+  isTRUE(due >= day(saved_at) && due <= day(now))
 }
 
 # Stop inside ons_download(), with the reason and what to do about it.

@@ -46,6 +46,29 @@ test_that("a saved copy is used for a day, and after that only with a warning", 
   expect_equal(expect_no_warning(quiet(ons_cpi())), first)
 })
 
+test_that("a saved copy is not used once new figures are due", {
+  today <- function(plus = 0) sub("^0", "", format(as.Date(format(Sys.time(), tz = "Europe/London")) + plus, "%d %B %Y"))
+  due   <- function(text) sub("20 January 2027", text, cpi, fixed = TRUE)
+  # Due today: asked again, until the file says that the next release is later
+  site  <- list("d7g7/mm23" = due(today()))
+  asked <- local_site(list("d7g7/mm23" = function(req) site[["d7g7/mm23"]]))
+  quiet(ons_cpi())
+  site[["d7g7/mm23"]] <- sub('"3.5"', '"3.4"', due(today(30)), fixed = TRUE)
+  expect_equal(quiet(ons_cpi())$value, c(3.6, 3.4))
+  quiet(ons_cpi())
+  expect_length(asked(), 2L)
+
+  at <- function(x) as.POSIXct(x, tz = "Europe/London")
+  text <- due("1 March 2027")
+  expect_true(release_due(text, at("2027-02-28 22:00"), at("2027-03-01 08:00")))
+  expect_false(release_due(text, at("2027-02-27 22:00"), at("2027-02-28 08:00")))
+  # Series that have ended keep an old date, and must not be fetched each time
+  expect_false(release_due(text, at("2027-05-01 09:00"), at("2027-05-01 10:00")))
+  for (odd in c("", "to be announced", "Discontinued")) {
+    expect_false(release_due(due(odd), at("2027-02-28 22:00"), at("2027-03-01 08:00")))
+  }
+})
+
 test_that("a saved file that is damaged or for another address is replaced", {
   local_site(list("d7g7/mm23" = cpi))
   quiet(ons_cpi())

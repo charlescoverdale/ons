@@ -14,8 +14,8 @@ ons_monthly_gdp(from = NULL, to = NULL, cache = TRUE)
 \code{"2020-01-31"}. A period is kept if its first day is between them. The
 default, \code{NULL}, keeps everything.}
 
-\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one.
-\code{FALSE} downloads again.}
+\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one,
+unless new figures were due since. \code{FALSE} downloads again.}
 }
 \value{
 A data frame with one row for each month and the columns
@@ -29,6 +29,11 @@ changes the base year from time to time.}
 \description{
 An index of the output of the whole economy after inflation, from January 1997.
 It comes out sooner than the quarterly figures and moves around more.
+}
+\details{
+For growth, use \code{ons_get("ECYX")} for one month, or \code{ons_get("ED3H")} for three
+months on the three before. The ONS works these out before it rounds. The index is
+rounded to one decimal place, so growth worked out from it is often 0.1 out.
 }
 \section{Series used}{
 

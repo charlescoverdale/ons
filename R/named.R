@@ -92,6 +92,7 @@ series_help <- function(name) {
 #' ONS never revises it.
 #'
 #' The CPI and CPIH indices start in January 1988 and their rates a year later.
+#' The ONS estimated the CPI for the months before January 1997 afterwards.
 #' The RPI index starts in January 1987 and its rate in June 1948.
 #'
 #' @param measure `"cpi"`, `"cpih"` or `"rpi"`.
@@ -101,8 +102,8 @@ series_help <- function(name) {
 #' @param from,to First and last date to keep, as a `Date` or as text such as
 #'   `"2020-01-31"`. A period is kept if its first day is between them. The
 #'   default, `NULL`, keeps everything.
-#' @param cache `TRUE` uses a saved copy that is under a day old, if there is one.
-#'   `FALSE` downloads again.
+#' @param cache `TRUE` uses a saved copy that is under a day old, if there is one,
+#'   unless new figures were due since. `FALSE` downloads again.
 #'
 #' @return A data frame with one row for each month and the columns
 #'   \describe{
@@ -170,6 +171,10 @@ ons_gdp <- function(measure = c("growth", "yoy", "level", "nominal"),
 #'
 #' An index of the output of the whole economy after inflation, from January 1997.
 #' It comes out sooner than the quarterly figures and moves around more.
+#'
+#' For growth, use `ons_get("ECYX")` for one month, or `ons_get("ED3H")` for three
+#' months on the three before. The ONS works these out before it rounds. The index is
+#' rounded to one decimal place, so growth worked out from it is often 0.1 out.
 #'
 #' @inheritParams ons_cpi
 #'

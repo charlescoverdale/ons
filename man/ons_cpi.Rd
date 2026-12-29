@@ -26,8 +26,8 @@ January 1987 = 100 for the RPI.}
 \code{"2020-01-31"}. A period is kept if its first day is between them. The
 default, \code{NULL}, keeps everything.}
 
-\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one.
-\code{FALSE} downloads again.}
+\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one,
+unless new figures were due since. \code{FALSE} downloads again.}
 }
 \value{
 A data frame with one row for each month and the columns
@@ -46,6 +46,7 @@ ONS never revises it.
 }
 \details{
 The CPI and CPIH indices start in January 1988 and their rates a year later.
+The ONS estimated the CPI for the months before January 1997 afterwards.
 The RPI index starts in January 1987 and its rate in June 1948.
 }
 \section{Series used}{

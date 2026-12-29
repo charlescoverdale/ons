@@ -24,8 +24,8 @@ Small letters work too.}
 \code{"2020-01-31"}. A period is kept if its first day is between them. The
 default, \code{NULL}, keeps everything.}
 
-\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one.
-\code{FALSE} downloads again.}
+\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one,
+unless new figures were due since. \code{FALSE} downloads again.}
 
 \item{frequency}{\code{"monthly"}, \code{"quarterly"} or \code{"annual"}. Annual figures can
 go back further: GDP is annual from 1948 and quarterly from 1955.}
@@ -70,6 +70,17 @@ A message names the dataset it used and the others that have the code. To choose
 yourself, set \code{frequency} or \code{dataset}. Datasets last released over a year before
 the newest one are read only if you name them. A warning tells you if the ONS has
 not updated a series for over a year.
+}
+
+\section{Signs and frequencies}{
+
+The figures are as the ONS publishes them. A few codes have the opposite sign to
+their title: \code{"J5II"}, "Net Borrowing", is negative when the government borrows.
+\code{"DZLS"} is the same with the usual sign.
+
+If you ask for codes of different frequencies at once, a quarter carries the date
+of its first month, as that month does. \code{attr(x, "series")} has the frequency of
+each code.
 }
 
 \section{If the ONS changes its search}{

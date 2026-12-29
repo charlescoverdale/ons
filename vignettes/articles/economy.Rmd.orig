@@ -93,8 +93,8 @@ library(ons)
 
 ## 1. How inflation spread in 2022
 
-CPI has an annual rate for each of its twelve spending groups, and for the
-classes within them. Lay them side by side as a heat map and the 2022
+CPI has an annual rate for each of its twelve divisions of spending, and for the
+groups within them. Lay them side by side as a heat map and the 2022
 spike shows its shape: energy went up by far the most, but nothing was spared.
 
 ```{r heat-data}
@@ -105,7 +105,7 @@ groups <- c(
   D7GF = "Communication", D7GG = "Recreation and culture",
   D7GH = "Education", D7GI = "Restaurants and hotels",
   D7GJ = "Other goods and services",
-  D7GT = "Gas, electricity and fuels"   # a class within housing
+  D7GT = "Gas, electricity and fuels"   # a group within housing
 )
 rates <- ons_get(names(groups), from = "2019-01-01")
 rates$group <- groups[rates$cdid]
@@ -134,7 +134,7 @@ peak_gap_words <- paste(words(peak_gap), if (peak_gap == 1) "month" else "months
 n_double <- sum(peaks$value[peaks$cdid != "D7GT"] >= 10)
 ```
 
-```{r heat-chart, echo = FALSE, fig.height = 6.2, fig.alt = sprintf("Heat map of 12-month CPI inflation in the UK from January 2019 to %s: the headline rate, the twelve spending groups and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at %s%% in %s and food at %s%% in %s. In %s every one of the twelve groups was above the 2%% target.", month_year(max(rates$date)), pct(energy_peak$value), month_year(energy_peak$date), pct(food_peak$value), month_year(food_peak$date), month_year(min(all_above)))}
+```{r heat-chart, echo = FALSE, fig.height = 6.2, fig.alt = sprintf("Heat map of 12-month CPI inflation in the UK from January 2019 to %s: the headline rate, the twelve divisions of spending and, within housing, gas, electricity and other fuels. Almost every row is pale until mid 2021 and turns red through 2022 and early 2023. Gas, electricity and fuels peaked at %s%% in %s and food at %s%% in %s. In %s every one of the twelve divisions was above the 2%% target.", month_year(max(rates$date)), pct(energy_peak$value), month_year(energy_peak$date), pct(food_peak$value), month_year(food_peak$date), month_year(min(all_above)))}
 hm <- rbind(
   data.frame(date = cpi_head$date, group = "All items", value = cpi_head$value,
              panel = "CPI"),
@@ -191,7 +191,7 @@ ggplot(hm, aes(date, group, fill = value)) +
          "UK CPI inflation by spending group, 12-month rate, January 2019 to ",
          month_year(max(rates$date)), ". Gas and electricity rose the most, ",
          "as the energy price cap went up. By ", month_year(min(all_above)), " all ",
-         "twelve groups were above the Bank of England's 2% target, and food ",
+         "twelve divisions were above the Bank of England's 2% target, and food ",
          "peaked ", peak_gap_words, " after energy. Dots mark each row's peak.")),
        caption = source_line("ONS consumer price inflation (MM23), via ons::ons_get() and ons_cpi()")) +
   theme_econ() +
@@ -246,7 +246,7 @@ share <- sum(at_peak$value[at_peak$group %in% c("Housing, water and fuels",
   sum(at_peak$value)
 stopifnot(abs(share - 0.5) < 0.03)
 energy_pp <- at_peak$value[at_peak$group == "Housing, water and fuels"]
-# Rough share of that from gas, electricity and fuels alone: the class's
+# Rough share of that from gas, electricity and fuels alone: the group's
 # CPI weight (parts per thousand) times its annual rate. This ignores
 # chain-linking, so it is an estimate, not an ONS figure.
 fuel_weight <- ons_get("CJVF")
@@ -317,7 +317,7 @@ of it: housing, water and fuels, and food and soft drinks. Most of the
 housing group's `r pct(energy_pp)` points came from gas, electricity and
 other fuels: their CPI weight times their annual rate gives roughly
 `r pct(fuel_pp)` points, an estimate because the ONS has no series for that
-class's contribution. For CPIH, in which energy weighs less, the ONS
+group's contribution. For CPIH, in which energy weighs less, the ONS
 [put it at 2.59 points](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022).
 As the energy cap
 fell in 2023 and 2024 the housing bar turned negative and dragged
