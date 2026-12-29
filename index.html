@@ -56,24 +56,18 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Download UK inflation, GDP, jobs, pay, trade and any other time series from the Office for National Statistics (ONS) into R.</p>
+<p>Download UK economic statistics from the Office for National Statistics (ONS) into R: inflation, GDP, jobs, pay, trade, and any other time series by its code.</p>
 <div class="section level2">
-<h2 id="the-uks-numbers-are-free-finding-the-right-one-is-the-hard-part">The UK’s numbers are free. Finding the right one is the hard part.<a class="anchor" aria-label="anchor" href="#the-uks-numbers-are-free-finding-the-right-one-is-the-hard-part"></a>
+<h2 id="about-the-data">About the data<a class="anchor" aria-label="anchor" href="#about-the-data"></a>
 </h2>
-<p>Is inflation falling? Is pay keeping up? Is the economy growing? In the UK the answers come from the ONS, the national statistical institute. Its figures are used for the Bank of England’s inflation target, and to raise state pensions and benefits.</p>
-<p>Anybody can download them. But the website was made for looking up one number, and its search has 58,816 entries for time series:</p>
+<p>The ONS is the UK’s national statistical institute. Its figures are used for the Bank of England’s inflation target, and to raise state pensions and benefits. Anybody can download them for free.</p>
+<p><code>ons</code> has a function for each of the best known series, such as <code><a href="reference/ons_cpi.html">ons_cpi()</a></code> and <code><a href="reference/ons_gdp.html">ons_gdp()</a></code>. For any other series, pass its code to <code><a href="reference/ons_get.html">ons_get()</a></code>. The package handles these steps:</p>
 <ul>
-<li>
-<strong>Series go by code.</strong> The inflation rate is <code>D7G7</code>. Growth in GDP is <code>IHYQ</code>
-</li>
-<li>
-<strong>One code can be in several places.</strong> The trade balance, <code>IKBJ</code>, is in six datasets. Only one has monthly figures that are up to date, four have quarterly ones, and one stopped in 2021. They come out on different days, with different revisions</li>
-<li>
-<strong>One file mixes everything.</strong> Years, quarters and months follow each other in the same column, under a few lines of description</li>
-<li>
-<strong>Dates mean different things.</strong> Unemployment for August to October is filed under September. Growth in pay for the same three months is filed under October</li>
+<li>One series can be in several datasets, and some are out of date. It picks the most frequent and most recent figures, and tells you which dataset they came from</li>
+<li>The files mix years, quarters and months in one column. It returns one of them at a time</li>
+<li>Text dates become R dates</li>
 </ul>
-<p><code>ons</code> has a function for each of the best known series. For the rest, give it the code: it finds the datasets, picks the most frequent and most recent figures, tells you which it used, and returns a data frame.</p>
+<p>Every function returns a data frame.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -122,24 +116,17 @@
 <span></span>
 <span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cpi</span><span class="op">$</span><span class="va">date</span>, <span class="va">cpi</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
-<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2021-10-01"</span><span class="op">)</span>, <span class="fl">1.4</span>, <span class="st">"Target: 2 per cent"</span>, adj <span class="op">=</span> <span class="fl">0</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Consumer price inflation (CPI), change on a year before"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-prices-1.png" alt="Line chart of the UK's annual CPI inflation rate since 2015, with a dashed line at the 2 per cent target" width="100%"></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_cpi.html">ons_cpi</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"index"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">index</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">index</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] 1.331797</span></span></code></pre></div>
+<p><img src="reference/figures/README-prices-1.png" alt="Line chart of the UK's annual CPI inflation rate since 2015, with a dashed line at the 2 per cent target" width="100%"></p>
+<p><sub>The code for the charts on this page is in <a href="https://github.com/charlescoverdale/ons/blob/main/README.Rmd" class="external-link">README.Rmd</a>.</sub></p>
 <p>Inflation peaked at 11.1 per cent in October 2022, the highest in this series, which goes back to 1989 (the ONS estimated the years before 1997 afterwards). The rate has come down, but prices have not: in November 2026 they were 33 per cent higher than in December 2019.</p>
 </div>
 <div class="section level3">
 <h3 id="id_2-has-pay-kept-up">2. Has pay kept up?<a class="anchor" aria-label="anchor" href="#id_2-has-pay-kept-up"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pay</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span><span class="st">"level"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span>   <span class="co"># GBP a week, with bonuses</span></span>
 <span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_wages.html">ons_wages</a></span><span class="op">(</span><span class="st">"real"</span>, from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span>    <span class="co"># after inflation, without bonuses</span></span>
 <span></span>
@@ -154,25 +141,18 @@
 <h3 id="id_3-has-the-economy-grown">3. Has the economy grown?<a class="anchor" aria-label="anchor" href="#id_3-has-the-economy-grown"></a>
 </h3>
 <p>GDP has its own function. GDP a head does not, so use its code, <code>IHXW</code>:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gdp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_gdp.html">ons_gdp</a></span><span class="op">(</span><span class="st">"level"</span>, from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
 <span><span class="va">head</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="st">"IHXW"</span>, from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">rebase</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-10-01"</span><span class="op">)</span><span class="op">]</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">gdp</span><span class="op">$</span><span class="va">date</span>, <span class="fu">rebase</span><span class="op">(</span><span class="va">gdp</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
-<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">75</span>, <span class="fl">110</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Last quarter of 2019 = 100"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">head</span><span class="op">$</span><span class="va">date</span>, <span class="fu">rebase</span><span class="op">(</span><span class="va">head</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GDP"</span>, <span class="st">"GDP a head"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#c0504d"</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"GDP after inflation"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">rebase</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-10-01"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p><img src="reference/figures/README-gdp-1.png" alt="Line chart of UK GDP and GDP a head after inflation, with the end of 2019 set to 100" width="100%"></p>
 <p>Yes, but there are more people to share it. By the third quarter of 2026 GDP was 6.9 per cent above its level at the end of 2019, and GDP a head only 2.3 per cent.</p>
 </div>
 <div class="section level3">
 <h3 id="id_4-are-people-still-in-work">4. Are people still in work?<a class="anchor" aria-label="anchor" href="#id_4-are-people-still-in-work"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">work</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="fu"><a href="reference/ons_employment.html">ons_employment</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="reference/ons_unemployment.html">ons_unemployment</a></span><span class="op">(</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"date"</span>,</span>
 <span>              suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_employed"</span>, <span class="st">"_unemployed"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">work</span><span class="op">[</span><span class="va">work</span><span class="op">$</span><span class="va">date</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-11-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">work</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -185,7 +165,7 @@
 <h3 id="id_5-what-about-everything-else">5. What about everything else?<a class="anchor" aria-label="anchor" href="#id_5-what-about-everything-else"></a>
 </h3>
 <p>Search for words, then ask for the code. A message says which dataset the figures are from:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/ons_search.html">ons_search</a></span><span class="op">(</span><span class="st">"total trade balance"</span>, limit <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Downloading a list of series from the ONS.</span></span>
 <span><span class="co">#&gt; The first 4 of 19091. Set `limit` for more.</span></span>
@@ -410,7 +390,6 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://cloud.r-project.org/package=ons" class="external-link">View on CRAN</a></li>
 <li><a href="https://github.com/charlescoverdale/ons/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/charlescoverdale/ons/issues" class="external-link">Report a bug</a></li>
 </ul>

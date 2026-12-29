@@ -1,33 +1,31 @@
 # ons
 
-Download UK inflation, GDP, jobs, pay, trade and any other time series
-from the Office for National Statistics (ONS) into R.
+Download UK economic statistics from the Office for National Statistics
+(ONS) into R: inflation, GDP, jobs, pay, trade, and any other time
+series by its code.
 
-## The UK’s numbers are free. Finding the right one is the hard part.
+## About the data
 
-Is inflation falling? Is pay keeping up? Is the economy growing? In the
-UK the answers come from the ONS, the national statistical institute.
-Its figures are used for the Bank of England’s inflation target, and to
-raise state pensions and benefits.
+The ONS is the UK’s national statistical institute. Its figures are used
+for the Bank of England’s inflation target, and to raise state pensions
+and benefits. Anybody can download them for free.
 
-Anybody can download them. But the website was made for looking up one
-number, and its search has 58,816 entries for time series:
+`ons` has a function for each of the best known series, such as
+[`ons_cpi()`](https://charlescoverdale.github.io/ons/reference/ons_cpi.md)
+and
+[`ons_gdp()`](https://charlescoverdale.github.io/ons/reference/ons_gdp.md).
+For any other series, pass its code to
+[`ons_get()`](https://charlescoverdale.github.io/ons/reference/ons_get.md).
+The package handles these steps:
 
-- **Series go by code.** The inflation rate is `D7G7`. Growth in GDP is
-  `IHYQ`
-- **One code can be in several places.** The trade balance, `IKBJ`, is
-  in six datasets. Only one has monthly figures that are up to date,
-  four have quarterly ones, and one stopped in 2021. They come out on
-  different days, with different revisions
-- **One file mixes everything.** Years, quarters and months follow each
-  other in the same column, under a few lines of description
-- **Dates mean different things.** Unemployment for August to October is
-  filed under September. Growth in pay for the same three months is
-  filed under October
+- One series can be in several datasets, and some are out of date. It
+  picks the most frequent and most recent figures, and tells you which
+  dataset they came from
+- The files mix years, quarters and months in one column. It returns one
+  of them at a time
+- Text dates become R dates
 
-`ons` has a function for each of the best known series. For the rest,
-give it the code: it finds the datasets, picks the most frequent and
-most recent figures, tells you which it used, and returns a data frame.
+Every function returns a data frame.
 
 ## How is this different from what already exists?
 
@@ -93,25 +91,16 @@ library(ons)
 
 cpi <- ons_cpi(from = "2015-01-01")
 
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(cpi$date, cpi$value, type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(-1, 12), yaxs = "i", xlab = "", ylab = "Per cent")
-abline(h = 2, lty = 2, col = "#c0504d")
-text(as.Date("2021-10-01"), 1.4, "Target: 2 per cent", adj = 0, col = "#c0504d")
-title("Consumer price inflation (CPI), change on a year before", adj = 0, font.main = 1)
+index <- ons_cpi(type = "index", from = "2019-12-01")
+tail(index$value, 1) / index$value[1]
+#> [1] 1.331797
 ```
 
 ![Line chart of the UK's annual CPI inflation rate since 2015, with a
 dashed line at the 2 per cent
 target](reference/figures/README-prices-1.png)
 
-``` r
-
-
-index <- ons_cpi(type = "index", from = "2019-12-01")
-tail(index$value, 1) / index$value[1]
-#> [1] 1.331797
-```
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ons/blob/main/README.Rmd).)
 
 Inflation peaked at 11.1 per cent in October 2022, the highest in this
 series, which goes back to 1989 (the ONS estimated the years before 1997
@@ -147,13 +136,6 @@ gdp  <- ons_gdp("level", from = "2015-01-01")
 head <- ons_get("IHXW", from = "2015-01-01")
 
 rebase <- function(x) 100 * x$value / x$value[x$date == as.Date("2019-10-01")]
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(gdp$date, rebase(gdp), type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(75, 110), yaxs = "i", xlab = "", ylab = "Last quarter of 2019 = 100")
-lines(head$date, rebase(head), lwd = 2, col = "#c0504d")
-legend("bottomright", c("GDP", "GDP a head"), lwd = 2, col = c("#1f4e79", "#c0504d"), bty = "n")
-title("GDP after inflation", adj = 0, font.main = 1)
 ```
 
 ![Line chart of UK GDP and GDP a head after inflation, with the end of

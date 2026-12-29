@@ -88,9 +88,9 @@ op <- options(ons.cache_dir = tempdir())
 try(ons_trade(from = "2026-01-01"))
 #> Downloading IKBJ (MRET) from the ONS.
 #> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■                     
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   
+#> Waiting 10s for retry backoff ■■■■■■                          
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■                 
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
 #> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #>          date  value
 #> 1  2026-01-01    852
