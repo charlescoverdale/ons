@@ -5,55 +5,43 @@ template:
 
 navbar:
   structure:
-    left:  [intro, reference, articles, news]
+    left:  [reference, articles, news]
     right: [search, github]
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/charlescoverdale/ons
 
 articles:
-  - title: "Showcase"
+  - title: "Guides"
+    navbar: ~
     contents:
       - articles/economy
 
 reference:
-  - title: "Economic Indicators"
-    desc: "GDP, inflation, productivity, and population"
+  - title: "Prices, output and trade"
     contents:
+      - ons_cpi
       - ons_gdp
       - ons_monthly_gdp
-      - ons_cpi
-      - ons_productivity
-      - ons_population
+      - ons_retail_sales
+      - ons_trade
 
-  - title: "Labour Market"
-    desc: "Employment, unemployment, inactivity, and wages"
+  - title: "Work and pay"
     contents:
       - ons_unemployment
       - ons_employment
-      - ons_inactivity
       - ons_wages
 
-  - title: "Trade & Retail"
-    desc: "International trade and retail sales"
-    contents:
-      - ons_trade
-      - ons_retail_sales
-
-  - title: "Housing & Public Finances"
-    desc: "House prices and government borrowing"
-    contents:
-      - ons_house_prices
-      - ons_public_finances
-
-  - title: "General"
-    desc: "Fetch any series or search the ONS catalogue"
+  - title: "Any series"
     contents:
       - ons_get
       - ons_search
 
-  - title: "Utilities"
-    desc: "Cache management"
+  - title: "Saved files"
     contents:
       - clear_cache
 
-  - title: "Package"
+  - title: internal
     contents:
       - ons-package

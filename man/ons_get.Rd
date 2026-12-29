@@ -2,7 +2,7 @@
 % Please edit documentation in R/ons_get.R
 \name{ons_get}
 \alias{ons_get}
-\title{Download any ONS time series by CDID code}
+\title{Any ONS time series, by its code}
 \source{
 \url{https://www.ons.gov.uk}
 }
@@ -17,72 +17,85 @@ ons_get(
 )
 }
 \arguments{
-\item{cdid}{Character vector. One or more ONS CDID codes (e.g. \code{"IHYQ"}
-for quarterly GDP growth), in capitals or not. Maximum 50 codes per call.}
+\item{cdid}{One or more codes, up to 50, such as \code{"IHYQ"} for growth in GDP.
+Small letters work too.}
 
-\item{from}{Date or character (YYYY-MM-DD). Drops periods that start
-before this date. Defaults to \code{NULL} (all available data).}
+\item{from, to}{First and last date to keep, as a \code{Date} or as text such as
+\code{"2020-01-31"}. A period is kept if its first day is between them. The
+default, \code{NULL}, keeps everything.}
 
-\item{to}{Date or character (YYYY-MM-DD). Drops periods that start after
-this date. Defaults to \code{NULL} (up to the latest observation).}
+\item{cache}{\code{TRUE} uses a saved copy that is under a day old, if there is one.
+\code{FALSE} downloads again.}
 
-\item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
+\item{frequency}{\code{"monthly"}, \code{"quarterly"} or \code{"annual"}. Annual figures can
+go back further: GDP is annual from 1948 and quarterly from 1955.}
 
-\item{frequency}{\code{"monthly"}, \code{"quarterly"} or \code{"annual"}. The default,
-\code{NULL}, is described in Details. Some annual series go back further
-than the quarterly ones: GDP is annual from 1948, quarterly from 1955.}
-
-\item{dataset}{Optional ONS dataset to read, such as \code{"QNA"}. See
-\code{dataset_id} in \code{\link[=ons_search]{ons_search()}}.}
+\item{dataset}{One ONS dataset, such as \code{"QNA"}: see \code{dataset_id} in
+\code{\link[=ons_search]{ons_search()}}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row for each code and period, and the columns
 \describe{
-\item{date}{Date. First day of the period. For series that are
-three-month averages, it is in the month the ONS files them under:
-the middle month for Labour Force Survey rates, the last for
-growth in average earnings.}
-\item{cdid}{Character. The CDID code.}
-\item{value}{Numeric. Observation value.}
+\item{date}{Date. The first day of the period. Rates from the Labour Force
+Survey are averages of three months and carry the middle one. Growth in
+average earnings carries the last of its three.}
+\item{cdid}{Text. The code.}
+\item{value}{Number.}
 }
-\code{attr(x, "series")} is a data frame with the title, dataset, unit,
-frequency and release date of each series.
+\code{attr(x, "series")} is a data frame with the ONS's title, dataset, unit,
+release date, next release and the frequency, one row for each code.
 }
 \description{
-Fetches time series from the ONS website by their CDID, the short code
-the ONS gives every series. Codes can be found with \code{\link[=ons_search]{ons_search()}} or in
-the time series explorer at \url{https://www.ons.gov.uk/timeseriestool}.
+Every ONS time series has a short code, which the ONS calls a CDID. Give one or
+more, and get the figures. \code{\link[=ons_search]{ons_search()}} finds codes, and so does the
+\href{https://www.ons.gov.uk/timeseriestool}{ONS website}.
 }
-\details{
-Many codes are in several ONS datasets, which are released on different
-days and hold different frequencies. The trade balance, \code{"IKBJ"}, is
-monthly in the trade release (\code{"MRET"}) and quarterly in the national
-accounts (\code{"QNA"}). \code{ons_get()} uses the highest frequency that is still
-being published, from the dataset released last. A message says which
-dataset that was when there is a choice. Use \code{frequency} or \code{dataset} to
-choose for yourself. Datasets last released over a year before the newest
-one are not looked at unless you name them.
+\section{Which figures you get}{
 
-Different codes in one call can have different frequencies.
+The same code can be in several ONS datasets, which come out on different days
+and hold different frequencies. The trade balance, \code{"IKBJ"}, is monthly in the
+trade release (\code{"MRET"}) and quarterly in the national accounts (\code{"QNA"}). When
+there is a choice, \code{ons_get()} takes
+\enumerate{
+\item the highest frequency that is still published: monthly before quarterly
+before annual. One that stopped over 13 months before the newest figures is
+not used, and a message says so.
+\item from the dataset released last, because it has the latest revisions. Of two
+released on the same day, it takes the first in the alphabet.
 }
+
+A message names the dataset it used and the others that have the code. To choose
+yourself, set \code{frequency} or \code{dataset}. Datasets last released over a year before
+the newest one are read only if you name them.
+}
+
+\section{If the ONS changes its search}{
+
+\code{ons_get()} and \code{\link[=ons_search]{ons_search()}} ask the ONS search service, at
+\code{api.beta.ons.gov.uk}, where a code is. The ONS says that this service "is
+currently in Beta and still being developed" and that "there may occasionally be
+breaking changes" (\url{https://developer.ons.gov.uk/}, read on 28 December 2026).
+If that happens you get an error, not wrong figures. The functions for one
+subject, such as \code{\link[=ons_cpi]{ons_cpi()}}, do not use the search.
+}
+
 \examples{
 \donttest{
 op <- options(ons.cache_dir = tempdir())
 try({
-  ons_get("IHYQ", from = "2020-01-01")
+  # Growth in GDP a head, and inflation
+  ons_get(c("N3Y7", "D7G7"), from = "2026-01-01")
 
-  # Annual GDP before the quarterly figures start
+  # GDP before the quarterly figures start
   gdp <- ons_get("ABMI", frequency = "annual", to = "1954-12-31")
   gdp
   attr(gdp, "series")
 })
 options(op)
 }
-
 }
 \seealso{
-Other data access:
-\code{\link[=clear_cache]{clear_cache()}},
+Other any series:
 \code{\link[=ons_search]{ons_search()}}
 }
-\concept{data access}
+\concept{any series}
