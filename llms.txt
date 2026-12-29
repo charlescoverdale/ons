@@ -20,6 +20,10 @@ Version: 0.1.5.9000. License: MIT.
 - [`ons_unemployment()`](https://charlescoverdale.github.io/ons/reference/ons_unemployment.html): Unemployment rate
 - [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.html): Average weekly earnings
 
+## Guides
+
+- [The UK economy in five charts](https://charlescoverdale.github.io/ons/articles/economy.html)
+
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/ons/reference/)
