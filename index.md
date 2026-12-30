@@ -176,10 +176,11 @@ ons_search("total trade balance", limit = 4)
 #>   cdid dataset_id                                       title release_date
 #> 1 IKBJ       PNBP  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-12-22
 #> 2 IKBM        QNA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22
-#> 3 IKBM        PN2 Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-11-12
-#> 4 IKBJ        PN2  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-11-12
+#> 3 IKBM       UKEA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22
+#> 4 IKBM       DIOP Total Trade (TT): WW: Balance: BOP: CVM: SA   2021-06-11
 
 ons_get("IKBJ", from = "2026-08-01")
+#> Downloading a list of series from the ONS.
 #> IKBJ: monthly figures from dataset MRET, released 2026-12-11. Also in PNBP, QNA, UKEA, PN2, and
 #> DIOP.
 #>         date cdid value
@@ -211,7 +212,7 @@ charts](https://charlescoverdale.github.io/ons/articles/economy.html).
 |----|----|----|
 | [`ons_unemployment()`](https://charlescoverdale.github.io/ons/reference/ons_unemployment.md) | Unemployment rate, aged 16 and over | 1971 |
 | [`ons_employment()`](https://charlescoverdale.github.io/ons/reference/ons_employment.md) | Employment rate, aged 16 to 64: all, men or women | 1971 |
-| [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.md) | Average weekly earnings in Great Britain: GBP a week, growth, or after inflation | 2000 |
+| [`ons_wages()`](https://charlescoverdale.github.io/ons/reference/ons_wages.md) | Average weekly earnings in Great Britain: GBP a week or growth, with bonuses, or after inflation, without them | 2000 |
 
 ### Any series, and saved files
 
@@ -244,8 +245,9 @@ charts](https://charlescoverdale.github.io/ons/articles/economy.html).
   points them out
 - **Saved files.** Downloads are kept for a day in
   `tools::R_user_dir("ons", "cache")`. `options(ons.cache_ttl = 168)`
-  keeps them for a week, and `options(ons.cache_dir = "path")` keeps
-  them elsewhere
+  keeps them for a week, except that new figures are fetched on the day
+  they are due, and `options(ons.cache_dir = "path")` keeps them
+  elsewhere
 - **When the ONS is down,** you get the saved copy and a warning with
   its date, or an error if there is none
 - **The search is a beta service.**

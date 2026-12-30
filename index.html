@@ -166,10 +166,11 @@
 <span><span class="co">#&gt;   cdid dataset_id                                       title release_date</span></span>
 <span><span class="co">#&gt; 1 IKBJ       PNBP  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-12-22</span></span>
 <span><span class="co">#&gt; 2 IKBM        QNA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22</span></span>
-<span><span class="co">#&gt; 3 IKBM        PN2 Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-11-12</span></span>
-<span><span class="co">#&gt; 4 IKBJ        PN2  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-11-12</span></span>
+<span><span class="co">#&gt; 3 IKBM       UKEA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22</span></span>
+<span><span class="co">#&gt; 4 IKBM       DIOP Total Trade (TT): WW: Balance: BOP: CVM: SA   2021-06-11</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/ons_get.html">ons_get</a></span><span class="op">(</span><span class="st">"IKBJ"</span>, from <span class="op">=</span> <span class="st">"2026-08-01"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Downloading a list of series from the ONS.</span></span>
 <span><span class="co">#&gt; IKBJ: monthly figures from dataset MRET, released 2026-12-11. Also in PNBP, QNA, UKEA, PN2, and</span></span>
 <span><span class="co">#&gt; DIOP.</span></span>
 <span><span class="co">#&gt;         date cdid value</span></span>
@@ -253,7 +254,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/ons_wages.html">ons_wages()</a></code></td>
-<td>Average weekly earnings in Great Britain: GBP a week, growth, or after inflation</td>
+<td>Average weekly earnings in Great Britain: GBP a week or growth, with bonuses, or after inflation, without them</td>
 <td>2000</td>
 </tr>
 </tbody>
@@ -301,7 +302,7 @@
 <li>
 <strong>Zeros.</strong> A few files have zeros for years without figures, such as GDP a head before 1955. <code><a href="reference/ons_get.html">ons_get()</a></code> points them out</li>
 <li>
-<strong>Saved files.</strong> Downloads are kept for a day in <code>tools::R_user_dir("ons", "cache")</code>. <code>options(ons.cache_ttl = 168)</code> keeps them for a week, and <code>options(ons.cache_dir = "path")</code> keeps them elsewhere</li>
+<strong>Saved files.</strong> Downloads are kept for a day in <code>tools::R_user_dir("ons", "cache")</code>. <code>options(ons.cache_ttl = 168)</code> keeps them for a week, except that new figures are fetched on the day they are due, and <code>options(ons.cache_dir = "path")</code> keeps them elsewhere</li>
 <li>
 <strong>When the ONS is down,</strong> you get the saved copy and a warning with its date, or an error if there is none</li>
 <li>

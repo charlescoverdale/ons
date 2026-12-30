@@ -3,7 +3,8 @@
 Every download is saved in `tools::R_user_dir("ons", "cache")`, or in
 the folder set with `options(ons.cache_dir = )`, and used again for a
 day. For another time, set `options(ons.cache_ttl = )` to a number of
-hours. In a folder of your own, only files that ons saved are deleted.
+hours. New figures are fetched on the day they are due all the same. In
+a folder of your own, only files that ons saved are deleted.
 
 ## Usage
 
@@ -27,6 +28,6 @@ clear_cache(max_age_days = NULL)
 ``` r
 op <- options(ons.cache_dir = file.path(tempdir(), "ons"))
 clear_cache(max_age_days = 7)
-#> Deleted 0 saved files from /tmp/RtmpZckGBP/ons.
+#> Deleted 0 saved files from /tmp/Rtmpupu91O/ons.
 options(op)
 ```

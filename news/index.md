@@ -11,7 +11,9 @@
   own figure, by 0.1 as a rule, in 144 of 357 months.
 - A saved copy is no longer used once new figures are due. Before, a
   copy saved in the hours before a release was used for up to a day
-  after it.
+  after it. The same goes for the saved list of datasets that a code is
+  in: with `frequency` set, `ons_get("ABMI")` could miss a dataset that
+  had come out that morning.
 - The help says that the ONS estimated the first years of the CPI and
   CPIH afterwards, with the month in which each official series starts,
   and that some codes have the opposite sign to their title, such as
