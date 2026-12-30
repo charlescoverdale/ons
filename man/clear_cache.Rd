@@ -16,7 +16,8 @@ clear_cache(max_age_days = NULL)
 \description{
 Every download is saved in \code{tools::R_user_dir("ons", "cache")}, or in the folder
 set with \code{options(ons.cache_dir = )}, and used again for a day. For another
-time, set \code{options(ons.cache_ttl = )} to a number of hours. In a folder of your
+time, set \code{options(ons.cache_ttl = )} to a number of hours. New figures are fetched
+on the day they are due all the same. In a folder of your
 own, only files that ons saved are deleted.
 }
 \examples{

@@ -147,10 +147,11 @@ ons_search("total trade balance", limit = 4)
 #>   cdid dataset_id                                       title release_date
 #> 1 IKBJ       PNBP  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-12-22
 #> 2 IKBM        QNA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22
-#> 3 IKBM        PN2 Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-11-12
-#> 4 IKBJ        PN2  Total Trade (TT): WW: Balance: BOP: CP: SA   2026-11-12
+#> 3 IKBM       UKEA Total Trade (TT): WW: Balance: BOP: CVM: SA   2026-12-22
+#> 4 IKBM       DIOP Total Trade (TT): WW: Balance: BOP: CVM: SA   2021-06-11
 
 ons_get("IKBJ", from = "2026-08-01")
+#> Downloading a list of series from the ONS.
 #> IKBJ: monthly figures from dataset MRET, released 2026-12-11. Also in PNBP, QNA, UKEA, PN2, and
 #> DIOP.
 #>         date cdid value
@@ -181,7 +182,7 @@ For another choice, set `frequency` or `dataset`. `attr(x, "series")` has the ON
 |---|---|---|
 | `ons_unemployment()` | Unemployment rate, aged 16 and over | 1971 |
 | `ons_employment()` | Employment rate, aged 16 to 64: all, men or women | 1971 |
-| `ons_wages()` | Average weekly earnings in Great Britain: GBP a week, growth, or after inflation | 2000 |
+| `ons_wages()` | Average weekly earnings in Great Britain: GBP a week or growth, with bonuses, or after inflation, without them | 2000 |
 
 ### Any series, and saved files
 
@@ -199,7 +200,7 @@ For another choice, set `frequency` or `dataset`. `attr(x, "series")` has the ON
 - **Trade** includes gold and other precious metals. The headline balance in the ONS's bulletin leaves them out, because they swing a lot. For that one, use `ons_get("FSID")`
 - **Jobs figures** come from the Labour Force Survey. The ONS says some volatility remains, above all for mid-2023 and 2024, and advises looking at long-term movements
 - **Zeros.** A few files have zeros for years without figures, such as GDP a head before 1955. `ons_get()` points them out
-- **Saved files.** Downloads are kept for a day in `tools::R_user_dir("ons", "cache")`. `options(ons.cache_ttl = 168)` keeps them for a week, and `options(ons.cache_dir = "path")` keeps them elsewhere
+- **Saved files.** Downloads are kept for a day in `tools::R_user_dir("ons", "cache")`. `options(ons.cache_ttl = 168)` keeps them for a week, except that new figures are fetched on the day they are due, and `options(ons.cache_dir = "path")` keeps them elsewhere
 - **When the ONS is down,** you get the saved copy and a warning with its date, or an error if there is none
 - **The search is a beta service.** `ons_get()` and `ons_search()` need it, and the ONS [says](https://developer.ons.gov.uk/) that it may occasionally change in ways that break programs. The other functions do not use it
 

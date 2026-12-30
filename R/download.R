@@ -171,7 +171,8 @@ save_copy <- function(text, file, url) {
 #'
 #' Every download is saved in `tools::R_user_dir("ons", "cache")`, or in the folder
 #' set with `options(ons.cache_dir = )`, and used again for a day. For another
-#' time, set `options(ons.cache_ttl = )` to a number of hours. In a folder of your
+#' time, set `options(ons.cache_ttl = )` to a number of hours. New figures are fetched
+#' on the day they are due all the same. In a folder of your
 #' own, only files that ons saved are deleted.
 #'
 #' @param max_age_days Delete only copies older than this many days. The default,
