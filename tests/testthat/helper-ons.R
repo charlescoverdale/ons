@@ -41,6 +41,8 @@ real_files <- function(code) {
 local_site <- function(site = list(), env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
   withr::local_options(ons.cache_dir = dir, ons.cache_ttl = NULL, .local_envir = env)
+  # Or what a test sees would depend on the time of day it runs
+  testthat::local_mocked_bindings(search_due = function(...) FALSE, .package = "ons", .env = env)
   asked <- character()
   httr2::local_mocked_responses(env = env, mock = function(req) {
     name  <- if (grepl("/v1/search", req$url)) "search" else sub(".*/timeseries/", "", req$url)

@@ -5,19 +5,20 @@ ONS_ISSUES <- "https://github.com/charlescoverdale/ons/issues"
 # The text at `url`. A saved copy under a day old is used again. Otherwise it is
 # downloaded, and saved only if `check` says it is what was asked for: the ONS
 # can send a web page in place of data. If there is no new copy, an old one is
-# used with a warning that gives its date.
+# used with a warning that gives its date. `due` says if something new was due since
+# the copy was saved.
 #
 # The error has the class "ons_not_there" if the ONS says that there is no such
 # page, and "ons_failed" for anything else. The second says nothing about whether
 # the series exists.
-ons_download <- function(url, check, what, cache = TRUE) {
+ons_download <- function(url, check, what, cache = TRUE, due = release_due) {
   check_flag(cache, "cache")
   file  <- file.path(ons_cache_dir(), cache_name(url))
   saved <- read_saved(file, url)
   day   <- if (!is.null(saved)) format(file.mtime(file), "%Y-%m-%d")
   if (cache && !is.null(saved) &&
       difftime(Sys.time(), file.mtime(file), units = "hours") < ons_cache_ttl() &&
-      !release_due(saved, file.mtime(file))) {
+      !due(saved, file.mtime(file))) {
     return(saved)
   }
 
@@ -58,14 +59,25 @@ release_due <- function(text, saved_at, now = Sys.time()) {
   isTRUE(due >= day(saved_at) && due <= day(now))
 }
 
+# The same for a reply of the search service, which says when each dataset last came
+# out but not when it is next due. The ONS releases at 7:00 and 9:30. A copy from
+# before 10:00 is not used after the 7:00 that comes before or after it.
+search_due <- function(text, saved_at, now = Sys.time()) {
+  today <- as.Date(format(now, "%Y-%m-%d", tz = "Europe/London"))
+  at    <- function(day, time) as.numeric(as.POSIXct(paste(day, time), tz = "Europe/London"))
+  any(vapply(0:1, function(back) {
+    as.numeric(saved_at) < at(today - back, "10:00") && as.numeric(now) >= at(today - back, "07:00")
+  }, NA))
+}
+
 # Stop inside ons_download(), with the reason and what to do about it.
 no_data <- function(reason, advice, class = "ons_failed") {
   rlang::abort(reason, advice = advice, class = class, call = NULL)
 }
 
 # One request. The ONS allows 15 in ten seconds at its busiest, and asks users to
-# wait as long as it says (https://developer.ons.gov.uk/bots/). This makes at most
-# five in ten seconds, tries four times, and reports a wait of over 20 seconds,
+# wait as long as it says (https://developer.ons.gov.uk/bots/). This makes five at
+# once and then one every two seconds, tries four times, and reports a wait of over 20 seconds,
 # which can be an hour, instead of sleeping through it.
 ons_request <- function(url) {
   version <- utils::packageDescription("ons", fields = "Version")

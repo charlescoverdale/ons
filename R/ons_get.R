@@ -166,7 +166,7 @@ ons_search <- function(query, limit = 10L) {
 # Ask the search service. Returns the number of matches and a table of them.
 search_ons <- function(query, cache) {
   url  <- paste0("https://api.beta.ons.gov.uk/v1/search?content_type=timeseries&", query)
-  text <- ons_download(url, is_search_reply, "a list of series", cache)
+  text <- ons_download(url, is_search_reply, "a list of series", cache, due = search_due)
   body <- jsonlite::fromJSON(text, simplifyVector = FALSE)
   field <- function(name) {
     vapply(body$items, function(x) {

@@ -243,7 +243,7 @@ stopifnot(length(getNamespaceExports("ons")) == 11,
 |---|---|---|
 | `ons_unemployment()` | Unemployment rate, aged 16 and over | 1971 |
 | `ons_employment()` | Employment rate, aged 16 to 64: all, men or women | 1971 |
-| `ons_wages()` | Average weekly earnings in Great Britain: GBP a week, growth, or after inflation | 2000 |
+| `ons_wages()` | Average weekly earnings in Great Britain: GBP a week or growth, with bonuses, or after inflation, without them | 2000 |
 
 ### Any series, and saved files
 

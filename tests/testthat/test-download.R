@@ -118,3 +118,40 @@ test_that("clear_cache() deletes only files that ons saved, in a folder of your 
   quiet(clear_cache())
   expect_length(list.files(ons_cache_dir()), 0L)
 })
+
+test_that("a saved search reply is not used past the next release", {
+  at <- function(x) as.POSIXct(x, tz = "Europe/London")
+  due <- function(saved, now) search_due("", at(saved), at(now))
+  expect_true(due("2027-02-11 15:00", "2027-02-12 07:01"))
+  expect_true(due("2027-02-12 07:01", "2027-02-12 07:02"))
+  expect_true(due("2027-02-12 09:00", "2027-02-12 15:00"))
+  expect_true(due("2027-02-11 09:00", "2027-02-12 06:00"))
+  expect_false(due("2027-02-12 10:01", "2027-02-12 23:00"))
+  expect_false(due("2027-02-11 10:01", "2027-02-12 06:59"))
+  # In summer London is an hour ahead of UTC
+  expect_true(search_due("", as.POSIXct("2027-07-01 05:30", tz = "UTC"), as.POSIXct("2027-07-01 06:00", tz = "UTC")))
+})
+
+test_that("on the day of a release the newest dataset is read, also with a frequency", {
+  real <- search_due
+  day  <- function(back) format(Sys.time() - back * 86400, "%d-%m-%Y", tz = "Europe/London")
+  time <- function(back) format(Sys.time() - back * 86400, "%Y-%m-%dT12:00:00.000Z", tz = "UTC")
+  this <- as.POSIXlt(Sys.time() - 60 * 86400)
+  q    <- function(back) { d <- seq(as.Date(this), by = "-3 months", length.out = back + 1)[back + 1]; paste(format(d, "%Y"), quarters(d)) }
+  old  <- stats::setNames(c("1", "2"), c(q(2), q(1)))
+  site <- list(search = search_reply("ABMI", c("QNA", "PN2"), c(time(50), time(90))),
+               "abmi/qna" = ons_csv("ABMI", old, "QNA", day(50)), "abmi/pn2" = ons_csv("ABMI", old[1], "PN2", day(90)))
+  local_site(site)
+  expect_equal(quiet(ons_get("ABMI", frequency = "quarterly"))$value, c(1, 2))
+  # The next day PN2 is out. The search reply is a day old, but under 24 hours
+  saved <- list.files(getOption("ons.cache_dir"), full.names = TRUE)
+  Sys.setFileTime(saved, Sys.time() - 23.9 * 3600)
+  dir <- getOption("ons.cache_dir")
+  site$search <- search_reply("ABMI", c("QNA", "PN2"), c(time(50), time(0)))
+  site[["abmi/pn2"]] <- ons_csv("ABMI", c(old, stats::setNames("3", q(0))), "PN2", day(0))
+  local_site(site)
+  withr::local_options(ons.cache_dir = dir)
+  local_mocked_bindings(search_due = real)
+  unlink(grep("pn2", saved, value = TRUE, ignore.case = TRUE))
+  expect_equal(quiet(ons_get("ABMI", frequency = "quarterly"))$value, c(1, 2, 3))
+})
