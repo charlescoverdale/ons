@@ -364,7 +364,7 @@ pre_end <- pay$date[which(pay$value >= old_peak)[1]]
 pre_years <- round(as.numeric(pre_end - pre_start) / 365.25, 1)
 ```
 
-```{r pay-chart, echo = FALSE, fig.alt = sprintf("Line chart of real average weekly regular pay in Great Britain from January 2000 to %s, in pounds a week at constant prices. Pay peaked at GBP %d a week in %s, fell to GBP %d in %s, briefly rose in 2020 and 2021, fell back to the 2008 level in late 2022 and reached GBP %d by %s, %s%% above the 2008 peak.", month_year(latest$date), old_peak, format(pk_month, "%Y"), trough$value, month_year(trough$date), latest$value, month_year(latest$date), pct(gain))}
+```{r pay-chart, echo = FALSE, fig.alt = sprintf("Line chart of real average weekly regular pay in Great Britain from January 2000 to %s, in pounds a week at constant prices. Pay peaked at GBP %d a week in %s, fell to GBP %d in %s, briefly rose in 2020 and 2021, fell back to the 2008 level in late 2022 and reached GBP %d by %s, about %s%% above the 2008 peak.", month_year(latest$date), old_peak, format(pk_month, "%Y"), trough$value, month_year(trough$date), latest$value, month_year(latest$date), pct(gain, 0))}
 ggplot(pay, aes(date, value)) +
   geom_hline(yintercept = old_peak, colour = muted, linewidth = 0.4,
              linetype = "22") +
@@ -387,7 +387,7 @@ ggplot(pay, aes(date, value)) +
   annotate("text", x = latest$date, y = latest$value + 8, hjust = 1,
            vjust = 0, family = "Lato", colour = ink, size = 3.5,
            fontface = "bold",
-           label = sprintf("GBP %d, +%s%%", latest$value, pct(gain))) +
+           label = sprintf("GBP %d, +%s%%", latest$value, pct(gain, 0))) +
   scale_y_continuous(labels = function(x) paste("GBP", x),
                      limits = c(395, 510), breaks = seq(400, 500, 20)) +
   scale_x_date(breaks = as.Date(paste0(seq(2000, 2024, 4), "-01-01")),
@@ -411,7 +411,7 @@ six years, to GBP
 was still at or below the 2008 level as late as
 `r month_year(last_below)`, more than `r stuck_years` years later. Pay
 has grown in real terms since, but `r years` years on it is only
-`r pct(gain)`% higher. Before the crisis, real pay rose by the same
+about `r pct(gain, 0)`% higher. Before the crisis, real pay rose by the same
 proportion in `r pre_years` years.
 
 

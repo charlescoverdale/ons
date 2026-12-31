@@ -147,7 +147,7 @@ stopifnot(gain > 0, gain < 10, since > 0, since < 10, both$date[1] == as.Date("2
           range(format(long$date[long$date < "2009-01-01" & long$value == before], "%Y")) == c("2007", "2008"))
 ```
 
-Just about. The average weekly pay packet is `r round(paid)` per cent bigger, but after inflation regular pay is up by only `r one(gain)` per cent in almost `r number[ceiling(as.numeric(last$date - both$date[1]) / 365.25)]` years. Look back further and it is worse: real pay is `r one(since)` per cent above its peak in 2007 and 2008.
+Just about. The average weekly pay packet is `r round(paid)` per cent bigger, but after inflation regular pay is up by only `r one(gain)` per cent in almost `r number[ceiling(as.numeric(last$date - both$date[1]) / 365.25)]` years. Look back further and it is worse: real pay is about `r round(since)` per cent above its peak in 2007 and 2008.
 
 ### 3. Has the economy grown?
 
