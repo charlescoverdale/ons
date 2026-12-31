@@ -17,7 +17,7 @@ This article tells five stories with them. Each starts from the ons
 calls that fetch its data. The chart styling is left out to keep the
 page readable; the [full
 source](https://github.com/charlescoverdale/ons/blob/main/vignettes/articles/economy.Rmd.orig)
-has every line. The data were downloaded from the ONS on 29 December
+has every line. The data were downloaded from the ONS on 31 December
 2026. ONS series are revised with each release, so later downloads may
 differ slightly.
 
@@ -149,15 +149,15 @@ c(old_peak = old_peak, trough = trough$value, latest = latest$value,
 January 2000 to October 2026, in pounds a week at constant prices. Pay
 peaked at GBP 473 a week in 2008, fell to GBP 443 in March 2014, briefly
 rose in 2020 and 2021, fell back to the 2008 level in late 2022 and
-reached GBP 493 by October 2026, 4.2% above the 2008
+reached GBP 493 by October 2026, about 4% above the 2008
 peak.](figures/economy-pay-chart-1.png)
 
 Real regular pay peaked at GBP 473 a week between August 2007 and April
 2008. It then fell for six years, to GBP 443 in March 2014. Its
 three-month average was still at or below the 2008 level as late as
 December 2022, more than 14 years later. Pay has grown in real terms
-since, but 18 years on it is only 4.2% higher. Before the crisis, real
-pay rose by the same proportion in 2.3 years.
+since, but 18 years on it is only about 4% higher. Before the crisis,
+real pay rose by the same proportion in 2.3 years.
 
 ## 4. GDP and the trend it left behind
 

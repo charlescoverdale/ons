@@ -70,10 +70,6 @@ Other prices, output and trade:
 op <- options(ons.cache_dir = tempdir())
 try(ons_monthly_gdp(from = "2026-01-01"))
 #> Downloading ECY2 (MGDP) from the ONS.
-#> Waiting 10s for retry backoff ■■■■                            
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■                   
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■          
-#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #>          date value
 #> 1  2026-01-01 101.3
 #> 2  2026-02-01 101.8

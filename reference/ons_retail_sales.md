@@ -80,6 +80,11 @@ Other prices, output and trade:
 op <- options(ons.cache_dir = tempdir())
 try(ons_retail_sales(from = "2026-01-01"))
 #> Downloading J5EK (DRSI) from the ONS.
+#> Waiting 10s for retry backoff ■■■■                            
+#> Waiting 10s for retry backoff ■■■■■■                          
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■                 
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
+#> Waiting 10s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #>          date value
 #> 1  2026-01-01 102.6
 #> 2  2026-02-01 101.8

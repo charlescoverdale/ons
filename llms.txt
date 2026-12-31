@@ -124,8 +124,8 @@ both[c(1, nrow(both)), ]
 
 Just about. The average weekly pay packet is 41 per cent bigger, but
 after inflation regular pay is up by only 4.4 per cent in almost seven
-years. Look back further and it is worse: real pay is 4.1 per cent above
-its peak in 2007 and 2008.
+years. Look back further and it is worse: real pay is about 4 per cent
+above its peak in 2007 and 2008.
 
 ### 3. Has the economy grown?
 
